@@ -265,7 +265,17 @@ body.armed #recTop{background:#8a5a12;border-color:#e3b341;color:#fff}
 .arkt button{min-width:86px;padding:8px 10px;font-family:ui-monospace,monospace}
 .arkt button.cap{background:var(--acc);border-color:#fff;color:#fff}
 #recApp{padding-bottom:110px}
-</style></head><body>
+</style><style>
+#fsStat,#fsRec,#fsPlay,#fsAB,#fsToA{display:none}
+html.vfs{overflow:hidden}
+.vfs #toast{z-index:200}
+.vfs #arStage{position:fixed;inset:0;z-index:150;background:#000;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 8px env(safe-area-inset-bottom,0px)}
+.vfs #arStage video{flex:1;min-height:0;width:100%;max-height:none!important;margin:0!important;object-fit:contain}
+.vfs #fsStat{display:block;text-align:center;font-size:24px;font-weight:700;color:#fff;padding:8px}
+.vfs #arVidBar{justify-content:center;padding-bottom:8px;margin-top:auto!important}
+.vfs #fsRec,.vfs #fsPlay,.vfs #fsAB,.vfs #fsToA{display:inline-block}
+</style>
+</head><body>
 <header id="topbar">
  <b class="logo">Practice Lab</b>
  <div class="ttabs" id="ttabs"><button data-t="rhythm" class="on">Rhythm</button><button data-t="wheel">Tuning wheel</button><button data-t="ear">Ear training</button><button data-t="poly">Poly trainer</button><button data-t="rec">Recorder</button><button data-t="video">Video</button></div>
@@ -684,7 +694,8 @@ body.armed #recTop{background:#8a5a12;border-color:#e3b341;color:#fff}
   <div class="f"><span>Microphone</span><select id="arMicSel" style="max-width:270px"></select></div>
   <div class="f"><span>Record</span><select id="arSrc"><option value="mic">Microphone</option><option value="both">Microphone + app sound</option><option value="app">App sound only</option></select></div>
  </div>
- <video id="arLive" class="hide" muted autoplay playsinline style="width:100%;max-height:45vh;margin-top:8px;transform:scaleX(-1)"></video><video id="arVid" class="hide" playsinline preload="auto" style="width:100%;max-height:45vh;margin-top:8px"></video>
+ <div id="arStage"><div id="fsStat"></div><video id="arLive" class="hide" muted autoplay playsinline style="width:100%;max-height:45vh;margin-top:8px"></video><video id="arVid" class="hide" playsinline preload="auto" style="width:100%;max-height:45vh;margin-top:8px"></video>
+ <div id="arVidBar" class="row hide" style="margin-top:8px"><button id="fsRec">&#9679; Record</button><button id="fsPlay">&#9654; Play</button><button id="fsAB">A-B</button><button id="fsToA">&#8617; To A</button><button id="arMirror">&#8646; Mirror</button><button id="arFull">&#9974; Full screen</button></div></div>
  <div id="arMicInfo" class="mut" style="margin-top:8px"></div>
  <button id="arBig"><b id="arBigT">Start listening</b><span id="arBigS"></span></button>
  <div id="arTrigBox">
@@ -710,7 +721,7 @@ body.armed #recTop{background:#8a5a12;border-color:#e3b341;color:#fff}
   <span id="arTime" class="mut" style="font-family:ui-monospace,monospace">0:00 / 0:00</span>
  </div>
  <div class="row" style="margin-top:12px;align-items:center">
-  <div class="f"><span>Loop</span><div class="seg"><button id="arLoop">&#10227; Loop</button></div></div>
+  <div class="f"><span>Loop</span><div class="seg"><button id="arLoop">&#10227; Loop</button><button id="arAB">Set A</button><button id="arToA">&#8617; To A</button></div></div>
   <div class="f" style="flex:1;min-width:260px"><span>Playback speed</span><div class="seg" id="arSpeedSeg"></div></div>
  </div>
  <div style="margin-top:10px">
@@ -2391,6 +2402,20 @@ function setMode(m){
 
 /* ---- playback ---- */
 const P=$("arVid");let cur=null,playTok=0;
+/* A-B loop: first press marks A, second marks B, third clears */
+let abA=null,abB=null,abT=0;
+function abClear(){abA=abB=null;clearInterval(abT);abT=0}
+function abPress(){
+ if(!cur){toast("Play a take first");return}
+ const now=P.currentTime;
+ if(abA===null){abA=now;toast("A at "+abFmt(abA))}
+ else if(abB===null){if(now<abA+0.2){toast("Set B later than A");return}
+  abB=Math.min(now,cur.dur-0.1);P.currentTime=abA;abT=setInterval(abCheck,20);if(P.paused)playTake(cur,true);toast("Looping "+abFmt(abA)+" to "+abFmt(abB))}
+ else{abClear();toast("A-B loop cleared")}
+ ui()}
+function abCheck(){if(abB!==null&&!P.paused&&(P.currentTime>=abB||P.currentTime<abA-0.3))P.currentTime=abA}
+function toA(){if(abA===null){toast("No A point yet");return}P.currentTime=abA;if(P.paused)playTake(cur,true);ui()}
+const abFmt=v=>Math.floor(v/60)+":"+(v%60).toFixed(1).padStart(4,"0");
 function applyRate(){P.defaultPlaybackRate=C.speed;P.playbackRate=C.speed;P.loop=!!C.loop;
  P.preservesPitch=!!C.pitch;if("webkitPreservesPitch" in P)P.webkitPreservesPitch=!!C.pitch;if("mozPreservesPitch" in P)P.mozPreservesPitch=!!C.pitch}
 function playTake(t,keepPos){
@@ -2398,9 +2423,9 @@ function playTake(t,keepPos){
  if(phase==="rec")endTake(false);
  /* the microphone is closed before playback so the tablet leaves call-style audio */
  const had=closeInput();if(phase!=="idle")phase="idle";
- if(cur!==t){cur=t;if(!t.url)t.url=URL.createObjectURL(t.blob);P.src=t.url;keepPos=false}
+ if(cur!==t){abClear();cur=t;if(!t.url)t.url=URL.createObjectURL(t.blob);P.src=t.url;keepPos=false}
  applyRate();const tok=++playTok;
- const go=()=>{if(tok!==playTok)return;if(!keepPos||P.ended)try{P.currentTime=0}catch(e){}
+ const go=()=>{if(tok!==playTok)return;if(!keepPos||P.ended)try{P.currentTime=abA||0}catch(e){}
   const pr=P.play();if(pr&&pr.catch)pr.catch(()=>{onPlayStop()})};
  if(had)setTimeout(go,150);else go();
  renderTakes();ui()}
@@ -2441,12 +2466,22 @@ function mrSave(play){
   const t={id:Date.now()+"-"+no,n:no,t:Date.now(),dur,ch:recCh,sr:recSr,size:blob.size,blob,star:false,video:true,pcm:/pcm/.test(type)};
   takes.unshift(t);dbPut(t);prune();if(play&&vid)playTake(t,false);renderTakes();ui();toast("Take "+no+" \u00B7 "+fmt(dur))};
  r.stop()}
-function setVideo(v){if(v===vid)return;stopAll();P.pause();vid=v;ui()}
+function setVideo(v){if(v===vid)return;if(!v)setFull(false);stopAll();P.pause();vid=v;ui()}
+/* mirror flips what you see, not the saved file */
+let mirror=true;try{mirror=localStorage.getItem("practiceLabMirror")!=="0"}catch(e){}
+function toggleMirror(){mirror=!mirror;try{localStorage.setItem("practiceLabMirror",mirror?"1":"0")}catch(e){}ui();toast(mirror?"Mirror on":"Mirror off")}
+const isFull=()=>document.documentElement.classList.contains("vfs");
+function setFull(on){
+ if(on===isFull())return;if(on&&!vid){toast("Full screen is for the Video tab");return}
+ const d=document,h=d.documentElement;h.classList.toggle("vfs",on);
+ try{const r=on?(h.requestFullscreen||h.webkitRequestFullscreen).call(h):(d.fullscreenElement||d.webkitFullscreenElement)&&(d.exitFullscreen||d.webkitExitFullscreen).call(d);if(r&&r.catch)r.catch(()=>{})}catch(e){}
+ ui()}
+["fullscreenchange","webkitfullscreenchange"].forEach(n=>document.addEventListener(n,()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement&&isFull()){document.documentElement.classList.remove("vfs");ui()}}));
 function dbPut(t){if(!idb)return;try{const o=Object.assign({},t);delete o.url;const tx=idb.transaction("takes","readwrite");tx.objectStore("takes").put(o);
  tx.onabort=()=>toast("Storage is full: download this take to keep it")}catch(e){}}
 function dbDel(id){if(!idb)return;try{idb.transaction("takes","readwrite").objectStore("takes").delete(id)}catch(e){}}
 function dropTake(t){const i=takes.indexOf(t);if(i<0)return;
- if(cur===t){P.pause();P.removeAttribute("src");try{P.load()}catch(e){}cur=null}
+ if(cur===t){abClear();P.pause();P.removeAttribute("src");try{P.load()}catch(e){}cur=null}
  if(t.url)URL.revokeObjectURL(t.url);takes.splice(i,1);dbDel(t.id)}
 function prune(){if(!+C.keep)return;let k=0;takes.slice().forEach(t=>{if(t.star)return;if(++k>+C.keep&&t!==cur)dropTake(t)})}
 function tname(t){const d=new Date(t.t),p=n=>String(n).padStart(2,"0");
@@ -2471,7 +2506,7 @@ try{const r=indexedDB.open("practiceLabRec",1);
   q.onsuccess=()=>{const have=new Set(takes.map(t=>t.id));takes.forEach(dbPut);takes=takes.concat((q.result||[]).filter(t=>t&&t.blob&&!have.has(t.id))).sort((a,b)=>b.t-a.t);prune();renderTakes();ui()}}catch(e){}}}catch(e){}
 
 /* ---- shortcuts (remappable, pedal friendly) ---- */
-const ACTS=[["rec","Record / stop","Space","KeyR"],["play","Play / pause the last take","KeyP","KeyK"],["loop","Loop on / off","KeyL","KeyL"],["slower","Slower playback","BracketLeft","BracketLeft"],["faster","Faster playback","BracketRight","BracketRight"],["mode","Automatic / manual","KeyM","KeyA"],["up","Trigger level up","ArrowUp","Equal"],["down","Trigger level down","ArrowDown","Minus"]];
+const ACTS=[["rec","Record / stop","Space","KeyR"],["play","Play / pause the last take","KeyP","KeyK"],["loop","Loop on / off","KeyL","KeyL"],["slower","Slower playback","BracketLeft","BracketLeft"],["faster","Faster playback","BracketRight","BracketRight"],["mode","Automatic / manual","KeyM","KeyA"],["up","Trigger level up","ArrowUp","Equal"],["down","Trigger level down","ArrowDown","Minus"],["ab","A-B loop: set A, set B, clear","KeyB","KeyB"],["toa","Back to A","KeyA","KeyJ"],["norm","Original speed","Digit0","Digit0"],["mirror","Mirror video","KeyI","KeyI"],["full","Full screen video","KeyF","KeyU"]];
 const defKeys=()=>{const k={tab:{},pedal:{},alt:{}};ACTS.forEach(a=>{k.tab[a[0]]=a[2];k.pedal[a[0]]="";k.alt[a[0]]=a[3]});return k};
 let K=defKeys(),capt=null;
 try{const s=JSON.parse(localStorage.getItem(LSK)||"null");if(s)["tab","pedal","alt"].forEach(c=>{if(s[c])ACTS.forEach(a=>{if(typeof s[c][a[0]]==="string")K[c][a[0]]=s[c][a[0]]})})}catch(e){}
@@ -2511,6 +2546,8 @@ function run(act,rep){
  else if(rep)return;
  else if(act==="rec")toggleRec();else if(act==="play")togglePlay();else if(act==="loop")toggleLoop();
  else if(act==="slower")speedStep(-1);else if(act==="faster")speedStep(1);
+ else if(act==="ab")abPress();else if(act==="toa")toA();else if(act==="norm")setSpeed(1);
+ else if(act==="mirror")toggleMirror();else if(act==="full")setFull(!isFull());
  else if(act==="mode")setMode(C.mode==="auto"?"manual":"auto")}
 function find(col,c){if(!c)return null;const a=ACTS.find(a=>K[col][a[0]]===c);return a?a[0]:null}
 const plain=e=>!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey;
@@ -2544,11 +2581,16 @@ function ui(){
  $("arPlay").textContent=playing?"\u275A\u275A Pause":"\u25B6 Play";
  $("arNow").textContent=cur?"Take "+cur.n:(takes[0]?"Take "+takes[0].n:"No take yet");
  $("arLoop").classList.toggle("on",!!C.loop);
+ $("arAB").textContent=abA===null?"Set A":abB===null?"Set B":"Clear A-B";$("arAB").classList.toggle("on",abA!==null);
  document.querySelectorAll("#arSpeedSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.v===C.speed));
  document.querySelectorAll("#arTakes [data-play]").forEach(b=>{const t=takes[+b.dataset.play];b.textContent=t===cur&&playing?"\u275A\u275A":"\u25B6"});
  $("arLive").classList.toggle("hide",!(vid&&stream));
  P.classList.toggle("hide",!(vid&&cur&&cur.video&&!stream));
  $("arSrc").disabled=vid;
+ $("arVidBar").classList.toggle("hide",!vid);
+ $("arLive").style.transform=P.style.transform=mirror?"scaleX(-1)":"";
+ $("arMirror").classList.toggle("on",mirror);$("arFull").textContent=isFull()?"\u2715 Exit full screen":"\u26F6 Full screen";
+ $("fsRec").textContent=phase==="idle"&&!session?"\u25CF Record":"\u25A0 Stop";$("fsPlay").textContent=playing?"\u275A\u275A Pause":"\u25B6 Play";$("fsAB").textContent=$("arAB").textContent;
  if(!tickT)tickT=setInterval(tick,50);tick()}
 let seeking=false;
 function tick(){
@@ -2560,6 +2602,7 @@ function tick(){
  $("arDb").textContent=live?(dispLvl<=-89?"silent":dbTxt(dispLvl)):"microphone closed";
  $("arClip").classList.toggle("on",live&&now-clipT<1500);
  if(phase==="rec")$("arBigT").textContent="\u25CF Recording "+fmt(frames/recSr);
+ $("fsStat").textContent=$("arBigT").textContent;
  const d=isFinite(P.duration)?P.duration:(cur?cur.dur:takes[0]?takes[0].dur:0);
  if(!seeking)$("arSeek").value=d?Math.round(P.currentTime/d*1000):0;
  $("arTime").textContent=fmt(P.currentTime)+" / "+fmt(d);
@@ -2581,7 +2624,8 @@ $("arBig").onclick=toggleRec;
 document.querySelectorAll("#arModeSeg button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $("arSpeedSeg").innerHTML=SPEEDS.map(s=>`<button data-v="${s}">${s}\u00D7</button>`).join("");
 $("arSpeedSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setSpeed(+b.dataset.v)});
-$("arPlay").onclick=togglePlay;$("arLoop").onclick=toggleLoop;
+$("fsRec").onclick=toggleRec;$("fsPlay").onclick=togglePlay;$("fsAB").onclick=abPress;$("fsToA").onclick=toA;$("arMirror").onclick=toggleMirror;$("arFull").onclick=()=>setFull(!isFull());
+$("arAB").onclick=abPress;$("arToA").onclick=toA;$("arPlay").onclick=togglePlay;$("arLoop").onclick=toggleLoop;
 $("arRestart").onclick=()=>{try{P.currentTime=0}catch(e){}tick()};
 $("arSeek").addEventListener("input",()=>{seeking=true;const d=isFinite(P.duration)?P.duration:(cur?cur.dur:0);if(d)P.currentTime=$("arSeek").value/1000*d});
 $("arSeek").addEventListener("change",()=>{seeking=false;$("arSeek").blur();ui()});
