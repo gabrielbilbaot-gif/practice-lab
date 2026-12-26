@@ -305,6 +305,8 @@ html.vfs{overflow:hidden}
 #rp .act button{flex:1;font-size:17px;font-weight:700;color:#fff;min-height:64px;border:0}
 #mSheet.hide,#rp.hide{display:none}
 </style>
+<style>#topbar,#mSheet,#bkSheet,#rp,#labApp{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#mSheet input,#bkSheet input,#rp input{user-select:text;-webkit-user-select:text}</style>
 </head><body>
 <header id="topbar">
  <b class="logo">Practice Lab</b>
@@ -2313,7 +2315,7 @@ function masterKey(e){
  if(e.shiftKey&&e.code==="KeyB"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();if(!e.repeat)toggleBreak();return}
  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(altKeys(e)||AR.altKey(e)))return;
  if(AR.pedalKey(e))return;
- if(activeTab==="rhythm")keyHandler(e);else if(activeTab==="poly")ptKey(e);else if(activeTab==="rec"||activeTab==="video")AR.tabKey(e);else INT.keydown(e)}
+ if(activeTab==="rhythm")keyHandler(e);else if(activeTab==="poly")ptKey(e);else if(activeTab==="rec"||activeTab==="video")AR.tabKey(e);else if(activeTab==="lab"){if(e.code==="Space"){e.preventDefault();toggleMetro()}else if(e.code==="Backquote")INT.keydown(e);else if(window.labKey)labKey(e)}else if(activeTab!=="sight"||e.code==="Backquote")INT.keydown(e)}
 /* audio recorder: microphone first, uncompressed 24-bit WAV, automatic (sound triggered) and manual modes */
 const AR=(function(){
 const LS="rpl_rec2",LSK="rpl_reckeys2",LSN="rpl_recno";
@@ -3085,7 +3087,7 @@ return{keydown:intKeydown,keyup:intKeyup,stopAll:stopAll,tab:tab,retune:retune,i
 loadSaved();loadSound();applyPreset();applyStyle();refreshBowUi();refreshCount();persist();refreshHz();refreshPct();applyHudPrefs();generate();
 syncToInt();updateRepBar();polyBuild();applyBkUnit();pickNext();
 if("serviceWorker" in navigator&&!window.claude&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script><script>addEventListener("keydown",e=>{if((activeTab==="sight"||activeTab==="lab")&&e.code!=="Backquote"){e.stopImmediatePropagation();if(activeTab==="lab"&&e.code==="Space"){e.preventDefault();toggleMetro()}}},true);</script>
+</script><script>addEventListener("keydown",e=>{if((activeTab==="sight"||activeTab==="lab")&&e.code!=="Backquote"){e.stopImmediatePropagation();}},true);</script>
 <script>
 {const box=document.createElement("details");box.className="sec";box.id="secMore";
  box.innerHTML="<summary>More options (presets, repeats, click, tap tempo)</summary><div class='inner'><div class='row' id='moreRow'></div></div>";
@@ -3153,7 +3155,7 @@ if("serviceWorker" in navigator&&!window.claude&&location.protocol==="https:")na
 </script>
 <script>
 /* Rhythm lab: chains of beat groups on the app's master tempo */
-{const SUB=["\u2669","\u266B","\u266A3","\u266C","5","6","7"];
+(()=>{"use strict";const SUB=["\u2669","\u266A","\u266A\u00B3","1/16","5","6","7"];
 let L={g:[{n:4,s:0}],mute:0,page:0},pre={},ac=null,tm=0,gi=0,bi=0,next=0,bars=0,now=-1,pend=[];
 try{const x=JSON.parse(localStorage.getItem("practiceLabLab"));if(x){L=x.L;pre=x.pre}}catch(e){}
 const keep=()=>{try{localStorage.setItem("practiceLabLab",JSON.stringify({L,pre}))}catch(e){}};
@@ -3175,8 +3177,8 @@ function run(){
  if(playing){halt();return}
  while(next<ac.currentTime+.12){
   if(!L.g.length){halt();return}if(gi>=L.g.length){gi=0;bi=0}
-  const g=L.g[gi],len=60/(+$("bpm").value),sub=g.s+1,vol=$("lbVol").value/100*.5;
-  if(!g.mute)for(let k=0;k<sub;k++)if(Math.random()*100>=L.mute)click(next+k*len/sub,k?800:bi?1100:gi?1500:1900,vol*(k?.45:1));
+  const g=L.g[gi],len=60/(+$("bpm").value)/(g.s+1),vol=$("lbVol").value/100*.5;
+  if(!g.mute&&Math.random()*100>=L.mute)click(next,bi?1100:gi?1500:1900,vol*(bi?.7:1));
   pend.push({t:next,i:gi});next+=len;
   if(++bi>=g.n){bi=0;if(++gi>=L.g.length){gi=0;
     if($("rampOn").checked&&++bars>=(+$("rampEvery").value||1)){bars=0;const b=+$("bpm").value,t=+$("target").value;if(b<t)setBpm(Math.min(t,b+(+$("rampStep").value||2)),true)}}}}}
@@ -3188,6 +3190,10 @@ $("lbClear").onclick=()=>{halt();L.g=[];draw()};$("lbMute").oninput=()=>{L.mute=
 $("lbTempo").oninput=()=>{setBpm($("lbTempo").value,true);tick()};$("lbDn").onclick=()=>{setBpm(+$("bpm").value-1,true);tick()};$("lbUp").onclick=()=>{setBpm(+$("bpm").value+1,true);tick()};
 $("lbGrad").onclick=()=>{$("rampOn").checked=!$("rampOn").checked;$("rampOn").dispatchEvent(new Event("change",{bubbles:true}));tick()};
 $("lbSave").onclick=()=>{let i=1;while(pre["Preset "+i])i++;pre["Preset "+i]=JSON.stringify(L);draw()};
-setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()}
+/* 1-7 = subdivision of the latest group, Backspace = remove it */
+window.labKey=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const g=L.g[L.g.length-1],m=/^(Digit|Numpad)([1-7])$/.exec(e.code);
+ if(e.code==="Backspace"){e.preventDefault();L.g.pop();gi=bi=0;draw()}else if(m&&g){e.preventDefault();g.s=+m[2]-1;draw()}};
+setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
 </script>
+<script>["topbar","mSheet","bkSheet","rp","labApp"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("contextmenu",e=>{if(e.target.tagName!=="INPUT")e.preventDefault()})});</script>
 </body></html>
