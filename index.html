@@ -299,7 +299,9 @@ html.vfs{overflow:hidden}
 #metroTop{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #rp{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:160;width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 130px);overflow:auto;margin:0;box-shadow:0 8px 30px #000a}
 #rpN{font-size:40px;font-weight:700;text-align:center}
-#rpBar{height:16px;border-radius:8px;background:#444;overflow:hidden}#rpFill{height:100%;background:#2ecc71;width:0}
+#rpBar{height:16px;border-radius:8px;background:#444;overflow:hidden}#rpFill{height:100%;background:#4a7bd0;width:0;transition:width .35s,background .35s}
+#rpData{font-size:15px;margin-top:10px}#rpData table{width:100%;border-collapse:collapse}#rpData td,#rpData th{padding:4px;text-align:right;border-bottom:1px solid #444}#rpData td:first-child,#rpData th:first-child{text-align:left}
+#playTop{border-radius:10px 0 0 10px;margin-right:0}#recTop{border-radius:0 10px 10px 0;margin-left:-6px;border-left:1px solid #777}
 #rp .act button{flex:1;font-size:17px;font-weight:700;color:#fff;min-height:64px;border:0}
 #mSheet.hide,#rp.hide{display:none}
 </style>
@@ -307,7 +309,7 @@ html.vfs{overflow:hidden}
 <header id="topbar">
  <b class="logo">Practice Lab</b>
  <div class="ttabs" id="ttabs"><button data-t="rhythm" class="on">Rhythm</button><button data-t="wheel">Tuning wheel</button><button data-t="ear">Ear training</button><button data-t="poly">Poly trainer</button><button data-t="rec">Recorder</button><button data-t="video">Video</button><button data-t="sight">Sight reading</button></div>
- <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="playTop">&#9654; Play</button><button id="repsTop">&#10003; Reps</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button></div>
+ <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="repsTop">&#10003; Reps</button><button id="playTop">&#9654; Play</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button></div>
 </header>
 <div id="rhythmApp">
 <div class="sub" style="margin-top:12px">Pick how many notes per pattern, a metre, the subdivisions, and optionally a bowing pattern on top. A rhythm pattern and a bowing pattern are each repeated until they line up.</div>
@@ -808,7 +810,8 @@ html.vfs{overflow:hidden}
 <div class="row"><button data-g="5">5</button><button data-g="7">7</button><button data-g="10">10</button><input type="number" id="rpGoal" min="1" max="99" style="width:64px"></div>
 <div id="rpN"></div><div id="rpBar"><div id="rpFill"></div></div><div id="rpInfo" class="row"></div>
 <div class="row act"><button data-k="0" style="background:#218c4a"></button><button data-k="1" style="background:#b7650b"></button><button data-k="2" style="background:#b03a2e"></button></div>
-<div class="row"><button id="rpUndo">Undo</button><button id="rpReset">Reset</button></div></div>
+<div class="row"><button id="rpUndo">Undo</button><button id="rpReset">Reset</button><button id="rpStats">&#128202; Data</button></div>
+<div id="rpData" class="hide"></div></div>
 <div id="breakOv"><div class="bx"><div id="bkTitle">Micro-break</div><div id="bkNum">10</div><div class="bkbar"><div id="bkBar"></div></div><div id="bkTip">Hands down, shoulders loose, eyes on something far away.</div><div class="mut" id="bkResumeTxt" style="margin-top:6px"></div><button id="bkSkip" style="margin-top:14px">Skip break (B / Esc / Space)</button></div></div>
 <iframe id="sightApp" class="hide" allow="microphone" style="width:100%;height:calc(100vh - 110px);border:0;background:#fff"></iframe>
 <div id="toast"></div>
@@ -2427,7 +2430,7 @@ function endTake(play){
  const blob=new Blob([wavHead(fr*recCh*3,recCh,recSr)].concat(list),{type:"audio/wav"});
  let no=1;try{no=(+localStorage.getItem(LSN)||0)+1;localStorage.setItem(LSN,no)}catch(e){no=takes.length?takes[0].n+1:1}
  const t={id:Date.now()+"-"+no,n:no,t:Date.now(),dur:fr/recSr,ch:recCh,sr:recSr,size:blob.size,blob,star:false};
- takes.unshift(t);if(!t.video&&pgOn){const a=pgStart/recSr;t.pitch=pgLive.filter(q=>q[0]>=a&&q[0]<=a+t.dur).map(q=>[q[0]-a,q[1],q[2]])}dbPut(t);prune();
+ takes.unshift(t);if(P.paused){abClear();cur=null}if(!t.video){const a=pgStart/recSr;t.pitch=pgLive.filter(q=>q[0]>=a&&q[0]<=a+t.dur).map(q=>[q[0]-a,q[1],q[2]])}dbPut(t);prune();
  if(play)playTake(t,false);else if(!session)closeInput();
  renderTakes();ui();toast("Take "+no+" \u00B7 "+fmt(t.dur))}
 function micLost(){
@@ -2498,7 +2501,7 @@ function yin(sr){ /* input is half-rate */
  for(let l=Math.max(2,min);l<max;l++)if(d[l]<0.15){while(l+1<max&&d[l+1]<d[l])l++;const a=d[l-1],b=d[l],c=d[l+1],den=a-2*b+c;return sr/(l+(den?(a-c)/(2*den):0))}
  return 0}
 function pgFeed(L){
- if(!pgOn||vid)return;
+ if(vid)return;
  try{for(let i=0;i+1<L.length;i+=2){pgBuf[pgFill++]=(L[i]+L[i+1])/2;pgClock+=2;
    if(pgFill===pgBuf.length){let e2=0;for(const v of pgBuf)e2+=v*v;const q=[pgClock/recSr,yin(recSr/2),Math.sqrt(e2/pgBuf.length)];pgLive.push(q);if(pgLive.length>16000)pgLive.splice(0,4000);pgBuf.copyWithin(0,1200);pgFill-=1200;pgDraw()}}}catch(e){}}
 function pgNote(f){
@@ -2507,12 +2510,22 @@ function pgNote(f){
  return Object.assign(best,{x})}
 function pgTarget(m,root){const r=((m-root)%12+12)%12;return pgSys==="equal"?m:m-r+12*Math.log2(PGR[pgSys][r])}
 let pgT0=0,pgLast=null;const PGS=6;
+/* takes saved before the graph existed are traced from their audio */
+let pgBusy=null;
+async function pgAnalyse(t){
+ if(pgBusy)return;pgBusy=t;
+ try{const C2=new OfflineAudioContext(1,1,t.sr||48000),a=await C2.decodeAudioData(await t.blob.arrayBuffer()),d=a.getChannelData(0),sr=a.sampleRate,out=[];
+  for(let s=0,n=0;s+4096<=d.length&&!stream;s+=2400){let e=0;for(let i=0;i<2048;i++){const v=(d[s+2*i]+d[s+2*i+1])/2;pgBuf[i]=v;e+=v*v}
+   out.push([(s+4096)/sr,yin(sr/2),Math.sqrt(e/2048)]);if(++n%100===0)await new Promise(r=>setTimeout(r))}
+  if(!stream){t.pitch=out;dbPut(t)}}catch(e){t.pitch=[]}
+ pgBusy=null;pgDraw()}
 function pgDraw(){
  if(!pgOn||vid)return;const cv=$("pgCv"),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const g=cv.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,W,H);
- const review=cur&&cur.pitch&&!stream,pts=review?cur.pitch:pgLive,now=review?P.currentTime:pgClock/(recSr||48000);
- if(pgLast!==(review?cur:null)){pgLast=review?cur:null;pgT0=0}
+ const T=cur||takes[0],review=!!T&&!stream,pts=review?(T.pitch||[]):pgLive,now=review?(cur?P.currentTime:0):pgClock/(recSr||48000);
+ if(review&&!T.pitch&&!T.video)pgAnalyse(T);
+ if(pgLast!==(review?T:null)){pgLast=review?T:null;pgT0=0}
  if(review&&(now<pgT0||now>pgT0+PGS))pgT0=Math.max(0,now-.5);
  const t0=review?pgT0:now-PGS,X=t=>30+(t-t0)/PGS*(W-30),vis=pts.filter(q=>q[0]>=t0&&q[0]<=t0+PGS&&q[1]);
  const root=+$("root").value,ns=vis.map(q=>pgNote(q[1]));
@@ -2530,7 +2543,7 @@ let pgDown=null;
 function pgFreeze(){
  const live=!!stream;if(session)stopSession();else if(stream)closeInput();P.pause();
  if(live)setTimeout(()=>{const t=takes[0];if(t&&t.pitch){if(cur!==t){playTake(t,true);P.pause()}pgT0=Math.max(0,t.dur-PGS);try{P.currentTime=pgT0}catch(e){}ui()}else toast("No take with pitch yet")},400)
- else if(!(cur&&cur.pitch)){const t=takes.find(t=>t.pitch);if(t){playTake(t,true);P.pause()}}
+ else if(!cur&&takes[0]){playTake(takes[0],true);P.pause()}
  return live}
 function pgTouch(){const cv=$("pgCv");
  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pgDown={x:e.clientX,t0:pgT0,moved:false,live:pgFreeze()};pgLast=cur};
@@ -2602,7 +2615,7 @@ function mrSave(play){
  r.onstop=()=>{const type=r.mimeType||"video/webm",blob=new Blob(r.d,{type});
   let no=1;try{no=(+localStorage.getItem(LSN)||0)+1;localStorage.setItem(LSN,no)}catch(e){no=takes.length?takes[0].n+1:1}
   const t={id:Date.now()+"-"+no,n:no,t:Date.now(),dur,ch:recCh,sr:recSr,size:blob.size,blob,star:false,video:true,pcm:/pcm/.test(type)};
-  takes.unshift(t);if(!t.video&&pgOn){const a=pgStart/recSr;t.pitch=pgLive.filter(q=>q[0]>=a&&q[0]<=a+t.dur).map(q=>[q[0]-a,q[1],q[2]])}dbPut(t);prune();if(play&&vid)playTake(t,false);renderTakes();ui();toast("Take "+no+" \u00B7 "+fmt(dur))};
+  takes.unshift(t);if(P.paused){abClear();cur=null}if(!t.video){const a=pgStart/recSr;t.pitch=pgLive.filter(q=>q[0]>=a&&q[0]<=a+t.dur).map(q=>[q[0]-a,q[1],q[2]])}dbPut(t);prune();if(play&&vid)playTake(t,false);renderTakes();ui();toast("Take "+no+" \u00B7 "+fmt(dur))};
  r.stop()}
 function setVideo(v){if(v===vid)return;if(!v)setFull(false);glassOff();stopAll();P.pause();vid=v;ui()}
 /* mirror flips what you see, not the saved file */
@@ -3086,7 +3099,17 @@ if("serviceWorker" in navigator&&!window.claude&&location.protocol==="https:")na
 {const M={into:["\u2713 Good","\u266F Sharp","\u266D Flat"],rhy:["\u2713 Good","\u00BB Rush","\u00AB Drag"]},p=$("rp");
  let m="into",open=false;const store={into:[],rhy:[]};
  try{const x=JSON.parse(localStorage.getItem("practiceLabReps"));if(x&&x.log){Object.assign(store,x.log);m=x.m;$("rgGoal").value=x.g;REP.log=store[m].map(v=>v||false)}}catch(e){}
- window.drawReps=()=>{const L=REP.log,g=repGoal(),st=repStats(),good=st.n-st.bad;store[m]=L;
+ /* rounds that were reset or moved on are kept in the totals */
+ let past={into:[0,0,0],rhy:[0,0,0]},showData=false;
+ try{const x=JSON.parse(localStorage.getItem("practiceLabReps"));if(x&&x.past)past=x.past}catch(e){}
+ const count=L=>[L.filter(v=>!v).length,L.filter(v=>v&&v!==2).length,L.filter(v=>v===2).length];
+ const drawData=()=>{const d=$("rpData");d.classList.toggle("hide",!showData);$("rpStats").classList.toggle("on",showData);if(!showData)return;
+  const pct=(v,n)=>n?v+" ("+Math.round(v/n*100)+"%)":"0";
+  d.innerHTML=["into","rhy"].map(k=>{const now=count(store[k]),all=now.map((v,i)=>v+past[k][i]),sum=a=>a[0]+a[1]+a[2];
+   return"<table><tr><th>"+(k==="into"?"Intonation":"Rhythm")+"</th><th>This round</th><th>All</th></tr>"+M[k].map((l,i)=>"<tr><td>"+l+"</td><td>"+pct(now[i],sum(now))+"</td><td>"+pct(all[i],sum(all))+"</td></tr>").join("")+"<tr><td>Total</td><td>"+sum(now)+"</td><td>"+sum(all)+"</td></tr></table>"}).join("<br>")+"<div class='row'><button id='rpClear'>Clear all data</button></div>";
+  $("rpClear").onclick=()=>{past={into:[0,0,0],rhy:[0,0,0]};store.into=[];store.rhy=[];REP.log=store[m];updateRepBar()}};
+ window.drawReps=()=>{const L=REP.log,g=repGoal(),st=repStats(),good=st.n-st.bad;
+  if(store[m]!==L){count(store[m]).forEach((v,i)=>past[m][i]+=v);store[m]=L}
   p.classList.toggle("hide",!open);$("repsTop").classList.toggle("on",open);$("repBox").style.visibility=open?"hidden":"";
   p.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===m));p.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",+b.dataset.g===g));
   if(document.activeElement!==$("rpGoal"))$("rpGoal").value=g;
@@ -3094,7 +3117,8 @@ if("serviceWorker" in navigator&&!window.claude&&location.protocol==="https:")na
   $("rpN").textContent=good+" / "+g+(good>=g?" \u{1F389}":"");const f=$("rpFill");f.style.width=Math.min(100,good/g*100)+"%";
   f.style.background=st.rate===null?"#4a7bd0":`hsl(${Math.round(st.rate*1.2)},78%,48%)`;
   $("rpInfo").textContent="Total "+st.n+(st.rate===null?"":" \u00B7 "+st.rate+"% clean")+" \u00B7 "+M[m][1].slice(2)+" "+L.filter(v=>v&&v!==2).length+" \u00B7 "+M[m][2].slice(2)+" "+L.filter(v=>v===2).length;
-  try{localStorage.setItem("practiceLabReps",JSON.stringify({m,g,log:store}))}catch(e){}};
+  drawData();
+  try{localStorage.setItem("practiceLabReps",JSON.stringify({m,g,log:store,past}))}catch(e){}};
  const mark=k=>{if(!$("rgOn").checked){$("rgOn").checked=true}
   if(k===0){logGood();return}
   const n=REP.log.length;logMistake();if(k===2&&REP.log.length>n){REP.log[REP.log.length-1]=2;updateRepBar()}};
@@ -3104,6 +3128,7 @@ if("serviceWorker" in navigator&&!window.claude&&location.protocol==="https:")na
  p.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>setGoal(+b.dataset.g));
  $("rpGoal").onchange=()=>{const v=+$("rpGoal").value;$("rpGoal").blur();setGoal(v)};
  p.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>mark(+b.dataset.k));
+ $("rpStats").onclick=()=>{showData=!showData;drawReps()};
  $("rpUndo").onclick=()=>{REP.log.pop();updateRepBar()};$("rpReset").onclick=resetRep;
  /* X already logs a miss; with Shift it is relabelled flat / drag */
  addEventListener("keydown",e=>{if(e.code==="KeyX"&&e.shiftKey){setTimeout(()=>{const n=REP.log.length;if(n&&REP.log[n-1]===true){REP.log[n-1]=2;updateRepBar()}})}},true);
