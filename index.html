@@ -1386,7 +1386,7 @@ function updateDrone(){
   droneNodes.o1.frequency.setTargetAtTime(P.root,t,0.02);
   droneNodes.o2.frequency.setTargetAtTime(P.fifthOn?P.fifth:P.root,t,0.02);
   droneNodes.g.gain.setTargetAtTime(P.fifthOn?0.05:0.07,t,0.05)}}
-function setPlayingUi(on){const pl=!!(on&&S&&!S.metro&&!S.poly&&!S.trainer);$("playTop").classList.toggle("on",pl);$("playTop").textContent=pl?"\u25A0 Stop":"\u25B6 Play";$("metroTop").classList.toggle("on",!!(on&&S&&S.metro&&!S.poly));$("ptStart").textContent=(on&&S&&S.trainer)?"\u25A0 Stop (Space)":"\u25B6 Start (Space)";$("pyPlay").textContent=(on&&S&&S.poly&&!S.trainer)?"\u25A0 Stop polyrhythm (Alt+Shift+P)":"\u25B6 Polyrhythm click (Alt+Shift+P)";document.body.classList.toggle("playing",on);$("metroPlay").textContent=(on&&S&&S.metro&&!S.poly)?"\u25A0 Stop metronome (P)":"\u25B6 Metronome (P)";$("stopBtn").disabled=!on;document.title=on?"\u25B6 Playing - Practice Lab":"Practice Lab"}
+function setPlayingUi(on){$("metroTop").classList.toggle("on",!!(on&&S&&S.metro&&!S.poly));$("ptStart").textContent=(on&&S&&S.trainer)?"\u25A0 Stop (Space)":"\u25B6 Start (Space)";$("pyPlay").textContent=(on&&S&&S.poly&&!S.trainer)?"\u25A0 Stop polyrhythm (Alt+Shift+P)":"\u25B6 Polyrhythm click (Alt+Shift+P)";document.body.classList.toggle("playing",on);$("metroPlay").textContent=(on&&S&&S.metro&&!S.poly)?"\u25A0 Stop metronome (P)":"\u25B6 Metronome (P)";$("stopBtn").disabled=!on;document.title=on?"\u25B6 Playing - Practice Lab":"Practice Lab"}
 function startPlay(items,idx,single){
  if(!items.length)return;stop();
  REP.pid=null;REP.log=[];updateRepBar();
@@ -1889,7 +1889,8 @@ function setTab(name){
  renderWheel();window.scrollTo(0,0)}
 function cycleTab(){const o=["rhythm","wheel","ear","poly","rec","video"];setTab(o[(o.indexOf(activeTab)+1)%o.length])}
 document.querySelectorAll("#ttabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
-$("metroTop").onclick=toggleMetro;$("playTop").onclick=()=>{if(playing&&S&&!S.metro)stop();else{if(activeTab!=="rhythm")setTab("rhythm");startPlay(list,0,false)}};
+$("metroTop").onclick=toggleMetro;$("playTop").onclick=()=>AR.play();
+setInterval(()=>{const p=AR.state().playing;$("playTop").classList.toggle("on",p);$("playTop").textContent=p?"\u275A\u275A Pause":"\u25B6 Take"},200);
 /* tap Break = take one now; hold = break settings */
 {const b=$("breakTop");let tm=0,held=false;
  const open=()=>{held=true;["bkLen","bkMin","bkMax","bkUnit"].forEach(id=>$("q"+id).value=$(id).value);$("qbkRand").checked=$("bkRand").checked;$("bkSheet").classList.remove("hide")};
@@ -1914,10 +1915,10 @@ function repStats(){const n=REP.log.length,bad=REP.log.filter(x=>x).length;retur
 function updateRepBar(){
  const on=$("rgOn").checked,st=repStats(),g=repGoal();
  document.body.classList.toggle("rgon",on);document.body.classList.toggle("hasReps",st.n>0);
- $("repLabel").textContent=`Reps ${st.n} / ${g}`+(st.rate!==null?` \u00B7 ${st.rate}% clean`:"");
- const f=$("repFill");f.style.width=Math.min(100,st.n/g*100)+"%";
+ $("repLabel").textContent=`Good ${st.n-st.bad} / ${g}`+(st.rate!==null?` \u00B7 ${st.rate}% clean`:"");
+ const f=$("repFill");f.style.width=Math.min(100,(st.n-st.bad)/g*100)+"%";
  f.style.background=st.rate===null?"#4a7bd0":`hsl(${Math.round(st.rate*1.2)},78%,48%)`;
- $("repBox").classList.toggle("done",st.n>=g)}
+ $("repBox").classList.toggle("done",st.n-st.bad>=g);if(window.drawReps)drawReps()}
 function repMark(bad){
  if(!$("rgOn").checked)return;
  const now=ctx?ctx.currentTime:0;
@@ -1949,7 +1950,7 @@ function repCount(now){
 function afterRep(s){
  updateRepBar();
  const st=repStats(),g=repGoal();
- if(st.n!==g)return;
+ if(st.n-st.bad!==g||REP.log[REP.log.length-1])return;
  const act=$("rgAct").value,thr=Math.max(1,+$("rgThr").value||80);
  toast(`Goal reached: ${g} reps, ${st.rate}% clean`);
  if(!s&&!(playing&&S&&!S.metro&&!S.trainer))return;
@@ -2791,7 +2792,7 @@ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.med
 document.addEventListener("visibilitychange",()=>{if(session&&!wake&&document.visibilityState==="visible"&&navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")wake=null});
 refreshMics();renderKeys();renderTakes();applyRate();ui();
-return{toggle:toggleRec,setVideo,tabOpen,tabClose,stopAll,capture,tabKey,pedalKey,altKey,state:()=>({phase,session,mode:C.mode,mic:!!stream,takes:takes.length,playing:!P.paused,rate:P.playbackRate,loop:P.loop,pos:P.currentTime,err:P.error?P.error.code:0,startDb:C.startDb})};
+return{play:togglePlay,toggle:toggleRec,setVideo,tabOpen,tabClose,stopAll,capture,tabKey,pedalKey,altKey,state:()=>({phase,session,mode:C.mode,mic:!!stream,takes:takes.length,playing:!P.paused,rate:P.playbackRate,loop:P.loop,pos:P.currentTime,err:P.error?P.error.code:0,startDb:C.startDb})};
 })();
 function toggleAudioRec(){AR.toggle()}
 
@@ -3081,23 +3082,31 @@ if("serviceWorker" in navigator&&!window.claude&&location.protocol==="https:")na
  sh.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{setBpm(+$("target").value*x.dataset.s/100);sync()});
  $("mRamp").onchange=()=>fire("rampOn",$("mRamp").checked);$("mStep").onchange=()=>fire("rampStep",$("mStep").value);$("mEvery").onchange=()=>fire("rampEvery",$("mEvery").value);
  $("mGo").onclick=()=>{toggleMetro();sync()};$("mClose").onclick=close;sh.onclick=e=>{if(e.target===sh)close()}}
-/* reps bar, on every tab */
+/* reps panel on every tab: a bigger view of the same rep bar (Z = good, X = sharp/rush, Shift+X = flat/drag) */
 {const M={into:["\u2713 Good","\u266F Sharp","\u266D Flat"],rhy:["\u2713 Good","\u00BB Rush","\u00AB Drag"]},p=$("rp");
- let R={m:"into",g:5,log:{into:[],rhy:[]},open:false};
- try{const x=JSON.parse(localStorage.getItem("practiceLabReps"));if(x&&x.log)R=x}catch(e){}
- const draw=()=>{const L=R.log[R.m],c=[0,1,2].map(k=>L.filter(v=>v===k).length);
-  p.classList.toggle("hide",!R.open);$("repsTop").classList.toggle("on",R.open);
-  p.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===R.m));p.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",+b.dataset.g===R.g));
-  if(document.activeElement!==$("rpGoal"))$("rpGoal").value=R.g;
-  p.querySelectorAll("[data-k]").forEach(b=>b.textContent=M[R.m][b.dataset.k]);
-  $("rpN").textContent=c[0]+" / "+R.g+(c[0]>=R.g?" \u{1F389}":"");$("rpFill").style.width=Math.min(100,c[0]/R.g*100)+"%";
-  $("rpInfo").textContent="Total "+L.length+" \u00B7 "+M[R.m][1].slice(2)+" "+c[1]+" \u00B7 "+M[R.m][2].slice(2)+" "+c[2];
-  try{localStorage.setItem("practiceLabReps",JSON.stringify(R))}catch(e){}};
- $("repsTop").onclick=()=>{R.open=!R.open;draw()};$("rpX").onclick=()=>{R.open=false;draw()};
- p.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{R.m=b.dataset.m;draw()});
- p.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{R.g=+b.dataset.g;draw()});
- $("rpGoal").onchange=()=>{R.g=Math.max(1,Math.min(99,+$("rpGoal").value||5));$("rpGoal").blur();draw()};
- p.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{R.log[R.m].push(+b.dataset.k);draw()});
- $("rpUndo").onclick=()=>{R.log[R.m].pop();draw()};$("rpReset").onclick=()=>{R.log[R.m]=[];draw()};draw()}
+ let m="into",open=false;const store={into:[],rhy:[]};
+ try{const x=JSON.parse(localStorage.getItem("practiceLabReps"));if(x&&x.log){Object.assign(store,x.log);m=x.m;$("rgGoal").value=x.g;REP.log=store[m].map(v=>v||false)}}catch(e){}
+ window.drawReps=()=>{const L=REP.log,g=repGoal(),st=repStats(),good=st.n-st.bad;store[m]=L;
+  p.classList.toggle("hide",!open);$("repsTop").classList.toggle("on",open);$("repBox").style.visibility=open?"hidden":"";
+  p.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===m));p.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",+b.dataset.g===g));
+  if(document.activeElement!==$("rpGoal"))$("rpGoal").value=g;
+  p.querySelectorAll("[data-k]").forEach(b=>b.textContent=M[m][b.dataset.k]);
+  $("rpN").textContent=good+" / "+g+(good>=g?" \u{1F389}":"");const f=$("rpFill");f.style.width=Math.min(100,good/g*100)+"%";
+  f.style.background=st.rate===null?"#4a7bd0":`hsl(${Math.round(st.rate*1.2)},78%,48%)`;
+  $("rpInfo").textContent="Total "+st.n+(st.rate===null?"":" \u00B7 "+st.rate+"% clean")+" \u00B7 "+M[m][1].slice(2)+" "+L.filter(v=>v&&v!==2).length+" \u00B7 "+M[m][2].slice(2)+" "+L.filter(v=>v===2).length;
+  try{localStorage.setItem("practiceLabReps",JSON.stringify({m,g,log:store}))}catch(e){}};
+ const mark=k=>{if(!$("rgOn").checked){$("rgOn").checked=true}
+  if(k===0){logGood();return}
+  const n=REP.log.length;logMistake();if(k===2&&REP.log.length>n){REP.log[REP.log.length-1]=2;updateRepBar()}};
+ const setGoal=v=>{$("rgGoal").value=Math.max(1,Math.min(99,v||5));updateRepBar()};
+ $("repsTop").onclick=()=>{open=!open;drawReps()};$("rpX").onclick=()=>{open=false;drawReps()};$("repMain").onclick=()=>{open=true;drawReps()};
+ p.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{store[m]=REP.log;m=b.dataset.m;REP.log=store[m];updateRepBar()});
+ p.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>setGoal(+b.dataset.g));
+ $("rpGoal").onchange=()=>{const v=+$("rpGoal").value;$("rpGoal").blur();setGoal(v)};
+ p.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>mark(+b.dataset.k));
+ $("rpUndo").onclick=()=>{REP.log.pop();updateRepBar()};$("rpReset").onclick=resetRep;
+ /* X already logs a miss; with Shift it is relabelled flat / drag */
+ addEventListener("keydown",e=>{if(e.code==="KeyX"&&e.shiftKey){setTimeout(()=>{const n=REP.log.length;if(n&&REP.log[n-1]===true){REP.log[n-1]=2;updateRepBar()}})}},true);
+ updateRepBar()}
 </script>
 </body></html>
