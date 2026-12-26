@@ -308,7 +308,7 @@ html.vfs{overflow:hidden}
 </head><body>
 <header id="topbar">
  <b class="logo">Practice Lab</b>
- <div class="ttabs" id="ttabs"><button data-t="rhythm" class="on">Rhythm</button><button data-t="wheel">Tuning wheel</button><button data-t="ear">Ear training</button><button data-t="poly">Poly trainer</button><button data-t="rec">Recorder</button><button data-t="video">Video</button><button data-t="sight">Sight reading</button></div>
+ <div class="ttabs" id="ttabs"><button data-t="rhythm" class="on">Rhythm</button><button data-t="wheel">Tuning wheel</button><button data-t="ear">Ear training</button><button data-t="poly">Poly trainer</button><button data-t="rec">Recorder</button><button data-t="video">Video</button><button data-t="sight">Sight reading</button><button data-t="lab">Rhythm lab</button></div>
  <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="repsTop">&#10003; Reps</button><button id="playTop">&#9654; Play</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button></div>
 </header>
 <div id="rhythmApp">
@@ -382,7 +382,7 @@ html.vfs{overflow:hidden}
    <div class="f"><span>B volume</span><input type="range" id="pyVB" min="0" max="100" value="60" style="width:110px"></div>
   </div>
   <div class="row" style="margin-top:8px">
-   <label class="c"><input type="checkbox" id="pyMA"> Mute A</label>
+   <div class="f"><span>Type</span><select id="pyType"><option value="r">Polyrhythm</option><option value="m">Polymeter (A and B = bar lengths)</option></select></div><div class="f"><span>Subdivisions</span><select id="pyGrid"><option value="0">Off</option><option value="g">Shared grid</option><option value="2">2 per beat</option><option value="3">3 per beat</option><option value="4">4 per beat</option></select></div> <label class="c"><input type="checkbox" id="pyMA"> Mute A</label>
    <label class="c"><input type="checkbox" id="pyMB"> Mute B</label>
    <label class="c"><input type="checkbox" id="pyAcc" checked> Louder where both layers start together</label>
   </div>
@@ -707,7 +707,7 @@ html.vfs{overflow:hidden}
    <label class="c"><input type="checkbox" id="ptSnd" checked> Sound when I tap</label>
    <label class="c"><input type="checkbox" id="ptLog" checked> Log the result as a good rep or a mistake</label>
   </div>
-  <div class="row" style="margin-top:10px"><button class="primary" id="ptStart">&#9654; Start (Space)</button><button id="ptCal" title="Tap F or J with 8 clicks to measure the delay of your device and set the latency offset">Calibrate latency</button><div class="f"><span>Latency offset (ms)</span><input type="number" id="ptOff" value="0" step="1" style="width:76px"></div><span id="ptState" class="mut"></span><span id="ptLast" style="font-weight:700"></span></div>
+  <div class="row" style="margin-top:10px"><label>Grid click <select id="ptGrid"><option value="0">Off</option><option value="g">Shared grid</option><option value="2">2 per beat</option><option value="3">3 per beat</option><option value="4">4 per beat</option></select></label> <button class="primary" id="ptStart">&#9654; Start (Space)</button><button id="ptCal" title="Tap F or J with 8 clicks to measure the delay of your device and set the latency offset">Calibrate latency</button><div class="f"><span>Latency offset (ms)</span><input type="number" id="ptOff" value="0" step="1" style="width:76px"></div><span id="ptState" class="mut"></span><span id="ptLast" style="font-weight:700"></span></div>
   <div class="row" style="margin-top:10px"><button class="pad" id="ptPadA">A &middot; F</button><button class="pad" id="ptPadB">B &middot; J</button></div>
   <div id="ptViz"><div class="pyrow" id="ptRowA"></div><div class="pyrow" id="ptRowB"></div><div id="ptHead"></div></div>
   <div id="ptLive" style="display:none;margin-top:10px"></div>
@@ -814,6 +814,18 @@ html.vfs{overflow:hidden}
 <div id="rpData" class="hide"></div></div>
 <div id="breakOv"><div class="bx"><div id="bkTitle">Micro-break</div><div id="bkNum">10</div><div class="bkbar"><div id="bkBar"></div></div><div id="bkTip">Hands down, shoulders loose, eyes on something far away.</div><div class="mut" id="bkResumeTxt" style="margin-top:6px"></div><button id="bkSkip" style="margin-top:14px">Skip break (B / Esc / Space)</button></div></div>
 <iframe id="sightApp" class="hide" allow="microphone" style="width:100%;height:calc(100vh - 110px);border:0;background:#fff"></iframe>
+<div id="labApp" class="hide panel">
+<style>#labApp .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}#labApp button.o{width:54px;height:54px;border-radius:50%;padding:0;font-size:18px}
+#labApp .gp{display:flex;flex-direction:column;gap:6px;align-items:center}#labApp .gp button{background:#8a2a14;color:#fff}#labApp .gp.m button{background:#4a4a4a}#labApp .gp.now button{box-shadow:0 0 0 3px #ffd54f}
+#labApp input[type=range]{width:100%;height:36px}#labApp.hide{display:none}</style>
+<div class="r" style="justify-content:space-between;margin:0"><span>Meter select (tap to add)</span><button id="lbClear">Clear</button></div>
+<div class="r" id="lbNums"></div><div class="r" id="lbGroups"></div>
+<div class="mut" style="margin-top:6px">Tap a number to mute it, hold to remove it. Tap a note to change the subdivision.</div>
+<div class="r" style="justify-content:space-between"><span id="lbMuteT"></span><button id="lbGrad"></button></div><input type="range" id="lbMute" min="0" max="90" step="5" value="0">
+<div class="r" style="justify-content:space-between"><b id="lbBpm" style="font-size:26px"></b><span><button class="o" id="lbDn">&lt;</button> <button class="o" id="lbUp">&gt;</button></span></div><input type="range" id="lbTempo" min="20" max="300">
+<div class="r">Volume</div><input type="range" id="lbVol" min="0" max="100" value="70">
+<div class="r" style="justify-content:space-around"><button class="o" id="lbPlay" style="width:72px;height:72px">&#9654;</button><button class="o" id="lbTap" style="width:72px;height:72px">TAP</button><button class="o" id="lbSave" style="width:72px;height:72px">Save</button></div>
+<div class="r" id="lbPre"></div></div>
 <div id="toast"></div>
 
 <script>
@@ -1878,7 +1890,7 @@ function fullStop(){stop();INT.stopAll()}
 function setTab(name){
  if(S&&S.trainer&&name!=="poly")stop();
  const was=activeTab;activeTab=name;
- const sf=$("sightApp");sf.classList.toggle("hide",name!=="sight");
+ $("labApp").classList.toggle("hide",name!=="lab");const sf=$("sightApp");sf.classList.toggle("hide",name!=="sight");
  if(name==="sight"&&!sf.getAttribute("src"))sf.src="sight.html";else if(was==="sight"&&name!=="sight")try{sf.contentWindow.stopAll()}catch(e){}
  document.querySelectorAll("#ttabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===name));
  $("rhythmApp").style.display=name==="rhythm"?"":"none";
@@ -1977,12 +1989,17 @@ function polyBuild(){
  mk("pyRowA",c.a,c.ma);mk("pyRowB",c.b,c.mb);
  const list=(n)=>{const step=L/n,out=[];for(let i=0;i<n&&out.length<12;i++)out.push(i*step+1);return out.join(" ")+(n>12?" ...":"")};
  $("pyInfo").textContent=`${c.a} against ${c.b} \u00B7 one cycle = ${c.R} beats \u00B7 shared grid of ${L} slots \u00B7 A on ${list(c.a)} \u00B7 B on ${list(c.b)}`}
+function gridClicks(v,a,b,beats,slot,pm){
+ if(v==="0")return;const n=v==="g"?(pm?beats:a*b/gcd(a,b)):beats*+v;
+ for(let i=0;i<n;i++)blip(slot.t0+i*slot.len/n,2400,0.02,0.05,slot.nodes)}
 function schedulePoly(){
  if(S.trainer){scheduleTrainerCycle();return}
- const c=polyCfg(),bs=60/(+$("bpm").value),len=c.R*bs;
+ const c=polyCfg(),bs=60/(+$("bpm").value),pm=$("pyType").value==="m",R=pm?c.a*c.b/gcd(c.a,c.b):c.R,len=R*bs;
  const slot={t0:S.nextT,bs:len,len,metroBeat:0,M:S.M,nodes:[],silentBeat:false,poly:c};
  const lay=(n,f,v,mute)=>{for(let i=0;i<n;i++){const t=slot.t0+i*len/n;if(!mute)blip(t,f,0.045,v*(c.acc&&i===0?1.35:1),slot.nodes);addTarget("click",t,mute)}};
- lay(c.a,c.fa,c.va,c.ma);lay(c.b,c.fb,c.vb,c.mb);
+ if(!pm){lay(c.a,c.fa,c.va,c.ma);lay(c.b,c.fb,c.vb,c.mb)}
+ else for(let i=0;i<R;i++){const t=slot.t0+i*bs;blip(t,900,0.03,0.07,slot.nodes);if(i%c.a===0&&!c.ma)blip(t,c.fa,0.045,c.va,slot.nodes);if(i%c.b===0&&!c.mb)blip(t,c.fb,0.045,c.vb,slot.nodes);addTarget("click",t,false)}
+ gridClicks($("pyGrid").value,c.a,c.b,R,slot,pm);
  addTarget("beat",slot.t0,false);addTarget("down",slot.t0,false);
  S.slots.push(slot);S.nextT+=len;S.endT=S.nextT}
 function startPoly(){
@@ -2110,7 +2127,7 @@ function scheduleTrainerCycle(){
  const slot={t0:S.nextT,bs:len,len,metroBeat:0,M:S.M,nodes:[],silentBeat:false,poly:{a:T.a,b:T.b},tr:true,phase:listen?"listen":"test",cyc:ci-T.listen};
  const lay=(n,f)=>{for(let i=0;i<n;i++)blip(slot.t0+i*len/n,f,0.045,T.v*(i===0?1.35:1),slot.nodes)};
  const hearA=listen||T.hearAll||mode==="tapB"||mode==="shadow",hearB=listen||T.hearAll||mode==="tapA"||mode==="shadow";
- if(hearA)lay(T.a,T.fa);if(hearB)lay(T.b,T.fb);
+ if(hearA)lay(T.a,T.fa);if(hearB)lay(T.b,T.fb);gridClicks($("ptGrid").value,T.a,T.b,T.R,slot,false);
  if(!listen&&(mode==="both"||mode==="comp")){
   if(T.beat)for(let i=0;i<T.R;i++)blip(slot.t0+i*len/T.R,i===0?1000:750,0.04,i===0?0.14:0.08,slot.nodes);
   else blip(slot.t0,1000,0.04,0.14,slot.nodes)}
@@ -3068,7 +3085,7 @@ return{keydown:intKeydown,keyup:intKeyup,stopAll:stopAll,tab:tab,retune:retune,i
 loadSaved();loadSound();applyPreset();applyStyle();refreshBowUi();refreshCount();persist();refreshHz();refreshPct();applyHudPrefs();generate();
 syncToInt();updateRepBar();polyBuild();applyBkUnit();pickNext();
 if("serviceWorker" in navigator&&!window.claude&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script><script>addEventListener("keydown",e=>{if(activeTab==="sight"&&e.code!=="Backquote")e.stopImmediatePropagation()},true);</script>
+</script><script>addEventListener("keydown",e=>{if((activeTab==="sight"||activeTab==="lab")&&e.code!=="Backquote"){e.stopImmediatePropagation();if(activeTab==="lab"&&e.code==="Space"){e.preventDefault();toggleMetro()}}},true);</script>
 <script>
 {const box=document.createElement("details");box.className="sec";box.id="secMore";
  box.innerHTML="<summary>More options (presets, repeats, click, tap tempo)</summary><div class='inner'><div class='row' id='moreRow'></div></div>";
@@ -3133,5 +3150,44 @@ if("serviceWorker" in navigator&&!window.claude&&location.protocol==="https:")na
  /* X already logs a miss; with Shift it is relabelled flat / drag */
  addEventListener("keydown",e=>{if(e.code==="KeyX"&&e.shiftKey){setTimeout(()=>{const n=REP.log.length;if(n&&REP.log[n-1]===true){REP.log[n-1]=2;updateRepBar()}})}},true);
  updateRepBar()}
+</script>
+<script>
+/* Rhythm lab: chains of beat groups on the app's master tempo */
+{const SUB=["\u2669","\u266B","\u266A3","\u266C","5","6","7"];
+let L={g:[{n:4,s:0}],mute:0,page:0},pre={},ac=null,tm=0,gi=0,bi=0,next=0,bars=0,now=-1,pend=[];
+try{const x=JSON.parse(localStorage.getItem("practiceLabLab"));if(x){L=x.L;pre=x.pre}}catch(e){}
+const keep=()=>{try{localStorage.setItem("practiceLabLab",JSON.stringify({L,pre}))}catch(e){}};
+const btn=(txt,fn,cls)=>{const b=document.createElement("button");b.textContent=txt;b.className=cls===undefined?"o":cls;if(fn)b.onclick=fn;return b};
+function draw(){
+ const n=$("lbNums");n.innerHTML="";for(let i=1;i<=8;i++){const v=i+L.page*8;n.append(btn(v,()=>{L.g.push({n:v,s:0});draw()}))}n.append(btn(L.page?"\u2039":"\u203A",()=>{L.page^=1;draw()}));
+ const box=$("lbGroups");box.innerHTML="";L.g.forEach((g,i)=>{const d=document.createElement("div");d.className="gp"+(g.mute?" m":"");let t=0,held=false;
+  const a=btn(g.n,()=>{if(!held){g.mute=!g.mute;draw()}});a.onpointerdown=()=>{held=false;t=setTimeout(()=>{held=true;L.g.splice(i,1);gi=bi=0;draw()},600)};a.onpointerup=a.onpointerleave=a.onpointercancel=()=>clearTimeout(t);a.oncontextmenu=e=>e.preventDefault();
+  d.append(a,btn(SUB[g.s],()=>{g.s=(g.s+1)%SUB.length;draw()}));box.append(d)});
+ const p=$("lbPre");p.innerHTML="";Object.keys(pre).forEach(k=>{p.append(btn(k,()=>{L=JSON.parse(pre[k]);gi=bi=0;draw()},""),btn("\u2715",()=>{delete pre[k];draw()},""))});
+ tick();keep()}
+function tick(){const b=$("bpm").value;$("lbBpm").textContent="\u2669 = "+b+" bpm";if(document.activeElement!==$("lbTempo"))$("lbTempo").value=b;
+ $("lbMute").value=L.mute;$("lbMuteT").textContent="Random mute "+L.mute+"%";$("lbGrad").textContent="Gradual "+($("rampOn").checked?"ON \u2192 "+$("target").value:"OFF");$("lbGrad").classList.toggle("on",$("rampOn").checked);
+ $("lbPlay").textContent=tm?"\u25A0":"\u25B6";if(tm)$("metroTop").classList.add("on");
+ while(pend.length&&pend[0].t<=ac.currentTime)now=pend.shift().i;
+ [...$("lbGroups").children].forEach((d,i)=>d.classList.toggle("now",!!tm&&i===now))}
+function click(t,f,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.05)}
+function run(){
+ if(playing){halt();return}
+ while(next<ac.currentTime+.12){
+  if(!L.g.length){halt();return}if(gi>=L.g.length){gi=0;bi=0}
+  const g=L.g[gi],len=60/(+$("bpm").value),sub=g.s+1,vol=$("lbVol").value/100*.5;
+  if(!g.mute)for(let k=0;k<sub;k++)if(Math.random()*100>=L.mute)click(next+k*len/sub,k?800:bi?1100:gi?1500:1900,vol*(k?.45:1));
+  pend.push({t:next,i:gi});next+=len;
+  if(++bi>=g.n){bi=0;if(++gi>=L.g.length){gi=0;
+    if($("rampOn").checked&&++bars>=(+$("rampEvery").value||1)){bars=0;const b=+$("bpm").value,t=+$("target").value;if(b<t)setBpm(Math.min(t,b+(+$("rampStep").value||2)),true)}}}}}
+function halt(){clearInterval(tm);tm=0;pend=[];now=-1;$("metroTop").classList.remove("on");if(ac){ac.close();ac=null}tick()}
+function start(){if(!L.g.length){toast("Pick a number first");return}if(playing)stop();ac=new AudioContext();gi=bi=bars=0;next=ac.currentTime+.08;tm=setInterval(()=>{run();if(tm)tick()},25);tick()}
+const orig=window.toggleMetro;window.toggleMetro=()=>{if(tm)halt();else if(activeTab==="lab")start();else orig()};
+$("lbPlay").onclick=()=>tm?halt():start();$("lbTap").onclick=()=>{tapTempo(false);tick()};
+$("lbClear").onclick=()=>{halt();L.g=[];draw()};$("lbMute").oninput=()=>{L.mute=+$("lbMute").value;tick();keep()};
+$("lbTempo").oninput=()=>{setBpm($("lbTempo").value,true);tick()};$("lbDn").onclick=()=>{setBpm(+$("bpm").value-1,true);tick()};$("lbUp").onclick=()=>{setBpm(+$("bpm").value+1,true);tick()};
+$("lbGrad").onclick=()=>{$("rampOn").checked=!$("rampOn").checked;$("rampOn").dispatchEvent(new Event("change",{bubbles:true}));tick()};
+$("lbSave").onclick=()=>{let i=1;while(pre["Preset "+i])i++;pre["Preset "+i]=JSON.stringify(L);draw()};
+setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()}
 </script>
 </body></html>
