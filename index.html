@@ -266,7 +266,8 @@ body.armed #recTop{background:#8a5a12;border-color:#e3b341;color:#fff}
 .arkt button.cap{background:var(--acc);border-color:#fff;color:#fff}
 #recApp{padding-bottom:110px}
 </style><style>
-#fsStat,#fsRec,#fsPlay,#fsAB,#fsToA{display:none}
+#fsStat,#fsRec,#fsPlay,#fsAB,#fsToA,#fsSeek{display:none}
+.vfs #fsSeek{display:block;width:100%}
 html.vfs{overflow:hidden}
 .vfs #toast{z-index:200}
 .vfs #arStage{position:fixed;inset:0;z-index:150;background:#000;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 8px env(safe-area-inset-bottom,0px)}
@@ -695,7 +696,8 @@ html.vfs{overflow:hidden}
   <div class="f"><span>Record</span><select id="arSrc"><option value="mic">Microphone</option><option value="both">Microphone + app sound</option><option value="app">App sound only</option></select></div>
  </div>
  <div id="arStage"><div id="fsStat"></div><video id="arLive" class="hide" muted autoplay playsinline style="width:100%;max-height:45vh;margin-top:8px"></video><video id="arVid" class="hide" playsinline preload="auto" style="width:100%;max-height:45vh;margin-top:8px"></video>
- <div id="arVidBar" class="row hide" style="margin-top:8px"><button id="fsRec">&#9679; Record</button><button id="fsPlay">&#9654; Play</button><button id="fsAB">A-B</button><button id="fsToA">&#8617; To A</button><button id="arMirror">&#8646; Mirror</button><button id="arFull">&#9974; Full screen</button></div></div>
+ <div id="arVidBar" class="row hide" style="margin-top:8px"><button id="fsRec">&#9679; Record</button><button id="fsPlay">&#9654; Play</button><button id="fsAB">A-B</button><button id="fsToA">&#8617; To A</button><input type="range" id="fsSeek" min="0" max="1000" value="0"><button id="arGlass">&#128247; Mirror only</button><button id="arMirror">&#8646; Flip</button><button id="arFull">&#9974; Full screen</button></div></div>
+ <div id="pgBox" style="margin-top:8px"><div class="row"><button id="pgOn">&#8767; Pitch graph</button><span id="pgCtl" class="row hide"><select id="pgSys"><option value="equal">Equal</option><option value="just">Just</option><option value="pyth">Pythagorean</option></select><label>Key</label><select id="pgRoot"></select><b id="pgNow"></b></span></div><canvas id="pgCv" class="hide" style="width:100%;height:220px;background:#12151b;border-radius:8px;margin-top:6px"></canvas></div>
  <div id="arMicInfo" class="mut" style="margin-top:8px"></div>
  <button id="arBig"><b id="arBigT">Start listening</b><span id="arBigS"></span></button>
  <div id="arTrigBox">
@@ -2264,7 +2266,7 @@ async function refreshMics(){
  if(C.mic!=="auto"&&C.mic!=="default"&&!found)h+='<option value="'+C.mic.replace(/"/g,"")+'">Saved microphone (not connected)</option>';
  sel.innerHTML=h;sel.value=C.mic}
 function closeInput(){
- opTok++;capGen++;mrDrop();
+ glassOff();opTok++;capGen++;mrDrop();
  if(capNode){try{if(capNode.port)capNode.port.postMessage("stop")}catch(e){}capNode.onaudioprocess=null;try{capNode.disconnect()}catch(e){}}
  [micSrc,appSrc,capSink].forEach(n=>{if(n)try{n.disconnect()}catch(e){}});
  if(stream)stream.getTracks().forEach(t=>{t.onended=null;try{t.stop()}catch(e){}});
@@ -2325,6 +2327,7 @@ function wavHead(bytes,ch,sr){
  v.setUint32(24,sr,true);v.setUint32(28,sr*ch*3,true);v.setUint16(32,ch*3,true);v.setUint16(34,24,true);w(36,"data");v.setUint32(40,bytes,true);
  return b}
 function onChunk(L,R){
+ pgFeed(L);
  const n=L.length;let pk=0;
  for(let i=0;i<n;i++){const a=L[i]<0?-L[i]:L[i];if(a>pk)pk=a}
  if(recCh===2)for(let i=0;i<n;i++){const a=R[i]<0?-R[i]:R[i];if(a>pk)pk=a}
@@ -2341,6 +2344,7 @@ function onChunk(L,R){
   if(recAuto){if(db>=C.stopDb)loudAt=frames;else if((frames-loudAt)/recSr>=C.delay){endTake(C.autoplay);return}}
   if(frames/recSr>=MAXS){toast("Take stopped at 10 minutes");endTake(C.autoplay)}}}
 function beginTake(auto){
+ pgStart=pgClock-(auto?preFrames:0);
  if(vid&&!mr)mrStart();
  recAuto=auto;chunks=auto?pre:[];frames=auto?preFrames:0;preAtStart=frames;pre=[];preFrames=0;loudAt=frames;phase="rec";ui()}
 function endTake(play){
@@ -2355,7 +2359,7 @@ function endTake(play){
  const blob=new Blob([wavHead(fr*recCh*3,recCh,recSr)].concat(list),{type:"audio/wav"});
  let no=1;try{no=(+localStorage.getItem(LSN)||0)+1;localStorage.setItem(LSN,no)}catch(e){no=takes.length?takes[0].n+1:1}
  const t={id:Date.now()+"-"+no,n:no,t:Date.now(),dur:fr/recSr,ch:recCh,sr:recSr,size:blob.size,blob,star:false};
- takes.unshift(t);dbPut(t);prune();
+ takes.unshift(t);if(!t.video&&pgOn){const a=pgStart/recSr;t.pitch=pgLive.filter(q=>q[0]>=a&&q[0]<=a+t.dur).map(q=>[q[0]-a,q[1]])}dbPut(t);prune();
  if(play)playTake(t,false);else if(!session)closeInput();
  renderTakes();ui();toast("Take "+no+" \u00B7 "+fmt(t.dur))}
 function micLost(){
@@ -2402,6 +2406,52 @@ function setMode(m){
 
 /* ---- playback ---- */
 const P=$("arVid");let cur=null,playTok=0;
+/* camera as a mirror: picture only, nothing is recorded */
+let glass=null,glTok=0;
+function glassOff(){glTok++;if(glass){glass.getTracks().forEach(t=>t.stop());glass=null;$("arLive").srcObject=null}}
+async function glassToggle(){
+ if(!vid){toast("Mirror is on the Video tab");return}
+ if(glass){glassOff();ui();return}
+ stopAll();P.pause();
+ await new Promise(r=>setTimeout(r,400)); /* let a take in progress finish saving */
+ const k=++glTok;
+ try{const g=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}}});
+  if(k!==glTok||!vid){g.getTracks().forEach(t=>t.stop());return}
+  glass=g;$("arLive").srcObject=g;ui()}catch(e){toast("Camera unavailable")}}
+/* pitch graph (audio recorder) */
+let pgOn=false,pgSys="equal",pgPts=[],pgLive=[],pgClock=0,pgFill=0,pgStart=0,pgMid=69;
+try{pgOn=localStorage.getItem("practiceLabPitch")==="1";pgSys=localStorage.getItem("practiceLabSys")||"equal"}catch(e){}
+const pgBuf=new Float32Array(2048),PGR={just:[1,16/15,9/8,6/5,5/4,4/3,45/32,3/2,8/5,5/3,9/5,15/8],pyth:[1,256/243,9/8,32/27,81/64,4/3,729/512,3/2,128/81,27/16,16/9,243/128]},PGN=["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+function yin(sr){ /* input is half-rate */
+ const N=pgBuf.length,max=Math.min(Math.ceil(sr/120),N/2),min=Math.floor(sr/2600),W=N-max,d=new Float32Array(max+1);
+ let e=0;for(let i=0;i<W;i++)e+=pgBuf[i]*pgBuf[i];if(e/W<2e-5)return 0;
+ let sum=0;d[0]=1;
+ for(let l=1;l<=max;l++){let v=0;for(let i=0;i<W;i++){const x=pgBuf[i]-pgBuf[i+l];v+=x*x}sum+=v;d[l]=sum?v*l/sum:1}
+ for(let l=Math.max(2,min);l<max;l++)if(d[l]<0.15){while(l+1<max&&d[l+1]<d[l])l++;const a=d[l-1],b=d[l],c=d[l+1],den=a-2*b+c;return sr/(l+(den?(a-c)/(2*den):0))}
+ return 0}
+function pgFeed(L){
+ if(!pgOn||vid)return;
+ try{for(let i=0;i+1<L.length;i+=2){pgBuf[pgFill++]=(L[i]+L[i+1])/2;pgClock+=2;
+   if(pgFill===pgBuf.length){const q=[pgClock/recSr,yin(recSr/2)];pgLive.push(q);if(pgLive.length>16000)pgLive.splice(0,4000);pgBuf.copyWithin(0,1200);pgFill-=1200;pgDraw()}}}catch(e){}}
+function pgNote(f){
+ const x=69+12*Math.log2(f/(+$("a4").value||440)),root=+$("root").value;let best=null;
+ for(let m=Math.round(x)-1;m<=Math.round(x)+1;m++){const t=pgTarget(m,root),c=(x-t)*100;if(!best||Math.abs(c)<Math.abs(best.c))best={m,c}}
+ return Object.assign(best,{x})}
+function pgTarget(m,root){const r=((m-root)%12+12)%12;return pgSys==="equal"?m:m-r+12*Math.log2(PGR[pgSys][r])}
+function pgDraw(){
+ if(!pgOn||vid)return;const cv=$("pgCv"),W=cv.clientWidth,H=220;if(!W)return;
+ if(cv.width!==W){cv.width=W;cv.height=H}
+ const g=cv.getContext("2d");g.clearRect(0,0,W,H);
+ const review=cur&&cur.pitch&&!stream,pts=review?cur.pitch:pgLive,now=review?P.currentTime:pgClock/(recSr||48000),SPAN=6;
+ const vis=pts.filter(q=>q[0]>now-SPAN&&q[0]<=now&&q[1]);
+ const last=vis[vis.length-1];if(last){const n=pgNote(last[1]);if(Math.abs(n.x-pgMid)>1.5)pgMid=n.m;
+  $("pgNow").textContent=PGN[((n.m%12)+12)%12]+(Math.floor(n.m/12)-1)+"  "+(n.c>=0?"+":"")+Math.round(n.c)+"\u00A2 "+(Math.abs(n.c)<=8?"in tune":n.c>0?"sharp":"flat")}
+ else $("pgNow").textContent="";
+ const y=x=>H/2-(x-pgMid)*H/5,root=+$("root").value;g.font="12px sans-serif";
+ for(let m=pgMid-3;m<=pgMid+3;m++){const yy=y(pgTarget(m,root));g.fillStyle="#3a4154";g.fillRect(28,yy,W,1);g.fillStyle="#9aa3b5";g.fillText(PGN[((m%12)+12)%12],4,yy+4)}
+ for(const q of vis){const n=pgNote(q[1]),a=Math.abs(n.c);g.fillStyle=a<=8?"#4caf50":a<=18?"#ffb300":"#e4572e";g.fillRect(28+(q[0]-now+SPAN)/SPAN*(W-32),y(n.x)-2,4,4)}}
+function pgSet(sys){pgSys=sys;try{localStorage.setItem("practiceLabSys",sys)}catch(e){}ui();toast({equal:"Equal",just:"Just",pyth:"Pythagorean"}[sys]+" temperament")}
+function pgToggle(){pgOn=!pgOn;try{localStorage.setItem("practiceLabPitch",pgOn?"1":"0")}catch(e){}ui()}
 /* A-B loop: first press marks A, second marks B, third clears */
 let abA=null,abB=null,abT=0;
 function abClear(){abA=abB=null;clearInterval(abT);abT=0}
@@ -2423,7 +2473,7 @@ function playTake(t,keepPos){
  if(phase==="rec")endTake(false);
  /* the microphone is closed before playback so the tablet leaves call-style audio */
  const had=closeInput();if(phase!=="idle")phase="idle";
- if(cur!==t){abClear();cur=t;if(!t.url)t.url=URL.createObjectURL(t.blob);P.src=t.url;keepPos=false}
+ glassOff();if(cur!==t){abClear();cur=t;if(!t.url)t.url=URL.createObjectURL(t.blob);P.src=t.url;keepPos=false}
  applyRate();const tok=++playTok;
  const go=()=>{if(tok!==playTok)return;if(!keepPos||P.ended)try{P.currentTime=abA||0}catch(e){}
   const pr=P.play();if(pr&&pr.catch)pr.catch(()=>{onPlayStop()})};
@@ -2464,9 +2514,9 @@ function mrSave(play){
  r.onstop=()=>{const type=r.mimeType||"video/webm",blob=new Blob(r.d,{type});
   let no=1;try{no=(+localStorage.getItem(LSN)||0)+1;localStorage.setItem(LSN,no)}catch(e){no=takes.length?takes[0].n+1:1}
   const t={id:Date.now()+"-"+no,n:no,t:Date.now(),dur,ch:recCh,sr:recSr,size:blob.size,blob,star:false,video:true,pcm:/pcm/.test(type)};
-  takes.unshift(t);dbPut(t);prune();if(play&&vid)playTake(t,false);renderTakes();ui();toast("Take "+no+" \u00B7 "+fmt(dur))};
+  takes.unshift(t);if(!t.video&&pgOn){const a=pgStart/recSr;t.pitch=pgLive.filter(q=>q[0]>=a&&q[0]<=a+t.dur).map(q=>[q[0]-a,q[1]])}dbPut(t);prune();if(play&&vid)playTake(t,false);renderTakes();ui();toast("Take "+no+" \u00B7 "+fmt(dur))};
  r.stop()}
-function setVideo(v){if(v===vid)return;if(!v)setFull(false);stopAll();P.pause();vid=v;ui()}
+function setVideo(v){if(v===vid)return;if(!v)setFull(false);glassOff();stopAll();P.pause();vid=v;ui()}
 /* mirror flips what you see, not the saved file */
 let mirror=true;try{mirror=localStorage.getItem("practiceLabMirror")!=="0"}catch(e){}
 function toggleMirror(){mirror=!mirror;try{localStorage.setItem("practiceLabMirror",mirror?"1":"0")}catch(e){}ui();toast(mirror?"Mirror on":"Mirror off")}
@@ -2506,7 +2556,7 @@ try{const r=indexedDB.open("practiceLabRec",1);
   q.onsuccess=()=>{const have=new Set(takes.map(t=>t.id));takes.forEach(dbPut);takes=takes.concat((q.result||[]).filter(t=>t&&t.blob&&!have.has(t.id))).sort((a,b)=>b.t-a.t);prune();renderTakes();ui()}}catch(e){}}}catch(e){}
 
 /* ---- shortcuts (remappable, pedal friendly) ---- */
-const ACTS=[["rec","Record / stop","Space","KeyR"],["play","Play / pause the last take","KeyP","KeyK"],["loop","Loop on / off","KeyL","KeyL"],["slower","Slower playback","BracketLeft","BracketLeft"],["faster","Faster playback","BracketRight","BracketRight"],["mode","Automatic / manual","KeyM","KeyA"],["up","Trigger level up","ArrowUp","Equal"],["down","Trigger level down","ArrowDown","Minus"],["ab","A-B loop: set A, set B, clear","KeyB","KeyB"],["toa","Back to A","KeyA","KeyJ"],["norm","Original speed","Digit0","Digit0"],["mirror","Mirror video","KeyI","KeyI"],["full","Full screen video","KeyF","KeyU"]];
+const ACTS=[["rec","Record / stop","Space","KeyR"],["play","Play / pause the last take","KeyP","KeyK"],["loop","Loop on / off","KeyL","KeyL"],["slower","Slower playback","BracketLeft","BracketLeft"],["faster","Faster playback","BracketRight","BracketRight"],["mode","Automatic / manual","KeyM","KeyA"],["up","Trigger level up","ArrowUp","Equal"],["down","Trigger level down","ArrowDown","Minus"],["ab","A-B loop: set A, set B, clear","KeyB","KeyB"],["toa","Back to A","KeyA","KeyJ"],["norm","Original speed","Digit0","Digit0"],["mirror","Mirror video","KeyI","KeyI"],["full","Full screen video","KeyF","KeyU"],["glass","Mirror only (camera)","KeyG","KeyG"],["pitch","Pitch graph","KeyT","KeyT"],["teq","Pitch: equal","KeyZ","KeyZ"],["tju","Pitch: just","KeyX","KeyX"],["tpy","Pitch: Pythagorean","KeyC","KeyC"]];
 const defKeys=()=>{const k={tab:{},pedal:{},alt:{}};ACTS.forEach(a=>{k.tab[a[0]]=a[2];k.pedal[a[0]]="";k.alt[a[0]]=a[3]});return k};
 let K=defKeys(),capt=null;
 try{const s=JSON.parse(localStorage.getItem(LSK)||"null");if(s)["tab","pedal","alt"].forEach(c=>{if(s[c])ACTS.forEach(a=>{if(typeof s[c][a[0]]==="string")K[c][a[0]]=s[c][a[0]]})})}catch(e){}
@@ -2547,6 +2597,7 @@ function run(act,rep){
  else if(act==="rec")toggleRec();else if(act==="play")togglePlay();else if(act==="loop")toggleLoop();
  else if(act==="slower")speedStep(-1);else if(act==="faster")speedStep(1);
  else if(act==="ab")abPress();else if(act==="toa")toA();else if(act==="norm")setSpeed(1);
+ else if(act==="glass")glassToggle();else if(act==="pitch")pgToggle();else if(act==="teq")pgSet("equal");else if(act==="tju")pgSet("just");else if(act==="tpy")pgSet("pyth");
  else if(act==="mirror")toggleMirror();else if(act==="full")setFull(!isFull());
  else if(act==="mode")setMode(C.mode==="auto"?"manual":"auto")}
 function find(col,c){if(!c)return null;const a=ACTS.find(a=>K[col][a[0]]===c);return a?a[0]:null}
@@ -2584,8 +2635,11 @@ function ui(){
  $("arAB").textContent=abA===null?"Set A":abB===null?"Set B":"Clear A-B";$("arAB").classList.toggle("on",abA!==null);
  document.querySelectorAll("#arSpeedSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.v===C.speed));
  document.querySelectorAll("#arTakes [data-play]").forEach(b=>{const t=takes[+b.dataset.play];b.textContent=t===cur&&playing?"\u275A\u275A":"\u25B6"});
- $("arLive").classList.toggle("hide",!(vid&&stream));
- P.classList.toggle("hide",!(vid&&cur&&cur.video&&!stream));
+ $("arLive").classList.toggle("hide",!(vid&&(stream||glass)));
+ $("arGlass").classList.toggle("on",!!glass);
+ $("pgBox").classList.toggle("hide",vid);$("pgOn").classList.toggle("on",pgOn);$("pgCtl").classList.toggle("hide",!pgOn);$("pgCv").classList.toggle("hide",!pgOn);
+ $("pgSys").value=pgSys;if(!$("pgRoot").options.length)PGN.forEach((n,i)=>$("pgRoot").add(new Option(n,i)));$("pgRoot").value=$("root").value;pgDraw();
+ P.classList.toggle("hide",!(vid&&cur&&cur.video&&!stream&&!glass));
  $("arSrc").disabled=vid;
  $("arVidBar").classList.toggle("hide",!vid);
  $("arLive").style.transform=P.style.transform=mirror?"scaleX(-1)":"";
@@ -2602,7 +2656,8 @@ function tick(){
  $("arDb").textContent=live?(dispLvl<=-89?"silent":dbTxt(dispLvl)):"microphone closed";
  $("arClip").classList.toggle("on",live&&now-clipT<1500);
  if(phase==="rec")$("arBigT").textContent="\u25CF Recording "+fmt(frames/recSr);
- $("fsStat").textContent=$("arBigT").textContent;
+ $("fsStat").textContent=glass?"Mirror (not recording)":$("arBigT").textContent;
+ if(cur)$("fsSeek").value=P.currentTime/(cur.dur||1)*1000;if(!stream)pgDraw();
  const d=isFinite(P.duration)?P.duration:(cur?cur.dur:takes[0]?takes[0].dur:0);
  if(!seeking)$("arSeek").value=d?Math.round(P.currentTime/d*1000):0;
  $("arTime").textContent=fmt(P.currentTime)+" / "+fmt(d);
@@ -2625,6 +2680,8 @@ document.querySelectorAll("#arModeSeg button").forEach(b=>b.onclick=()=>setMode(
 $("arSpeedSeg").innerHTML=SPEEDS.map(s=>`<button data-v="${s}">${s}\u00D7</button>`).join("");
 $("arSpeedSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setSpeed(+b.dataset.v)});
 $("fsRec").onclick=toggleRec;$("fsPlay").onclick=togglePlay;$("fsAB").onclick=abPress;$("fsToA").onclick=toA;$("arMirror").onclick=toggleMirror;$("arFull").onclick=()=>setFull(!isFull());
+$("arGlass").onclick=glassToggle;$("fsSeek").oninput=()=>{if(cur)P.currentTime=$("fsSeek").value/1000*cur.dur};
+$("pgOn").onclick=pgToggle;$("pgSys").onchange=()=>pgSet($("pgSys").value);$("pgRoot").onchange=()=>{$("root").value=$("pgRoot").value;INT.retune();pgDraw()};
 $("arAB").onclick=abPress;$("arToA").onclick=toA;$("arPlay").onclick=togglePlay;$("arLoop").onclick=toggleLoop;
 $("arRestart").onclick=()=>{try{P.currentTime=0}catch(e){}tick()};
 $("arSeek").addEventListener("input",()=>{seeking=true;const d=isFinite(P.duration)?P.duration:(cur?cur.dur:0);if(d)P.currentTime=$("arSeek").value/1000*d});
