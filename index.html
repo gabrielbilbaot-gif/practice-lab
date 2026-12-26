@@ -279,7 +279,7 @@ html.vfs{overflow:hidden}
 </head><body>
 <header id="topbar">
  <b class="logo">Practice Lab</b>
- <div class="ttabs" id="ttabs"><button data-t="rhythm" class="on">Rhythm</button><button data-t="wheel">Tuning wheel</button><button data-t="ear">Ear training</button><button data-t="poly">Poly trainer</button><button data-t="rec">Recorder</button><button data-t="video">Video</button></div>
+ <div class="ttabs" id="ttabs"><button data-t="rhythm" class="on">Rhythm</button><button data-t="wheel">Tuning wheel</button><button data-t="ear">Ear training</button><button data-t="poly">Poly trainer</button><button data-t="rec">Recorder</button><button data-t="video">Video</button><button data-t="sight">Sight reading</button></div>
  <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button></div>
 </header>
 <div id="rhythmApp">
@@ -697,7 +697,7 @@ html.vfs{overflow:hidden}
  </div>
  <div id="arStage"><div id="fsStat"></div><video id="arLive" class="hide" muted autoplay playsinline style="width:100%;max-height:45vh;margin-top:8px"></video><video id="arVid" class="hide" playsinline preload="auto" style="width:100%;max-height:45vh;margin-top:8px"></video>
  <div id="arVidBar" class="row hide" style="margin-top:8px"><button id="fsRec">&#9679; Record</button><button id="fsPlay">&#9654; Play</button><button id="fsAB">A-B</button><button id="fsToA">&#8617; To A</button><input type="range" id="fsSeek" min="0" max="1000" value="0"><button id="arGlass">&#128247; Mirror only</button><button id="arMirror">&#8646; Flip</button><button id="arFull">&#9974; Full screen</button></div></div>
- <div id="pgBox" style="margin-top:8px"><div class="row"><button id="pgOn">&#8767; Pitch graph</button><span id="pgCtl" class="row hide"><select id="pgSys"><option value="equal">Equal</option><option value="just">Just</option><option value="pyth">Pythagorean</option></select><label>Key</label><select id="pgRoot"></select><b id="pgNow"></b></span></div><canvas id="pgCv" class="hide" style="width:100%;height:220px;background:#12151b;border-radius:8px;margin-top:6px"></canvas></div>
+ <div id="pgBox" style="margin-top:8px"><div class="row"><button id="pgOn">&#8767; Pitch graph</button><span id="pgCtl" class="row hide"><select id="pgSys"><option value="equal">Equal</option><option value="just">Just</option><option value="pyth">Pythagorean</option></select><label>Key</label><select id="pgRoot"></select><b id="pgNow"></b><button id="pgPlay">&#9654;&#10074;&#10074;</button><button id="pgAB">A-B</button><button id="pgToA">&#8617; A</button></span></div><canvas id="pgCv" class="hide" style="width:100%;height:55vh;min-height:260px;touch-action:none;background:#000;border-radius:8px;margin-top:6px"></canvas></div>
  <div id="arMicInfo" class="mut" style="margin-top:8px"></div>
  <button id="arBig"><b id="arBigT">Start listening</b><span id="arBigS"></span></button>
  <div id="arTrigBox">
@@ -761,6 +761,7 @@ html.vfs{overflow:hidden}
  </div>
 </div>
 <div id="breakOv"><div class="bx"><div id="bkTitle">Micro-break</div><div id="bkNum">10</div><div class="bkbar"><div id="bkBar"></div></div><div id="bkTip">Hands down, shoulders loose, eyes on something far away.</div><div class="mut" id="bkResumeTxt" style="margin-top:6px"></div><button id="bkSkip" style="margin-top:14px">Skip break (B / Esc / Space)</button></div></div>
+<iframe id="sightApp" class="hide" allow="microphone" style="width:100%;height:calc(100vh - 110px);border:0;background:#fff"></iframe>
 <div id="toast"></div>
 
 <script>
@@ -1821,6 +1822,8 @@ function fullStop(){stop();INT.stopAll()}
 function setTab(name){
  if(S&&S.trainer&&name!=="poly")stop();
  const was=activeTab;activeTab=name;
+ const sf=$("sightApp");sf.classList.toggle("hide",name!=="sight");
+ if(name==="sight"&&!sf.getAttribute("src"))sf.src="sight.html";else if(was==="sight"&&name!=="sight")try{sf.contentWindow.stopAll()}catch(e){}
  document.querySelectorAll("#ttabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===name));
  $("rhythmApp").style.display=name==="rhythm"?"":"none";
  $("inton").classList.toggle("hide",!(name==="wheel"||name==="ear"));
@@ -2359,7 +2362,7 @@ function endTake(play){
  const blob=new Blob([wavHead(fr*recCh*3,recCh,recSr)].concat(list),{type:"audio/wav"});
  let no=1;try{no=(+localStorage.getItem(LSN)||0)+1;localStorage.setItem(LSN,no)}catch(e){no=takes.length?takes[0].n+1:1}
  const t={id:Date.now()+"-"+no,n:no,t:Date.now(),dur:fr/recSr,ch:recCh,sr:recSr,size:blob.size,blob,star:false};
- takes.unshift(t);if(!t.video&&pgOn){const a=pgStart/recSr;t.pitch=pgLive.filter(q=>q[0]>=a&&q[0]<=a+t.dur).map(q=>[q[0]-a,q[1]])}dbPut(t);prune();
+ takes.unshift(t);if(!t.video&&pgOn){const a=pgStart/recSr;t.pitch=pgLive.filter(q=>q[0]>=a&&q[0]<=a+t.dur).map(q=>[q[0]-a,q[1],q[2]])}dbPut(t);prune();
  if(play)playTake(t,false);else if(!session)closeInput();
  renderTakes();ui();toast("Take "+no+" \u00B7 "+fmt(t.dur))}
 function micLost(){
@@ -2432,24 +2435,44 @@ function yin(sr){ /* input is half-rate */
 function pgFeed(L){
  if(!pgOn||vid)return;
  try{for(let i=0;i+1<L.length;i+=2){pgBuf[pgFill++]=(L[i]+L[i+1])/2;pgClock+=2;
-   if(pgFill===pgBuf.length){const q=[pgClock/recSr,yin(recSr/2)];pgLive.push(q);if(pgLive.length>16000)pgLive.splice(0,4000);pgBuf.copyWithin(0,1200);pgFill-=1200;pgDraw()}}}catch(e){}}
+   if(pgFill===pgBuf.length){let e2=0;for(const v of pgBuf)e2+=v*v;const q=[pgClock/recSr,yin(recSr/2),Math.sqrt(e2/pgBuf.length)];pgLive.push(q);if(pgLive.length>16000)pgLive.splice(0,4000);pgBuf.copyWithin(0,1200);pgFill-=1200;pgDraw()}}}catch(e){}}
 function pgNote(f){
  const x=69+12*Math.log2(f/(+$("a4").value||440)),root=+$("root").value;let best=null;
  for(let m=Math.round(x)-1;m<=Math.round(x)+1;m++){const t=pgTarget(m,root),c=(x-t)*100;if(!best||Math.abs(c)<Math.abs(best.c))best={m,c}}
  return Object.assign(best,{x})}
 function pgTarget(m,root){const r=((m-root)%12+12)%12;return pgSys==="equal"?m:m-r+12*Math.log2(PGR[pgSys][r])}
+let pgT0=0,pgLast=null;const PGS=6;
 function pgDraw(){
- if(!pgOn||vid)return;const cv=$("pgCv"),W=cv.clientWidth,H=220;if(!W)return;
- if(cv.width!==W){cv.width=W;cv.height=H}
- const g=cv.getContext("2d");g.clearRect(0,0,W,H);
- const review=cur&&cur.pitch&&!stream,pts=review?cur.pitch:pgLive,now=review?P.currentTime:pgClock/(recSr||48000),SPAN=6;
- const vis=pts.filter(q=>q[0]>now-SPAN&&q[0]<=now&&q[1]);
- const last=vis[vis.length-1];if(last){const n=pgNote(last[1]);if(Math.abs(n.x-pgMid)>1.5)pgMid=n.m;
-  $("pgNow").textContent=PGN[((n.m%12)+12)%12]+(Math.floor(n.m/12)-1)+"  "+(n.c>=0?"+":"")+Math.round(n.c)+"\u00A2 "+(Math.abs(n.c)<=8?"in tune":n.c>0?"sharp":"flat")}
- else $("pgNow").textContent="";
- const y=x=>H/2-(x-pgMid)*H/5,root=+$("root").value;g.font="12px sans-serif";
- for(let m=pgMid-3;m<=pgMid+3;m++){const yy=y(pgTarget(m,root));g.fillStyle="#3a4154";g.fillRect(28,yy,W,1);g.fillStyle="#9aa3b5";g.fillText(PGN[((m%12)+12)%12],4,yy+4)}
- for(const q of vis){const n=pgNote(q[1]),a=Math.abs(n.c);g.fillStyle=a<=8?"#4caf50":a<=18?"#ffb300":"#e4572e";g.fillRect(28+(q[0]-now+SPAN)/SPAN*(W-32),y(n.x)-2,4,4)}}
+ if(!pgOn||vid)return;const cv=$("pgCv"),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const g=cv.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,W,H);
+ const review=cur&&cur.pitch&&!stream,pts=review?cur.pitch:pgLive,now=review?P.currentTime:pgClock/(recSr||48000);
+ if(pgLast!==(review?cur:null)){pgLast=review?cur:null;pgT0=0}
+ if(review&&(now<pgT0||now>pgT0+PGS))pgT0=Math.max(0,now-.5);
+ const t0=review?pgT0:now-PGS,X=t=>30+(t-t0)/PGS*(W-30),vis=pts.filter(q=>q[0]>=t0&&q[0]<=t0+PGS&&q[1]);
+ const root=+$("root").value,ns=vis.map(q=>pgNote(q[1]));
+ if(ns.length){const med=ns.map(n=>n.m).sort((x,y)=>x-y)[ns.length>>1];if(Math.abs(med-pgMid)>(review?0:3))pgMid=med}
+ const n=ns[ns.length-1];$("pgNow").textContent=n&&!review?PGN[(n.m%12+12)%12]+(Math.floor(n.m/12)-1)+"  "+(n.c>=0?"+":"")+Math.round(n.c)+"\u00A2":"";
+ const y=x=>H/2-(x-pgMid)*H/16;g.font="13px sans-serif";
+ for(let m=pgMid-8;m<=pgMid+8;m++){const yy=y(pgTarget(m,root)),r=((m-root)%12+12)%12;g.fillStyle=r===0?"#3f7d46":"#333";g.fillRect(30,yy,W,1);g.fillStyle="#999";g.fillText(PGN[(m%12+12)%12],4,yy+4)}
+ for(let t=Math.ceil(t0);t<=t0+PGS;t++){if(t<0)continue;g.fillStyle="#2a2a2a";g.fillRect(X(t),0,1,H);g.fillStyle="#999";g.fillText(fmt(t),X(t)+3,14)}
+ if(review&&abA!==null){g.fillStyle="#ffd54f33";const e=abB===null?abA+.05:abB;g.fillRect(X(abA),0,X(e)-X(abA),H)}
+ vis.forEach((q,i)=>{const c=ns[i].c,k=Math.min(1,Math.abs(c)/30),f=Math.round(235*(1-k));g.fillStyle=c>0?`rgb(235,${f},${f})`:`rgb(${f},${f},235)`;
+  const hh=Math.max(3,Math.min(20,(q[2]||.05)*120));g.fillRect(X(q[0])-2,y(ns[i].x)-hh/2,Math.max(3,(W-30)*.05/PGS+1),hh)});
+ if(review){g.fillStyle="#4fc3f7";g.fillRect(X(now),0,2,H)}}
+/* touch: freeze on the take, tap to move the playhead, drag to scroll */
+let pgDown=null;
+function pgFreeze(){
+ const live=!!stream;if(session)stopSession();else if(stream)closeInput();P.pause();
+ if(live)setTimeout(()=>{const t=takes[0];if(t&&t.pitch){if(cur!==t){playTake(t,true);P.pause()}pgT0=Math.max(0,t.dur-PGS);try{P.currentTime=pgT0}catch(e){}ui()}else toast("No take with pitch yet")},400)
+ else if(!(cur&&cur.pitch)){const t=takes.find(t=>t.pitch);if(t){playTake(t,true);P.pause()}}
+ return live}
+function pgTouch(){const cv=$("pgCv");
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pgDown={x:e.clientX,t0:pgT0,moved:false,live:pgFreeze()};pgLast=cur};
+ cv.onpointermove=e=>{if(!pgDown||pgDown.live)return;const dx=e.clientX-pgDown.x;if(Math.abs(dx)>8)pgDown.moved=true;
+  if(pgDown.moved&&cur){pgT0=Math.max(0,Math.min(cur.dur-1,pgDown.t0-dx/(cv.clientWidth-30)*PGS));P.currentTime=pgT0+.01;pgDraw()}};
+ cv.onpointerup=e=>{const d=pgDown;pgDown=null;if(!d||d.live||d.moved||!cur)return;const r=cv.getBoundingClientRect();
+  P.currentTime=Math.max(0,Math.min(cur.dur-.05,pgT0+(e.clientX-r.left-30)/(r.width-30)*PGS));setTimeout(ui,60)}}
 function pgSet(sys){pgSys=sys;try{localStorage.setItem("practiceLabSys",sys)}catch(e){}ui();toast({equal:"Equal",just:"Just",pyth:"Pythagorean"}[sys]+" temperament")}
 function pgToggle(){pgOn=!pgOn;try{localStorage.setItem("practiceLabPitch",pgOn?"1":"0")}catch(e){}ui()}
 /* A-B loop: first press marks A, second marks B, third clears */
@@ -2514,7 +2537,7 @@ function mrSave(play){
  r.onstop=()=>{const type=r.mimeType||"video/webm",blob=new Blob(r.d,{type});
   let no=1;try{no=(+localStorage.getItem(LSN)||0)+1;localStorage.setItem(LSN,no)}catch(e){no=takes.length?takes[0].n+1:1}
   const t={id:Date.now()+"-"+no,n:no,t:Date.now(),dur,ch:recCh,sr:recSr,size:blob.size,blob,star:false,video:true,pcm:/pcm/.test(type)};
-  takes.unshift(t);if(!t.video&&pgOn){const a=pgStart/recSr;t.pitch=pgLive.filter(q=>q[0]>=a&&q[0]<=a+t.dur).map(q=>[q[0]-a,q[1]])}dbPut(t);prune();if(play&&vid)playTake(t,false);renderTakes();ui();toast("Take "+no+" \u00B7 "+fmt(dur))};
+  takes.unshift(t);if(!t.video&&pgOn){const a=pgStart/recSr;t.pitch=pgLive.filter(q=>q[0]>=a&&q[0]<=a+t.dur).map(q=>[q[0]-a,q[1],q[2]])}dbPut(t);prune();if(play&&vid)playTake(t,false);renderTakes();ui();toast("Take "+no+" \u00B7 "+fmt(dur))};
  r.stop()}
 function setVideo(v){if(v===vid)return;if(!v)setFull(false);glassOff();stopAll();P.pause();vid=v;ui()}
 /* mirror flips what you see, not the saved file */
@@ -2638,7 +2661,7 @@ function ui(){
  $("arLive").classList.toggle("hide",!(vid&&(stream||glass)));
  $("arGlass").classList.toggle("on",!!glass);
  $("pgBox").classList.toggle("hide",vid);$("pgOn").classList.toggle("on",pgOn);$("pgCtl").classList.toggle("hide",!pgOn);$("pgCv").classList.toggle("hide",!pgOn);
- $("pgSys").value=pgSys;if(!$("pgRoot").options.length)PGN.forEach((n,i)=>$("pgRoot").add(new Option(n,i)));$("pgRoot").value=$("root").value;pgDraw();
+ $("pgSys").value=pgSys;$("pgAB").textContent=$("arAB").textContent;if(!$("pgRoot").options.length)PGN.forEach((n,i)=>$("pgRoot").add(new Option(n,i)));$("pgRoot").value=$("root").value;pgDraw();
  P.classList.toggle("hide",!(vid&&cur&&cur.video&&!stream&&!glass));
  $("arSrc").disabled=vid;
  $("arVidBar").classList.toggle("hide",!vid);
@@ -2681,7 +2704,7 @@ $("arSpeedSeg").innerHTML=SPEEDS.map(s=>`<button data-v="${s}">${s}\u00D7</butto
 $("arSpeedSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setSpeed(+b.dataset.v)});
 $("fsRec").onclick=toggleRec;$("fsPlay").onclick=togglePlay;$("fsAB").onclick=abPress;$("fsToA").onclick=toA;$("arMirror").onclick=toggleMirror;$("arFull").onclick=()=>setFull(!isFull());
 $("arGlass").onclick=glassToggle;$("fsSeek").oninput=()=>{if(cur)P.currentTime=$("fsSeek").value/1000*cur.dur};
-$("pgOn").onclick=pgToggle;$("pgSys").onchange=()=>pgSet($("pgSys").value);$("pgRoot").onchange=()=>{$("root").value=$("pgRoot").value;INT.retune();pgDraw()};
+$("pgOn").onclick=pgToggle;pgTouch();$("pgPlay").onclick=()=>{if(session||stream)pgFreeze();else togglePlay()};$("pgAB").onclick=abPress;$("pgToA").onclick=toA;$("pgSys").onchange=()=>pgSet($("pgSys").value);$("pgRoot").onchange=()=>{$("root").value=$("pgRoot").value;INT.retune();pgDraw()};
 $("arAB").onclick=abPress;$("arToA").onclick=toA;$("arPlay").onclick=togglePlay;$("arLoop").onclick=toggleLoop;
 $("arRestart").onclick=()=>{try{P.currentTime=0}catch(e){}tick()};
 $("arSeek").addEventListener("input",()=>{seeking=true;const d=isFinite(P.duration)?P.duration:(cur?cur.dur:0);if(d)P.currentTime=$("arSeek").value/1000*d});
@@ -2966,4 +2989,5 @@ return{keydown:intKeydown,keyup:intKeyup,stopAll:stopAll,tab:tab,retune:retune,i
 loadSaved();loadSound();applyPreset();applyStyle();refreshBowUi();refreshCount();persist();refreshHz();refreshPct();applyHudPrefs();generate();
 syncToInt();updateRepBar();polyBuild();applyBkUnit();pickNext();
 if("serviceWorker" in navigator&&!window.claude&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script></body></html>
+</script><script>addEventListener("keydown",e=>{if(activeTab==="sight"&&e.code!=="Backquote")e.stopImmediatePropagation()},true);</script>
+</body></html>
