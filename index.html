@@ -816,6 +816,8 @@ html.vfs{overflow:hidden}
 <div id="rpN"></div><div id="rpBar"><div id="rpFill"></div></div><div id="rpInfo" class="row"></div>
 <div class="row act"><button data-k="0" style="background:#218c4a"></button><button data-k="1" style="background:#b7650b"></button><button data-k="2" style="background:#b03a2e"></button></div>
 <div class="row"><button id="rpUndo">Undo</button><button id="rpReset">Reset</button><button id="rpStats">&#128202; Data</button></div>
+<div class="row"><label><input type="checkbox" id="rpUp"> Speed up</label> <input type="number" id="rpUpP" min="1" max="20" value="4" style="width:58px">% after <input type="number" id="rpUpN" min="1" max="20" value="3" style="width:58px"> in a row</div>
+<div id="rpUpT" class="row mut"></div>
 <div id="rpData" class="hide"></div></div>
 <div id="breakOv"><div class="bx"><div id="bkTitle">Micro-break</div><div id="bkNum">10</div><div class="bkbar"><div id="bkBar"></div></div><div id="bkTip">Hands down, shoulders loose, eyes on something far away.</div><div class="mut" id="bkResumeTxt" style="margin-top:6px"></div><button id="bkSkip" style="margin-top:14px">Skip break (B / Esc / Space)</button></div></div>
 <iframe id="sightApp" class="hide" allow="microphone" style="width:100%;height:calc(100vh - 110px);border:0;background:#fff"></iframe>
@@ -3293,5 +3295,13 @@ setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
   w.addEventListener("keydown",e=>{if(!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))uni(e)},true);
   ["pointerdown","keydown"].forEach(n=>w.addEventListener(n,touched,true));
   w.addEventListener("keyup",e=>{if(e.code==="ArrowRight")AR.fast(false);if(e.code==="Comma"||e.code==="Period")AR.nudge(0)},true)})})();
+</script>
+<script>
+/* the reps panel drives the app's own speed-up setting */
+(()=>{"use strict";const fire=id=>["input","change"].forEach(n=>$(id).dispatchEvent(new Event(n,{bubbles:true})));
+ const set=()=>{$("wkUp").checked=$("rpUp").checked;$("wkUpStep").value=$("rpUpP").value;$("wkUpN").value=$("rpUpN").value;$("wkUpUnit").value="pct";["wkUp","wkUpStep","wkUpN","wkUpUnit"].forEach(fire)};
+ ["rpUp","rpUpP","rpUpN"].forEach(id=>$(id).onchange=set);
+ if($("wkUp").checked&&$("wkUpUnit").value==="pct"){$("rpUpP").value=$("wkUpStep").value;$("rpUpN").value=$("wkUpN").value}
+ setInterval(()=>{$("rpUp").checked=$("wkUp").checked;$("rpUpT").textContent=$("wkUp").checked?"Now "+$("bpm").value+" BPM"+($("wkUpCap").checked?", stops at target "+$("target").value:""):""},300)})();
 </script>
 </body></html>
