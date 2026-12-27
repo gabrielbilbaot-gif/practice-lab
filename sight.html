@@ -30,7 +30,7 @@ h3{margin:14px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06e
 #hist{font-size:12px;color:var(--mut);max-height:120px;overflow:auto}
 @media print{header,#side,#stage,#review,.noprint{display:none!important}main{display:block;padding:0}body{background:#fff}.bar.done{opacity:1}}
 </style></head><body>
-<header><h1>Violin Sight-Reading Trainer</h1><small>ABRSM-style grades 1–8 + Pro A (Strauss/Tchaikovsky) + Pro B (Mahler/Williams/Ligeti techniques) · pure exercises · offline</small></header>
+<header><h1>Violin Sight-Reading Trainer</h1><small>ABRSM-style grades 1–8 + Pro A + Pro B · pure exercises · offline</small></header>
 <main>
 <aside id="side" class="panel">
 <label>Level</label><select id="lvl"></select>
@@ -89,8 +89,8 @@ const LV=[
 {n:'Grade 6',f:ALLF.filter(x=>Math.abs(x)<=6),mn:.45,ts:['4/4','3/4','2/4','6/8','9/8','5/4'],lo:'G3',hi:'C7',leap:6,lp:.3,chr:.16,bars:12,bpm:[80,116],r:{q:3,h:.6,e:4,hd:.5,qd:1.2,ed:1.5,s:3,t:1},rest:.1,sl:.5,st:.25,ac:.1,dy:3,sync:.3,mix:0},
 {n:'Grade 7',f:ALLF,mn:.45,ts:['4/4','3/4','2/4','6/8','9/8','12/8','5/4','5/8'],lo:'G3',hi:'E7',leap:7,lp:.34,chr:.24,bars:12,bpm:[84,126],r:{q:3,h:.5,e:4,hd:.4,qd:1,ed:1.5,s:3.5,t:1.3},rest:.12,sl:.5,st:.28,ac:.12,dy:3,sync:.4,mix:.08},
 {n:'Grade 8',f:ALLF,mn:.5,ts:['4/4','3/4','2/4','6/8','9/8','12/8','5/4','5/8','7/8'],lo:'G3',hi:'A7',leap:8,lp:.38,chr:.3,bars:16,bpm:[88,132],r:{q:2.5,h:.4,e:4,hd:.3,qd:1,ed:1.5,s:4,t:1.6},rest:.12,sl:.55,st:.3,ac:.14,dy:3,sync:.5,mix:.15},
-{n:'Pro A — Strauss / Tchaikovsky',f:ALLF,mn:.5,ts:['4/4','3/4','2/4','6/8','9/8','12/8','5/4','7/8'],lo:'G3',hi:'C8',leap:10,lp:.42,chr:.42,bars:16,bpm:[76,138],r:{q:2,h:.3,e:4,hd:.2,qd:.8,ed:1.5,s:5,t:2},rest:.14,sl:.6,st:.3,ac:.18,dy:4,sync:.6,mix:.3},
-{n:'Pro B — Mahler / Williams / Ligeti',f:[0],mn:0,atonal:1,ts:['4/4','3/4','2/4','6/8','5/4','5/8','7/8','3/8','9/8'],lo:'G3',hi:'C8',leap:12,lp:.55,chr:.8,bars:16,bpm:[60,144],r:{q:2,h:.3,e:3,hd:.2,qd:.8,ed:1.5,s:5,t:2.2},rest:.18,sl:.5,st:.3,ac:.22,dy:4,sync:.7,mix:.6}
+{n:'Pro A',f:ALLF,mn:.5,ts:['4/4','3/4','2/4','6/8','9/8','12/8','5/4','7/8'],lo:'G3',hi:'C8',leap:10,lp:.42,chr:.42,bars:16,bpm:[76,138],r:{q:2,h:.3,e:4,hd:.2,qd:.8,ed:1.5,s:5,t:2},rest:.14,sl:.6,st:.3,ac:.18,dy:4,sync:.6,mix:.3},
+{n:'Pro B',f:[0],mn:0,atonal:1,ts:['4/4','3/4','2/4','6/8','5/4','5/8','7/8','3/8','9/8'],lo:'G3',hi:'C8',leap:12,lp:.55,chr:.8,bars:16,bpm:[60,144],r:{q:2,h:.3,e:3,hd:.2,qd:.8,ed:1.5,s:5,t:2.2},rest:.18,sl:.5,st:.3,ac:.22,dy:4,sync:.7,mix:.6}
 ];
 const DYN=[[],['p','mf','f'],['p','mp','mf','f'],['pp','p','mp','mf','f','ff'],['pp','p','mp','mf','f','ff','sfz','fp','cresc.','dim.']];
 
@@ -111,6 +111,12 @@ function feasible(info,name,pos,sync,R){const a=arrFor(info.kind,name);if(!a)ret
  if(pos%6)return false;let c=0,gs=0,ge=0;for(const g of info.groups){if(pos>=c&&pos<c+g){gs=c;ge=c+g;break}c+=g}
  if(pos+sum<=ge)return name!='hd'||pos==gs;
  if(pos!=gs)return false;let e=0;for(const g of info.groups){e+=g;if(e==pos+sum)return true}return false}
+{const M=[[2,3],[1],[0,-1,-2],[-3],[4,-4],[],[],[5,-5]],m=[[],[1],[0,-1,-2],[2],[-3,3],[4,-4],[],[]];
+const S=['4/4','2/4','3/4'],F=[...S,'6/8'],G6=[...F,'9/8','5/8','5/4'],G7=[...G6,'7/8','7/4'],TS=[S,S,S,F,F,G6,G7,[...G7,'12/8']];
+const HI=['A5','B5','B5','D6','E6','E6','G6','A6'],LO=['D4','G3','G3','G3','G3','G3','G3','G3'],BARS=[4,8,8,8,12,14,18,20],CHR=[0,0,0,.04,.05,.07,.08,.1],LP=[.06,.1,.14,.16,.2,.22,.24,.26];
+let maj=[],min=[];for(let i=0;i<8;i++){maj=maj.concat(M[i]);min=min.concat(m[i]);const v=LV[i];Object.assign(v,{maj,min,mn:min.length?.45:0,ts:TS[i],lo:LO[i],hi:HI[i],bars:BARS[i],chr:CHR[i],lp:LP[i],leap:Math.min(v.leap,5),mix:0,tonal:1});
+ v.r={q:6,h:i<3?2.5:1,e:i<2?2.5:4};if(i>0){v.r.hd=.8}if(i<2)v.r.w=.3;if(i>1){v.r.qd=1.2;v.r.ed=.6;v.r.s=i<4?.8:1.8}if(i>4)v.r.t=.8;if(i<1)v.sl=0;if(i<2)v.st=0;if(i<3)v.ac=0;v.sync=i<4?0:.2}
+LV[8].tonal=1;LV[8].mix=.15}
 function genRhythm(info,lv,R){const names=Object.keys(lv.r);const notes=[];let pos=0,guard=0;
  while(pos<info.T&&guard++<200){const cand=names.filter(n=>feasible(info,n,pos,lv.sync,R));
   if(!cand.length)cand.push('e');const wt=cand.map(n=>lv.r[n]||.01);let tot=wt.reduce((a,b)=>a+b,0),r=R()*tot,pick=cand[0];
@@ -122,7 +128,8 @@ function genRhythm(info,lv,R){const names=Object.keys(lv.r);const notes=[];let p
 
 function gen(li,seedStr,opt){opt=opt||{};const lv=LV[li],R=rng(hashSeed(seedStr+'|'+li));
  const pick=a=>a[Math.floor(R()*a.length)];
- let f=opt.f!=null&&opt.f!=='auto'?+opt.f:pick(lv.f);let minor=lv.atonal?false:(opt.f!=null&&opt.f!=='auto'?R()<lv.mn:R()<lv.mn);
+ const auto=opt.f==null||opt.f==='auto';let minor=!lv.atonal&&R()<lv.mn;let f=auto?pick(lv.maj?(minor?lv.min:lv.maj):lv.f):+opt.f;
+  const row=[...Array(12).keys()];for(let i=11;i>0;i--){const j=Math.floor(R()*(i+1));[row[i],row[j]]=[row[j],row[i]]}
  const ks=keySig(f);const tonicL=lv.atonal?0:mod7(4*f-(minor?2:0));
  const nb=opt.bars>0?opt.bars:lv.bars;const pieceTs=opt.ts&&opt.ts!=='auto'?opt.ts:pick(lv.ts);
  const bars=[];
@@ -135,9 +142,9 @@ function gen(li,seedStr,opt){opt=opt||{};const lv=LV[li],R=rng(hashSeed(seedStr+
  const lo=nd(lv.lo),hi=Math.min(nd(lv.hi),nd('A7')),clamp=x=>Math.max(lo,Math.min(hi,x));
  const nearest=(d,L)=>{let best=null;for(let x=lo;x<=hi;x++)if(mod7(x)==L&&(best==null||Math.abs(x-d)<Math.abs(best-d)))best=x;return best};
  const mid=lo+(hi-lo)*.4;let cur=nearest(mid,tonicL),count=0,store={};const ph=10+Math.floor(R()*8),off=R()*6;
- const mkAcc=d=>{let a=ks[mod7(d)];const L=mod7(d);
+ let chord=0;const mkAcc=d=>{let a=ks[mod7(d)];const L=mod7(d);
   if(lv.atonal){if(R()<lv.chr)a=pick([-1,1,1,-1,0])}
-  else{if(minor&&L==mod7(tonicL+6)&&R()<.7)a=ks[L]+1;else if(R()<lv.chr)a=ks[L]+(R()<.5?1:-1)}
+  else{if(minor&&L==mod7(tonicL+6)&&(!lv.tonal||chord==4))a=ks[L]+1;else if(R()<lv.chr)a=ks[L]+(R()<.5?1:-1)}
   if(a>1)a-=2;if(a<-1)a+=2;return a};
  bars.forEach((B,bi)=>{const nn=B.notes.filter(n=>!n.rest);const last=bi==nb-1;
   const useCopy=B.copyOf!=null&&store[B.copyOf]&&store[B.copyOf].length==nn.length&&R()<.75;const deltas=[];
@@ -146,8 +153,11 @@ function gen(li,seedStr,opt){opt=opt||{};const lv=LV[li],R=rng(hashSeed(seedStr+
    else if(useCopy){d=clamp(cur+store[B.copyOf][k]);}
    else{const tgt=mid+(hi-lo)*.3*Math.sin(count/ph*2*Math.PI+off);const leap=R()<lv.lp;let size=leap?2+Math.floor(R()*(lv.leap-1)):(R()<.06?0:1);
     const dir=R()<(tgt>cur?.64:.36)?1:-1;d=cur+dir*size;if(d<lo||d>hi)d=cur-dir*size;d=clamp(d)}
-   if(k==nn.length-1&&(bi%4==3||last)){const L=last?tonicL:pick([tonicL,mod7(tonicL+4),tonicL]);if(!lv.atonal)d=nearest(cur+(d-cur),L)}
-   n.p={d,a:mkAcc(d)};if(last&&k==nn.length-1&&!lv.atonal)n.p.a=ks[mod7(d)];if(midiOf(n.p)>105)n.p.a=0;
+   /* tonal: strong beats and leaps land on the bar's chord (I, IV, V...) */
+    chord=(last||bi%8==7)?0:bi%4==3?4:[[0,3,4],[0,5,1]][bi>>2&1][bi%4];
+    if(lv.tonal&&(n.t%24==0||Math.abs(d-cur)>1)){const ok=[0,2,4].map(i=>mod7(tonicL+chord+i));for(const o of [0,1,-1,2,-2])if(d+o>=lo&&d+o<=hi&&ok.includes(mod7(d+o))){d+=o;break}}
+    if(k==nn.length-1&&(bi%4==3||last)){const L=last?tonicL:pick([tonicL,mod7(tonicL+4),tonicL]);if(!lv.atonal)d=nearest(cur+(d-cur),L)}
+   n.p={d,a:mkAcc(d)};if(lv.atonal){const[L,a]=[[0,0],[0,1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,0],[5,-1],[5,0],[6,-1],[6,0]][row[count%12]];d=nearest(d,L);n.p={d,a}}if(last&&k==nn.length-1&&!lv.atonal)n.p.a=ks[mod7(d)];if(midiOf(n.p)>105)n.p.a=0;
    deltas.push(d-cur);cur=d;count++});
   store[bi]=deltas;
   const seq=B.notes;let i=0;while(i<seq.length){const n=seq[i];if(n.rest){i++;continue}
@@ -164,8 +174,13 @@ function prepare(P){P.bars.forEach(B=>{const st={};B.notes.forEach(n=>{if(n.rest
 function posOf(m){let best=99;for(const s of[55,62,69,76]){if(m<s)continue;const off=m-s;const n=off<=7?1:Math.ceil((off-7)/1.7)+1;if(n<best)best=n}return best==99?1:Math.min(best,12)}
 const ordn=n=>n+(n==1?'st':n==2?'nd':n==3?'rd':'th');
 
-function renderSVG(P,opt){opt=opt||{};const W=1000,L=24,R_=W-24;let y=16;const out=[];
- const room=n=>(!n.rest&&n.acc?21:9)+([9,18,36].includes(n.d)?18:14);const need=B=>B.notes.reduce((a,n)=>a+room(n),50);
+const flat=(x,y)=>`<path d="M${x},${y-17} V${y+6} C${x+11},${y-1} ${x+9},${y-9} ${x},${y-3}" fill="none" stroke="#111" stroke-width="1.9"/>`;
+const natural=(x,y)=>`<path d="M${x},${y-15} V${y+6} M${x+7},${y-7} V${y+14}" stroke="#111" stroke-width="1.5" fill="none"/><path d="M${x},${y-3} L${x+7},${y-5} M${x},${y+5} L${x+7},${y+3}" stroke="#111" stroke-width="3.2"/>`;
+/* 8va: very high notes are written an octave lower (Grade 8 and Pro) */
+function renderSVG(P,opt){const hi=[];if(P.li>=7)P.bars.forEach(B=>B.notes.forEach(n=>{if(!n.rest&&n.p.d>44){n.ov=1;n.p.d-=7;hi.push(n)}}));
+ try{return renderSVG0(P,opt)}finally{hi.forEach(n=>{n.p.d+=7;delete n.ov})}}
+function renderSVG0(P,opt){opt=opt||{};const W=1000,L=24,R_=W-24;let y=16;const out=[];
+ const room=n=>(!n.rest&&n.acc?25:9)+([9,18,36].includes(n.d)?18:14);const need=B=>B.notes.reduce((a,n)=>a+room(n),50);
  const sys=[];let cur=[],cnt=0;P.bars.forEach((B,i)=>{const n=need(B);if(cur.length&&(cnt+n>820||cur.length>=4)){sys.push(cur);cur=[];cnt=0}cur.push(i);cnt+=n});if(cur.length)sys.push(cur);
  const ymap=(d,yt)=>yt+40-(d-30)*5;let prevTs=null,lastPos=null;
  out.push(`<text x="${L}" y="${y+6}" font-size="13" fill="#555" font-family="sans-serif">${P.lv.n} · ${P.name} · ♩=${P.bpm} · seed ${P.seed}</text>`);y+=12;
@@ -175,14 +190,14 @@ function renderSVG(P,opt){opt=opt||{};const W=1000,L=24,R_=W-24;let y=16;const o
   for(let i=0;i<5;i++)out.push(`<line x1="${L}" x2="${R_}" y1="${yt+i*10}" y2="${yt+i*10}" stroke="#222" stroke-width="1"/>`);
   out.push(`<line x1="${L}" x2="${L}" y1="${yt}" y2="${yt+40}" stroke="#222" stroke-width="1.5"/>`);
   out.push(`<text x="${L+4}" y="${yt+37}" font-size="58" font-family="'Noto Music','Segoe UI Symbol','Apple Symbols','Bravura Text',serif" fill="#111">𝄞</text>`);
-  const nks=Math.abs(P.f);for(let i=0;i<nks;i++){const d=P.f>0?KSP_S[i]:KSP_F[i];out.push(`<text x="${L+44+i*9}" y="${ymap(d,yt)+7}" font-size="22" fill="#111" font-family="serif">${P.f>0?'♯':'♭'}</text>`)}
+  const nks=Math.abs(P.f);for(let i=0;i<nks;i++){const d=P.f>0?KSP_S[i]:KSP_F[i];out.push(P.f>0?`<text x="${L+44+i*9}" y="${ymap(d,yt)+7}" font-size="22" fill="#111" font-family="serif">♯</text>`:flat(L+45+i*9,ymap(d,yt)))}
   const hdr=48+nks*9+8;const showTs=sy.map(bi=>{const t=P.bars[bi].info.ts;const s=t!==prevTs;prevTs=t;return s});
   const ws=sy.map((bi,k)=>need(P.bars[bi])+(showTs[k]?26:0));const tw=ws.reduce((a,b)=>a+b,0);const avail=R_-L-hdr;let bx=L+hdr;
   sy.forEach((bi,k)=>{const B=P.bars[bi],bw=avail*ws[k]/tw,bn=B.notes,T=B.info.T;
    out.push(`<g class="bar" id="b${bi}"><rect class="bg" x="${bx}" y="${yt-28}" width="${bw}" height="${yt+40+below+(opt.pos?50:34)-(yt-28)}"/>`);
    if(si>0&&k==0||bi>0&&k==0)out.push(`<text x="${bx-hdr+2}" y="${yt-12}" font-size="11" fill="#888" font-family="sans-serif">${bi+1}</text>`);
    let x0=bx+10;if(showTs[k]){const[tn,td]=B.info.ts.split('/');out.push(`<text x="${bx+14}" y="${yt+19}" text-anchor="middle" font-size="25" font-weight="bold" font-family="serif" fill="#111">${tn}</text><text x="${bx+14}" y="${yt+39}" text-anchor="middle" font-size="25" font-weight="bold" font-family="serif" fill="#111">${td}</text>`);x0+=26}
-   const x1=bx+bw-14;const mins=bn.map(room),sum=mins.reduce((a,b)=>a+b,0),spare=Math.max(0,x1-x0-sum),sq=Math.min(1,(x1-x0)/sum);let px=x0;const xs=bn.map((n,i)=>{const x=px+(!n.rest&&n.acc?21:9)*sq;px+=mins[i]*sq+spare*n.d/T;return x});
+   const x1=bx+bw-14;const mins=bn.map(room),sum=mins.reduce((a,b)=>a+b,0),spare=Math.max(0,x1-x0-sum),sq=Math.min(1,(x1-x0)/sum);let px=x0;const xs=bn.map((n,i)=>{const x=px+(!n.rest&&n.acc?25:9)*sq;px+=mins[i]*sq+spare*n.d/T;return x});
    const gb=[];let c=0;B.info.groups.forEach(g=>{gb.push([c,c+g]);c+=g});const gOf=t=>gb.findIndex(([a,b])=>t>=a&&t<b);
    const runs=[];let run=[];const flush=()=>{if(run.length)runs.push(run);run=[]};
    bn.forEach((n,i)=>{const ok=!n.rest&&n.d<12;if(ok&&run.length&&gOf(bn[run[run.length-1]].t)==gOf(n.t))run.push(i);else{flush();if(ok)run=[i]}});flush();
@@ -197,9 +212,10 @@ function renderSVG(P,opt){opt=opt||{};const W=1000,L=24,R_=W-24;let y=16;const o
      else out.push(`<circle cx="${x-1}" cy="${m+14}" r="2.2" fill="#111"/><circle cx="${x-4}" cy="${m+22}" r="2.2" fill="#111"/><path d="M${x+3},${m+13} l-7,17" stroke="#111" stroke-width="2"/>`);
      return}
     const yy=ymap(n.p.d,yt);ycache[i]=yy;
+    if(n.ov){const top=Math.min(yy-44,yt-24),first=!(i&&bn[i-1].ov);out.push(first?`<text x="${x-10}" y="${top}" font-size="14" font-style="italic" font-family="serif" fill="#111">8va</text><path d="M${x+12},${top-4} H${x+22}" stroke="#111" stroke-dasharray="4 3"/>`:`<path d="M${xs[i-1]+12},${top-4} H${x+8}" stroke="#111" stroke-dasharray="4 3"/>`)}
     for(let d=28;d>=n.p.d;d-=2)out.push(`<line x1="${x-8.5}" x2="${x+8.5}" y1="${ymap(d,yt)}" y2="${ymap(d,yt)}" stroke="#222"/>`);
     for(let d=40;d<=n.p.d;d+=2)out.push(`<line x1="${x-8.5}" x2="${x+8.5}" y1="${ymap(d,yt)}" y2="${ymap(d,yt)}" stroke="#222"/>`);
-    if(n.acc)out.push(`<text x="${x-19}" y="${yy+7}" font-size="23" stroke="#fbfaf6" stroke-width="3" paint-order="stroke" fill="#111" font-family="serif">${n.p.a>0?'♯':n.p.a<0?'♭':'♮'}</text>`);
+    if(n.acc&&n.p.a<0)out.push(flat(x-21,yy));else if(n.acc&&!n.p.a)out.push(natural(x-20,yy));else if(n.acc)out.push(`<text x="${x-19}" y="${yy+7}" font-size="23" stroke="#fbfaf6" stroke-width="3" paint-order="stroke" fill="#111" font-family="serif">${n.p.a>0?'♯':n.p.a<0?'♭':'♮'}</text>`);
     const open=n.d>=24;out.push(`<ellipse cx="${x}" cy="${yy}" rx="5.8" ry="4.2" transform="rotate(-20 ${x} ${yy})" ${open?'fill="#fbfaf6" stroke="#111" stroke-width="1.6"':'fill="#111"'}/>`);
     if([9,18,36].includes(n.d))out.push(`<circle cx="${x+10}" cy="${yy+(n.p.d%2==0?-3:0)}" r="1.8" fill="#111"/>`);
     if(n.art=='st'){const up=stemUp(i);out.push(`<circle cx="${x}" cy="${yy+(up?11:-11)}" r="1.6" fill="#111"/>`)}
@@ -311,9 +327,9 @@ function schedule(opt){const c=AC(),ts=tickSec();let t0=c.currentTime+.15;const 
  let bt=0;P.bars.forEach((B,bi)=>{marks.push([t0+bt*ts,bi]);let pos=0;if(opt.click)B.info.groups.forEach((g,gi)=>{click(t0+(bt+pos)*ts,gi==0);pos+=g});
   if(opt.notes)B.notes.forEach(n=>{if(!n.rest)tone(t0+(bt+n.t)*ts,n.d*ts*(n.art=='st'?.55:.97),midiOf(n.p))});bt+=B.info.T});
  const end=t0+bt*ts;return{marks,end,t0}}
-function run(opt,done){stopAudio();playing=true;const s=schedule(opt),c=AC();let last=-1;
+function run(opt,done){stopAudio();playing=true;const s=schedule(opt),c=AC();let last=-2;
  const loop=()=>{if(!playing)return;const now=c.currentTime;let cur=-1;for(const[t,b]of s.marks)if(now>=t)cur=b;
-  if(cur!=last){last=cur;document.querySelectorAll('.bar').forEach(e=>{const i=+e.id.slice(1);e.classList.toggle('cur',i==cur);const ah=+$('ahead').value;e.classList.toggle('next',i>cur&&i<=cur+ah);e.classList.toggle('done',!!opt.fade&&i<cur)})}
+  if(cur!=last){last=cur;document.querySelectorAll('.bar').forEach(e=>{const i=+e.id.slice(1),ah=+$('ahead').value,read=!!opt.fade&&ah>0;e.classList.toggle('cur',i==cur&&!read);e.classList.toggle('next',i>cur&&i<=cur+ah);e.classList.toggle('done',!!opt.fade&&(i<cur||(read&&i==cur)))})}
   if(now>=s.end+.3){playing=false;document.querySelectorAll('.bar').forEach(e=>e.classList.remove('cur','next'));if(done)done();return}
   if(opt.cin&&now<s.t0){$('timer').textContent='♩ '+Math.ceil(s.t0-now)}raf=requestAnimationFrame(loop)};loop()}
 function stopAudio(){playing=false;document.querySelectorAll('.bar').forEach(e=>e.classList.remove('cur','next'));cancelAnimationFrame(raf);if(ctx){ctx.close();ctx=null}document.querySelectorAll('.bar').forEach(e=>e.classList.remove('cur','done'))}

@@ -3196,4 +3196,16 @@ window.labKey=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const g=L.g[L.g.lengt
 setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
 </script>
 <script>["topbar","mSheet","bkSheet","rp","labApp"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("contextmenu",e=>{if(e.target.tagName!=="INPUT")e.preventDefault()})});</script>
+<script>
+/* shared grid: where every note of A and B falls (polyrhythm click and poly trainer) */
+{const make=(viz,id,head,vals,live)=>{const g=document.createElement("div");g.id=id+"Vis";g.style.cssText="overflow-x:auto;margin-top:8px";$(viz).after(g);
+ const l=document.createElement("label");l.className="c";l.innerHTML='<input type="checkbox" id="'+id+'" checked> Show shared grid';$(viz).before(l);let key="";
+ setInterval(()=>{if(!l.offsetParent)return;const[a,b,pm]=vals(),N=a*b/gcd(a,b),show=$(id).checked,k=[a,b,pm,show].join();
+  if(k!==key){key=k;const row=(n,step,col)=>"<tr><th style='text-align:left;padding-right:6px;white-space:nowrap'>"+n+"</th>"+[...Array(N).keys()].map(i=>"<td style='border:1px solid #555;height:30px;text-align:center;min-width:16px;"+(step&&i%step===0?"background:"+col+";color:#000;font-weight:700":"")+"'>"+(step?(i%step===0?"\u25CF":""):i+1)+"</td>").join("")+"</tr>";
+   g.innerHTML=show&&N<=240?"<table style='border-collapse:collapse;width:100%;font-size:12px'>"+row("#",0)+row("A "+a,pm?a:N/a,"#f2b84b")+row("B "+b,pm?b:N/b,"#4fc3f7")+"</table>":""}
+  const col=live()?Math.floor(parseFloat($(head).style.left)/100*N):-1;
+  g.querySelectorAll("tr").forEach(r=>[...r.cells].forEach((td,i)=>td.style.boxShadow=i===col+1?"inset 0 0 0 3px #fff":""))},60)};
+ make("pyViz","pyShow","pyHead",()=>{const c=polyCfg();return[c.a,c.b,$("pyType").value==="m"]},()=>playing&&S&&S.poly);
+ make("ptViz","ptShow","ptHead",()=>[Math.max(1,Math.round(+$("ptA").value)||1),Math.max(1,Math.round(+$("ptB").value)||1),false],()=>playing&&S&&S.trainer)}
+</script>
 </body></html>
