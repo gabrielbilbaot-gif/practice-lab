@@ -188,6 +188,23 @@ const natural=(x,y)=>`<path d="M${x},${y-15} V${y+6} M${x+7},${y-7} V${y+14}" st
 /* 8va: very high notes are written an octave lower (Grade 8 and Pro) */
 function renderSVG(P,opt){const hi=[];if(P.li>=7)P.bars.forEach(B=>B.notes.forEach(n=>{if(!n.rest&&n.p.d>44){n.ov=1;n.p.d-=7;hi.push(n)}}));
  try{return renderSVG0(P,opt)}finally{hi.forEach(n=>{n.p.d+=7;delete n.ov})}}
+/* slur: below only if every stem points up; arch high enough to clear all notes and stems between */
+function slur(b,i0,i1,g){
+ const ids=[];for(let j=i0;j<=i1;j++)if(!b.B.notes[j].rest)ids.push(j);if(ids.length<2)return;
+ const below=ids.every(j=>b.notes[j].getStemDirection()===1),s=below?1:-1;
+ const pt=j=>{const v=b.notes[j],m=b.B.notes[j],head=v.getYs()[0],up=v.getStemDirection()===1;let edge=head+s*(!below&&m.acc?18:7);
+  if(m.art)edge=head+s*18;
+  if(m.d<48){const e=v.getStemExtents(),tip=up?Math.min(e.topY,e.baseY):Math.max(e.topY,e.baseY);edge=below?Math.max(edge,up?edge:tip+3):Math.min(edge,up?tip-3:edge)}
+  return{x:v.getAbsoluteX()+6,y:edge+s*3}};
+ const A=pt(ids[0]),Z=pt(ids[ids.length-1]),mid=ids.slice(1,-1).map(pt),dx=Z.x-A.x||1;
+ let h=Math.min(26,8+dx*.06),lift=0;
+ const short=p=>{const u=Math.max(.12,Math.min(.88,(p.x-A.x)/dx));return s*(p.y-(A.y+(Z.y-A.y)*u))+4-3*u*(1-u)*h};
+ mid.forEach(p=>{const u=Math.max(.12,Math.min(.88,(p.x-A.x)/dx));h=Math.min(48,h+Math.max(0,short(p))/(3*u*(1-u)))});
+ mid.forEach(p=>{lift=Math.max(lift,short(p))});
+ const y1=A.y+s*lift,y2=Z.y+s*lift,x1=A.x+dx*.25,x2=A.x+dx*.75,c1=y1+(y2-y1)*.25+s*h,c2=y1+(y2-y1)*.75+s*h;
+ const e=document.createElementNS('http://www.w3.org/2000/svg','path');
+ e.setAttribute('d',`M${A.x},${y1} C${x1},${c1} ${x2},${c2} ${Z.x},${y2} C${x2},${c2+s*3} ${x1},${c1+s*3} ${A.x},${y1}Z`);
+ e.setAttribute('class','slur');e.setAttribute('fill','#000');e.setAttribute('stroke','#000');e.setAttribute('stroke-width','.7');g.appendChild(e)}
 function renderSVG0(P,opt){opt=opt||{};const V=Vex.Flow,W=1000,box=document.createElement('div');
  const R=new V.Renderer(box,V.Renderer.Backends.SVG),c=R.getContext();R.resize(W,100);
  const KEY=['Cb','Gb','Db','Ab','Eb','Bb','F','C','G','D','A','E','B','F#','C#'][P.f+7];
@@ -222,8 +239,7 @@ function renderSVG0(P,opt){opt=opt||{};const V=Vex.Flow,W=1000,box=document.crea
    const g=c.openGroup('bar','b'+b.bi);st.setContext(c).draw();
    b.fm.format([b.voice],Math.max(20,st.getNoteEndX()-st.getNoteStartX()-12));b.voice.draw(c,st);
    b.beams.forEach(m=>m.setContext(c).draw());b.tups.forEach(t=>t.setContext(c).draw());
-   let from=null;b.B.notes.forEach((n,i)=>{if(n.slS)from=i;if(n.slE&&from!==null){const u=b.notes[from].getStemDirection()===1,v=b.notes[i].getStemDirection()===1;
-     new V.Curve(b.notes[from],b.notes[i],u===v?{}:{position:u?2:1,position_end:v?2:1,invert:v}).setContext(c).draw();from=null}});
+   let from=null;b.B.notes.forEach((n,i)=>{if(n.slS)from=i;if(n.slE&&from!==null){slur(b,from,i,g);from=null}});
    let o=null;b.B.notes.forEach((n,i)=>{if(n.ov&&o===null)o=i;const nx=b.B.notes[i+1];if(o!==null&&!(nx&&nx.ov)){
      new V.TextBracket({start:b.notes[o],stop:b.notes[i],text:'8va',superscript:'',position:1}).setLine(Math.max(2,(Math.max(...b.B.notes.slice(o,i+1).map(z=>z.p.d))-38)/2+3)).setContext(c).draw();o=null}});
    const yl=sy+80+below+30;
