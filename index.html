@@ -310,11 +310,26 @@ html.vfs{overflow:hidden}
 <style>#recPn{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;width:min(560px,calc(100vw - 12px));z-index:170;margin:0;box-shadow:0 8px 30px #000c;user-select:none;-webkit-user-select:none}
 #recPn.hide{display:none}#recPn .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:8px}#recPn button{min-height:44px}
 #recTop{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}</style>
+<style>
+#sesBtn,#recTop{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#sesBtn.on{background:#1f7a45;color:#fff}
+#sesSh,#warm{position:fixed;inset:0;z-index:180;background:#000c;display:flex;align-items:center;justify-content:center;padding:12px;user-select:none;-webkit-user-select:none}
+#sesSh.hide,#warm.hide,#rfl.hide{display:none}
+#sesSh .panel,#warm .panel,#rfl{width:100%;max-width:380px;max-height:90vh;overflow:auto;text-align:center;margin:0}
+.srow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.srow button{min-height:44px}
+#sesData table{width:100%;border-collapse:collapse;margin-top:10px}#sesData td,#sesData th{text-align:right;padding:4px;border-bottom:1px solid #444}#sesData td:first-child{text-align:left}
+#rfl{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;width:min(360px,calc(100vw - 16px));z-index:175;box-shadow:0 8px 30px #000c}
+@media (max-width:520px){#topbar .tright{gap:4px}#topbar .tright button{min-width:0;padding:4px 0}
+#metroTop,#repsTop,#playTop,#recTop,#breakTop{font-size:0!important}
+#metroTop::before{content:"\2669";font-size:22px}#repsTop::before{content:"\2713";font-size:20px}#playTop::before{content:"\25B6";font-size:17px}#playTop.on::before{content:"\275A\275A"}#recTop::before{content:"\25CF";font-size:20px}#breakTop::before{content:"\2615";font-size:20px}
+#topbar #sesBtn{flex:1.7;font-size:13px}}
+</style>
+<style>#workRow{cursor:pointer;padding:6px 0;touch-action:manipulation;user-select:none;-webkit-user-select:none}</style>
 </head><body>
 <header id="topbar">
  <b class="logo">Practice Lab</b>
  <div class="ttabs" id="ttabs"><button data-t="rhythm" class="on">Rhythm</button><button data-t="wheel">Tuning wheel</button><button data-t="ear">Ear training</button><button data-t="poly">Poly trainer</button><button data-t="rec">Recorder</button><button data-t="video">Video</button><button data-t="sight">Sight reading</button><button data-t="lab">Rhythm lab</button></div>
- <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="repsTop">&#10003; Reps</button><button id="playTop">&#9654; Play</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button></div>
+ <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="sesBtn">&#9201; 0:00</button><button id="repsTop">&#10003; Reps</button><button id="playTop">&#9654; Play</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button></div>
 </header>
 <div id="rhythmApp">
 <div class="sub" style="margin-top:12px">Pick how many notes per pattern, a metre, the subdivisions, and optionally a bowing pattern on top. A rhythm pattern and a bowing pattern are each repeated until they line up.</div>
@@ -818,7 +833,8 @@ html.vfs{overflow:hidden}
 <div class="row"><button id="rpUndo">Undo</button><button id="rpReset">Reset</button><button id="rpStats">&#128202; Data</button></div>
 <div class="row"><label><input type="checkbox" id="rpUp"> Speed up</label> <input type="number" id="rpUpP" min="1" max="20" value="4" style="width:58px">% after <input type="number" id="rpUpN" min="1" max="20" value="3" style="width:58px"> in a row</div>
 <div id="rpUpT" class="row mut"></div>
-<div id="rpData" class="hide"></div></div>
+<div id="rpData" class="hide"></div><div id="rpWhy" class="mut"></div>
+<label class="row"><input type="checkbox" id="rpRef"> Reflect after a miss</label></div>
 <div id="breakOv"><div class="bx"><div id="bkTitle">Micro-break</div><div id="bkNum">10</div><div class="bkbar"><div id="bkBar"></div></div><div id="bkTip">Hands down, shoulders loose, eyes on something far away.</div><div class="mut" id="bkResumeTxt" style="margin-top:6px"></div><button id="bkSkip" style="margin-top:14px">Skip break (B / Esc / Space)</button></div></div>
 <iframe id="sightApp" class="hide" allow="microphone" style="width:100%;height:calc(100vh - 110px);border:0;background:#fff"></iframe>
 <div id="labApp" class="hide panel">
@@ -838,6 +854,13 @@ html.vfs{overflow:hidden}
 <div class="row"><button id="rnBk">&#8249; (,)</button><button id="rnPlay">&#9654;</button><button id="rnFw">(.) &#8250;</button><button id="rnAB"></button><button id="rnToA">&#8617; A (J)</button><button id="rnFast">Hold 2&#215;</button></div>
 <div class="row" id="rnSp"></div>
 <div class="row"><button id="rnHold">&#128204; Hold (H)</button><button id="rnCmp">Compare (V)</button><button id="rnSw">&#8646; Switch</button></div></div>
+<div id="sesSh" class="hide"><div class="panel"><b id="sesTot"></b>
+<div class="srow"><button class="primary" id="sesWarm">3-minute warm-up</button></div>
+<div class="srow" id="sesActs"></div><div id="sesData"></div>
+<div class="srow"><button id="sesReset">Reset session</button><button id="sesClose">Done</button></div></div></div>
+<div id="warm" class="hide"><div class="panel"><div class="mut" id="wmN"></div><h2 id="wmT"></h2><div id="wmD"></div><div id="wmC" style="font-size:44px;font-weight:700;margin-top:10px"></div>
+<div class="srow"><button class="primary" id="wmNext">Skip step</button><button id="wmStop">Close</button></div></div></div>
+<div id="rfl" class="panel hide"><b>Cause?</b><div class="srow" id="rfC"></div><b>Fix?</b><div class="srow" id="rfF"></div><div class="srow"><button id="rfX">Skip</button></div></div>
 <div id="toast"></div>
 
 <script>
@@ -1658,13 +1681,13 @@ document.querySelectorAll("details.sec").forEach(d=>{
 const BK_IDS=["bkRand","bkMin","bkMax","bkUnit","bkLen","bkResume2","bkChime","wkOn","wkLimit","wkMode","wkAlert","wkPen","wkSlow","wkSlowPct","wkUp","wkUpN","wkUpStep","wkUpUnit","wkUpCap","rgOn","rgGoal","rgAct","rgThr","rgAuto","rgMetroBars","pyA","pyB","pyRef","pyFA","pyFB","pyVA","pyVB","pyMA","pyMB","pyAcc","ptA","ptB","ptRef","ptRun","ptWin","ptMode","ptListen","ptCycles","ptTol","ptBeat","ptBoth","ptSnd","ptLog","ppD","ppMix","ppRest"];
 let brk=null,playedSec=0,sinceBreak=0,nextBreakAt=240,breaksTaken=0,workPlay=0,workStartT=null,workPenalty=0,mistakes=0,mistakesTotal=0,goodStreak=0,goodTotal=0,workAlerted=false;
 function markWorkStart(){if(workStartT===null)workStartT=performance.now()}
-function workBase(){return $("wkMode").value==="all"?(workStartT===null?0:(performance.now()-workStartT)/1000):workPlay}
+function workBase(){return workPlay}
 function resetWork(){workPlay=0;workPenalty=0;mistakes=0;goodStreak=0;workStartT=playing?performance.now():null;workAlerted=false;updateWork()}
 function updateWork(){
  const on=$("wkOn").checked;$("workRow").style.display=on?"":"none";if(!on)return;
  const lim=Math.max(0.5,+$("wkLimit").value||10)*60,base=workBase(),tot=base+workPenalty,p=Math.min(1,tot/lim);
  const m=Math.floor(base/60),s=Math.floor(base%60);
- $("hWork").textContent=`Work ${m}:${String(s).padStart(2,"0")}`+(goodStreak?` \u00B7 ${goodStreak}\u2713`:"")+(mistakes?` \u00B7 ${mistakes}\u2717`:"")+(tot>=lim?" - break!":"");
+ $("hWork").textContent=`${window.workPaused?"\u23F8 ":""}Work ${m}:${String(s).padStart(2,"0")}`+(goodStreak?` \u00B7 ${goodStreak}\u2713`:"")+(mistakes?` \u00B7 ${mistakes}\u2717`:"")+(tot>=lim?" - break!":"");
  $("workFill").style.width=(p*100)+"%";$("workFill").style.background=`hsl(${Math.round(120*(1-p))},75%,48%)`;
  $("workBar").classList.toggle("full",tot>=lim);$("hWork").style.color=tot>=lim?"#ff6b6b":"";
  if(tot>=lim&&!workAlerted){workAlerted=true;if($("wkAlert").checked){chime();toast("Work limit reached: time for a break (B)")}}}
@@ -1719,14 +1742,15 @@ function toggleBreak(){if(brk)endBreak(false);else startBreak(true)}
 function updBkStats(){
  const m=Math.floor(playedSec/60),s=Math.floor(playedSec%60);
  $("bkStats").textContent=`Playing time this session: ${m}:${String(s).padStart(2,"0")} | breaks taken: ${breaksTaken} | good reps: ${goodTotal} | mistakes logged: ${mistakesTotal}`}
-$("workRow").onclick=()=>{resetWork();toast("Work timer reset")};$("wkReset").onclick=()=>{resetWork();toast("Work timer reset")};
+{let one=0;$("workRow").onclick=()=>{if(one){clearTimeout(one);one=0;resetWork();window.workPaused=false;updateWork();toast("Work timer reset")}
+ else one=setTimeout(()=>{one=0;window.workPaused=!window.workPaused;updateWork();toast(window.workPaused?"Work timer paused":"Work timer running")},280)}}$("wkReset").onclick=()=>{resetWork();toast("Work timer reset")};
 ["wkOn","wkLimit","wkMode","wkPen"].forEach(id=>{$(id).addEventListener("input",updateWork);$(id).addEventListener("change",updateWork)});
 $("breakBtn").onclick=toggleBreak;$("bkNow").onclick=toggleBreak;$("bkSkip").onclick=()=>endBreak(false);
 let lastAct=0;const touched=()=>{lastAct=performance.now()};
 ["pointerdown","keydown"].forEach(n=>addEventListener(n,touched,true));
 function practising(){let a=null;try{a=AR.state()}catch(e){}
  return playing||!!(a&&(a.phase==="rec"||a.playing))||!!(window.labOn&&labOn())||(lastAct&&performance.now()-lastAct<60000)}
-setInterval(()=>{if(!brk&&practising()){markWorkStart();workPlay+=0.5}if(playing&&!brk){playedSec+=0.5;sinceBreak+=0.5;if(brkCfg().rand&&sinceBreak>=nextBreakAt)startBreak(false)}updBkStats();updateWork()},500);
+setInterval(()=>{if(!brk&&!window.workPaused&&(window.sesResting&&sesResting()?playing:practising()||window.sesOn&&sesOn())){markWorkStart();workPlay+=0.5}if(playing&&!brk){playedSec+=0.5;sinceBreak+=0.5;if(brkCfg().rand&&sinceBreak>=nextBreakAt)startBreak(false)}updBkStats();updateWork()},500);
 try{const s=JSON.parse(localStorage.getItem("rpl_breaks")||"null");if(s)Object.keys(s).forEach(id=>{const el=$(id);if(!el)return;if(el.type==="checkbox")el.checked=!!s[id];else el.value=s[id]})}catch(e){}
 BK_IDS.forEach(id=>$(id).addEventListener("change",()=>{
  try{localStorage.setItem("rpl_breaks",JSON.stringify(BK_IDS.reduce((o,k)=>{const el=$(k);o[k]=el.type==="checkbox"?el.checked:el.value;return o},{})))}catch(e){}
@@ -3303,5 +3327,57 @@ setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
  ["rpUp","rpUpP","rpUpN"].forEach(id=>$(id).onchange=set);
  if($("wkUp").checked&&$("wkUpUnit").value==="pct"){$("rpUpP").value=$("wkUpStep").value;$("rpUpN").value=$("wkUpN").value}
  setInterval(()=>{$("rpUp").checked=$("wkUp").checked;$("rpUpT").textContent=$("wkUp").checked?"Now "+$("bpm").value+" BPM"+($("wkUpCap").checked?", stops at target "+$("target").value:""):""},300)})();
+</script>
+<script>
+/* session timer by activity, warm-up, and the optional reflect card */
+(()=>{"use strict";const ACT=["Practice","Teaching","Admin","Rest"],K="practiceLabSession";
+let S0={act:"Practice",ses:0,log:{},why:[],ref:false},run=false,last=0,undo=null;
+try{Object.assign(S0,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const keep=()=>{try{localStorage.setItem(K,JSON.stringify(S0))}catch(e){}};
+const day=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString("en-CA")};
+const clock=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s%60).padStart(2,"0")};
+window.sesOn=()=>run&&S0.act!=="Rest";window.sesResting=()=>run&&S0.act==="Rest";
+function count(){const now=Date.now();if(run){const s=(now-last)/1000,d=day();(S0.log[d]||(S0.log[d]={}));S0.log[d][S0.act]=(S0.log[d][S0.act]||0)+s;S0.ses+=s}last=now}
+function draw(){const b=$("sesBtn");b.textContent="\u23F1 "+clock(S0.ses);b.classList.toggle("on",run);
+ if($("sesSh").classList.contains("hide"))return;
+ $("sesTot").textContent="Session "+clock(S0.ses)+" \u00B7 "+S0.act+(run?"":" (paused)");
+ [...$("sesActs").children].forEach(x=>x.classList.toggle("on",x.textContent===S0.act));
+ const sum=(a,n)=>{let t=0;for(let i=0;i<n;i++)t+=(S0.log[day(i)]||{})[a]||0;return t};
+ $("sesData").innerHTML="<table><tr><th></th><th>Today</th><th>7 days</th></tr>"+ACT.map(a=>"<tr><td>"+a+"</td><td>"+clock(sum(a,1))+"</td><td>"+clock(sum(a,7))+"</td></tr>").join("")+"</table>"}
+function set(on){count();run=on;keep();draw()}
+setInterval(()=>{count();draw();keep()},1000);
+function reset(){count();undo={ses:S0.ses,run};S0.ses=0;run=false;keep();draw();
+ const t=$("toast");t.textContent="";const u=document.createElement("button");u.textContent="Session reset \u00B7 Undo";u.onclick=()=>{S0.ses=undo.ses;run=undo.run;last=Date.now();t.classList.remove("show");t.style.pointerEvents="";draw()};
+ t.append(u);t.style.pointerEvents="auto";t.classList.add("show");setTimeout(()=>{t.classList.remove("show");t.style.pointerEvents=""},4000)}
+/* tap = start / pause, double tap = reset, hold = panel */
+const b=$("sesBtn");let hold=0,held=false,one=0;
+const open=()=>{held=true;$("sesSh").classList.remove("hide");draw()};
+b.onpointerdown=()=>{held=false;hold=setTimeout(open,500)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(hold);
+b.oncontextmenu=e=>{e.preventDefault();clearTimeout(hold);open()};
+b.onclick=()=>{if(held){held=false;return}if(one){clearTimeout(one);one=0;reset()}else one=setTimeout(()=>{one=0;set(!run)},280)};
+ACT.forEach(a=>{const x=document.createElement("button");x.textContent=a;x.onclick=()=>{count();S0.act=a;set(true)};$("sesActs").append(x)});
+$("sesClose").onclick=()=>$("sesSh").classList.add("hide");$("sesReset").onclick=reset;
+/* warm-up */
+const W=[["Do Not Disturb","Switch it on now.",15],["Breathe","",60],["Release and set up","Shoulders, jaw, hands. Check your stand and tuning.",30],["One goal, one plan","For example: if the shift misses, I slow down.",45],["Hear it","Hear the passage in your head, at tempo.",30]];
+let wi=0,wt=0,wv=0;
+function step(){const s=W[wi];$("wmN").textContent="Step "+(wi+1)+" of "+W.length;$("wmT").textContent=s[0];wt=Date.now()+s[2]*1000;$("wmNext").textContent=wi<W.length-1?"Skip step":"Finish";show()}
+function show(){const s=W[wi],left=Math.ceil((wt-Date.now())/1000);
+ if(left<=0){if(typeof chime==="function")chime();next();return}
+ $("wmC").textContent=left;if(wi===1){const p=(s[2]-left)%10;$("wmD").textContent=p<3?"Inhale through your nose":p<4?"Sip in a little more":"Long, slow exhale"}else $("wmD").textContent=s[1]}
+function end(){clearInterval(wv);$("warm").classList.add("hide")}
+function next(){if(++wi>=W.length){end();S0.act="Practice";set(true);toast("Ready. Session started")}else step()}
+$("sesWarm").onclick=()=>{$("sesSh").classList.add("hide");$("warm").classList.remove("hide");wi=0;step();clearInterval(wv);wv=setInterval(show,250)};
+$("wmNext").onclick=next;$("wmStop").onclick=end;
+/* reflect: only after a miss, only when ticked */
+const CA=["Left hand","Bow","Rhythm","Focus"],FX=["Slower","Isolate","Vary rhythm","Sing it"];let cause="",arr=null,len=0;
+const why=()=>{const w=S0.why.filter(x=>x.d>=day(6));const top=k=>{const n={};w.forEach(x=>n[x[k]]=(n[x[k]]||0)+1);return Object.entries(n).sort((a,b)=>b[1]-a[1]).map(e=>e[0]+" "+e[1]).join(", ")};
+ $("rpWhy").textContent=!$("rpData").classList.contains("hide")&&w.length?"Causes, 7 days: "+top("c")+" \u00B7 Fixes: "+top("f"):""};
+const chips=(id,list,fn)=>list.forEach(v=>{const x=document.createElement("button");x.textContent=v;x.onclick=()=>fn(v,x);$(id).append(x)});
+const close=()=>{$("rfl").classList.add("hide");cause="";[...$("rfC").children].forEach(x=>x.classList.remove("on"))};
+chips("rfC",CA,(v,x)=>{cause=v;[...$("rfC").children].forEach(y=>y.classList.toggle("on",y===x))});
+chips("rfF",FX,v=>{if(!cause){toast("Pick a cause first");return}S0.why.push({d:day(),c:cause,f:v});keep();close()});
+$("rfX").onclick=close;$("rpRef").checked=S0.ref;$("rpRef").onchange=()=>{S0.ref=$("rpRef").checked;keep();if(!S0.ref)close()};
+setInterval(()=>{const L=REP.log;if(L===arr&&L.length>len&&L[L.length-1]&&S0.ref)$("rfl").classList.remove("hide");arr=L;len=L.length;why()},200);
+draw()})();
 </script>
 </body></html>
