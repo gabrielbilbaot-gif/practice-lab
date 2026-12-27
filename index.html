@@ -492,7 +492,7 @@ html.vfs{overflow:hidden}
   <div class="row" style="margin-top:12px">
    <label class="c"><input type="checkbox" id="wkOn" checked> Work timer bar in the floating display</label>
    <div class="f"><span>Bar is full after (minutes)</span><input type="number" id="wkLimit" value="10" min="0.5" step="0.5" style="width:70px"></div>
-   <div class="f"><span>Work timer counts</span><select id="wkMode"><option value="all">Continuous (from first play until a break)</option><option value="play">Playing time only</option></select></div>
+   <div class="f"><span>Work timer counts</span><select id="wkMode"><option value="all">Continuous (from first play until a break)</option><option value="play">Practice time only</option></select></div>
    <label class="c"><input type="checkbox" id="wkAlert" checked> Chime and message when full</label>
    <div class="f"><span>A mistake adds (% of bar)</span><input type="number" id="wkPen" value="10" min="1" max="100" style="width:70px"></div>
    <div class="f"><span>Good reps (Z): auto speed-up</span><div class="seg">
@@ -833,7 +833,7 @@ html.vfs{overflow:hidden}
 <div class="r" id="lbPre"></div></div>
 <div id="recPn" class="panel hide"><div class="row"><b id="rnT"></b><span id="rnH" class="mut"></span><button id="rnX">&#10005;</button></div>
 <input type="range" id="rnSeek" min="0" max="1000" value="0" style="width:100%">
-<div class="row"><button id="rnPlay">&#9654;</button><button id="rnAB"></button><button id="rnToA">&#8617; A (J)</button><button id="rnFast">Hold 2&#215;</button></div>
+<div class="row"><button id="rnBk">&#8249; (,)</button><button id="rnPlay">&#9654;</button><button id="rnFw">(.) &#8250;</button><button id="rnAB"></button><button id="rnToA">&#8617; A (J)</button><button id="rnFast">Hold 2&#215;</button></div>
 <div class="row" id="rnSp"></div>
 <div class="row"><button id="rnHold">&#128204; Hold (H)</button><button id="rnCmp">Compare (V)</button><button id="rnSw">&#8646; Switch</button></div></div>
 <div id="toast"></div>
@@ -1720,7 +1720,11 @@ function updBkStats(){
 $("workRow").onclick=()=>{resetWork();toast("Work timer reset")};$("wkReset").onclick=()=>{resetWork();toast("Work timer reset")};
 ["wkOn","wkLimit","wkMode","wkPen"].forEach(id=>{$(id).addEventListener("input",updateWork);$(id).addEventListener("change",updateWork)});
 $("breakBtn").onclick=toggleBreak;$("bkNow").onclick=toggleBreak;$("bkSkip").onclick=()=>endBreak(false);
-setInterval(()=>{if(playing&&!brk){playedSec+=0.5;sinceBreak+=0.5;workPlay+=0.5;if(brkCfg().rand&&sinceBreak>=nextBreakAt)startBreak(false)}updBkStats();updateWork()},500);
+let lastAct=0;const touched=()=>{lastAct=performance.now()};
+["pointerdown","keydown"].forEach(n=>addEventListener(n,touched,true));
+function practising(){let a=null;try{a=AR.state()}catch(e){}
+ return playing||!!(a&&(a.phase==="rec"||a.playing))||!!(window.labOn&&labOn())||(lastAct&&performance.now()-lastAct<60000)}
+setInterval(()=>{if(!brk&&practising()){markWorkStart();workPlay+=0.5}if(playing&&!brk){playedSec+=0.5;sinceBreak+=0.5;if(brkCfg().rand&&sinceBreak>=nextBreakAt)startBreak(false)}updBkStats();updateWork()},500);
 try{const s=JSON.parse(localStorage.getItem("rpl_breaks")||"null");if(s)Object.keys(s).forEach(id=>{const el=$(id);if(!el)return;if(el.type==="checkbox")el.checked=!!s[id];else el.value=s[id]})}catch(e){}
 BK_IDS.forEach(id=>$(id).addEventListener("change",()=>{
  try{localStorage.setItem("rpl_breaks",JSON.stringify(BK_IDS.reduce((o,k)=>{const el=$(k);o[k]=el.type==="checkbox"?el.checked:el.value;return o},{})))}catch(e){}
@@ -2314,7 +2318,7 @@ function altKeys(e){
  return false}
 const recOpen=()=>!document.getElementById("recPn").classList.contains("hide");
 function uni(e){
- if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey&&e.code!=="KeyX")return false;const c=e.code,go=f=>{e.preventDefault();e.stopPropagation();if(!e.repeat)f();return true};
+ if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey&&!/^(KeyX|Comma|Period)$/.test(e.code))return false;const c=e.code,go=f=>{e.preventDefault();e.stopPropagation();if(!e.repeat)f();return true};
  if(c==="KeyB")return go(toggleBreak);
  if(brk)return false;
  if(c==="Escape"&&recOpen())return go(()=>$("recPn").classList.add("hide"));
@@ -2324,11 +2328,12 @@ function uni(e){
  if(activeTab!=="rhythm"&&(c==="KeyZ"||c==="KeyX"))return go(c==="KeyZ"?logGood:logMistake);
  if(recOpen()||activeTab==="rec"||activeTab==="video"){
   if(c==="ArrowRight")return go(()=>AR.fast(true));
+  if(c==="Comma"||c==="Period")return go(()=>AR.nudge(c==="Comma"?-1:1));
   const a={KeyJ:"toa",KeyK:"ab",KeyH:"hold",KeyV:"cmp",KeyC:"temp",BracketLeft:"slower",BracketRight:"faster"}[c];
   if(a)return go(()=>AR.act(a))}
  return false}
-addEventListener("keyup",e=>{if(e.code==="ArrowRight")AR.fast(false)},true);
-addEventListener("blur",()=>AR.fast(false));
+addEventListener("keyup",e=>{if(e.code==="ArrowRight")AR.fast(false);if(e.code==="Comma"||e.code==="Period")AR.nudge(0)},true);
+addEventListener("blur",()=>{AR.fast(false);AR.nudge(0)});
 function masterKey(e){
  if(AR.capture(e))return;
  const t=e.target;
@@ -2609,6 +2614,14 @@ function abPress(){
   abB=Math.min(now,cur.dur-0.1);P.currentTime=abA;abT=setInterval(abCheck,20);if(P.paused)playTake(cur,true);toast("Looping "+abFmt(abA)+" to "+abFmt(abB))}
  else{abClear();toast("A-B loop cleared")}
  abKeep();ui()}
+let nudT=0,nudRaf=0;
+function nudShow(){pgT0=Math.max(0,P.currentTime-PGS/2);pgDraw();tick()}
+function nudStop(){clearTimeout(nudT);cancelAnimationFrame(nudRaf);nudT=nudRaf=0}
+function nudge(dir){nudStop();if(!dir)return;
+ if(!cur){if(!takes[0])return;playTake(takes[0],true)}else if(session)stopSession();P.pause();
+ const move=d=>{try{P.currentTime=Math.max(0,Math.min(cur.dur-.02,P.currentTime+d))}catch(e){}nudShow()};
+ move(dir*.3);
+ nudT=setTimeout(()=>{let last=performance.now();const glide=now=>{if(!P.seeking){move(dir*(now-last)/1000);last=now}nudRaf=requestAnimationFrame(glide)};nudRaf=requestAnimationFrame(glide)},300)}
 function abKeep(){if(cur){cur.ab=abA!==null&&abB!==null?[abA,abB]:null;dbPut(cur)}}
 /* hold one take, record as much as you like, then hear/see it next to a newer one */
 let cmp=0,cmpPair=[];
@@ -2873,7 +2886,7 @@ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.med
 document.addEventListener("visibilitychange",()=>{if(session&&!wake&&document.visibilityState==="visible"&&navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")wake=null});
 refreshMics();renderKeys();renderTakes();applyRate();ui();
-return{act:a=>run(a,false),info,seek,fast,switchTake,setSpeed,play:togglePlay,toggle:toggleRec,setVideo,tabOpen,tabClose,stopAll,capture,tabKey,pedalKey,altKey,state:()=>({phase,session,mode:C.mode,mic:!!stream,takes:takes.length,playing:!P.paused,rate:P.playbackRate,loop:P.loop,pos:P.currentTime,err:P.error?P.error.code:0,startDb:C.startDb})};
+return{nudge,act:a=>run(a,false),info,seek,fast,switchTake,setSpeed,play:togglePlay,toggle:toggleRec,setVideo,tabOpen,tabClose,stopAll,capture,tabKey,pedalKey,altKey,state:()=>({phase,session,mode:C.mode,mic:!!stream,takes:takes.length,playing:!P.paused,rate:P.playbackRate,loop:P.loop,pos:P.currentTime,err:P.error?P.error.code:0,startDb:C.startDb})};
 })();
 function toggleAudioRec(){AR.toggle()}
 
@@ -3240,6 +3253,7 @@ $("lbTempo").oninput=()=>{setBpm($("lbTempo").value,true);tick()};$("lbDn").oncl
 $("lbGrad").onclick=()=>{$("rampOn").checked=!$("rampOn").checked;$("rampOn").dispatchEvent(new Event("change",{bubbles:true}));tick()};
 $("lbSave").onclick=()=>{let i=1;while(pre["Preset "+i])i++;pre["Preset "+i]=JSON.stringify(L);draw()};
 /* 1-7 = subdivision of the latest group, Backspace = remove it */
+window.labOn=()=>!!tm;
 window.labKey=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const g=L.g[L.g.length-1],m=/^(Digit|Numpad)([1-7])$/.exec(e.code);
  if(e.code==="Backspace"){e.preventDefault();L.g.pop();gi=bi=0;draw()}else if(m&&g){e.preventDefault();g.s=+m[2]-1;draw()}};
 setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
@@ -3266,6 +3280,7 @@ setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
  b.onclick=()=>{if(!held)AR.toggle();held=false};
  $("rnX").onclick=()=>p.classList.add("hide");$("rnPlay").onclick=AR.play;$("rnAB").onclick=()=>AR.act("ab");$("rnToA").onclick=()=>AR.act("toa");
  $("rnHold").onclick=()=>AR.act("hold");$("rnCmp").onclick=()=>AR.act("cmp");$("rnSw").onclick=AR.switchTake;$("rnSeek").oninput=()=>AR.seek($("rnSeek").value/1000);
+ for(const[id,d]of[["rnBk",-1],["rnFw",1]]){const x=$(id);x.onpointerdown=()=>AR.nudge(d);x.onpointerup=x.onpointerleave=x.onpointercancel=()=>AR.nudge(0)}
  const f=$("rnFast");f.onpointerdown=()=>AR.fast(true);f.onpointerup=f.onpointerleave=f.onpointercancel=()=>AR.fast(false);
  [.5,.75,.9,1,1.25,1.5].forEach(v=>{const x=document.createElement("button");x.textContent=v+"\u00D7";x.dataset.v=v;x.onclick=()=>AR.setSpeed(v);$("rnSp").append(x)});
  const clock=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
@@ -3274,6 +3289,9 @@ setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
   $("rnH").textContent=i.held?"Held: take "+i.held:"";$("rnPlay").textContent=i.playing?"\u275A\u275A":"\u25B6";$("rnAB").textContent=i.ab+" (K)";
   if(document.activeElement!==$("rnSeek"))$("rnSeek").value=i.dur?i.t/i.dur*1000:0;
   [...$("rnSp").children].forEach(x=>x.classList.toggle("on",+x.dataset.v===i.speed))},150);
- const sf=$("sightApp");sf.addEventListener("load",()=>sf.contentWindow.addEventListener("keydown",e=>{if(!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))uni(e)},true))})();
+ const sf=$("sightApp");sf.addEventListener("load",()=>{const w=sf.contentWindow;
+  w.addEventListener("keydown",e=>{if(!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))uni(e)},true);
+  ["pointerdown","keydown"].forEach(n=>w.addEventListener(n,touched,true));
+  w.addEventListener("keyup",e=>{if(e.code==="ArrowRight")AR.fast(false);if(e.code==="Comma"||e.code==="Period")AR.nudge(0)},true)})})();
 </script>
 </body></html>
