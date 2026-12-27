@@ -307,6 +307,9 @@ html.vfs{overflow:hidden}
 </style>
 <style>#topbar,#mSheet,#bkSheet,#rp,#labApp{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #mSheet input,#bkSheet input,#rp input{user-select:text;-webkit-user-select:text}</style>
+<style>#recPn{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;width:min(560px,calc(100vw - 12px));z-index:170;margin:0;box-shadow:0 8px 30px #000c;user-select:none;-webkit-user-select:none}
+#recPn.hide{display:none}#recPn .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:8px}#recPn button{min-height:44px}
+#recTop{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}</style>
 </head><body>
 <header id="topbar">
  <b class="logo">Practice Lab</b>
@@ -828,6 +831,11 @@ html.vfs{overflow:hidden}
 <div class="r">Volume</div><input type="range" id="lbVol" min="0" max="100" value="70">
 <div class="r" style="justify-content:space-around"><button class="o" id="lbPlay" style="width:72px;height:72px">&#9654;</button><button class="o" id="lbTap" style="width:72px;height:72px">TAP</button><button class="o" id="lbSave" style="width:72px;height:72px">Save</button></div>
 <div class="r" id="lbPre"></div></div>
+<div id="recPn" class="panel hide"><div class="row"><b id="rnT"></b><span id="rnH" class="mut"></span><button id="rnX">&#10005;</button></div>
+<input type="range" id="rnSeek" min="0" max="1000" value="0" style="width:100%">
+<div class="row"><button id="rnPlay">&#9654;</button><button id="rnAB"></button><button id="rnToA">&#8617; A (J)</button><button id="rnFast">Hold 2&#215;</button></div>
+<div class="row" id="rnSp"></div>
+<div class="row"><button id="rnHold">&#128204; Hold (H)</button><button id="rnCmp">Compare (V)</button><button id="rnSw">&#8646; Switch</button></div></div>
 <div id="toast"></div>
 
 <script>
@@ -2304,11 +2312,29 @@ function altKeys(e){
  const dm=/^(Digit|Numpad)([1-9])$/.exec(c);
  if(dm){e.preventDefault();if(!e.repeat)setMetreKey(+dm[2],e.shiftKey);return true}
  return false}
+const recOpen=()=>!document.getElementById("recPn").classList.contains("hide");
+function uni(e){
+ if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey&&e.code!=="KeyX")return false;const c=e.code,go=f=>{e.preventDefault();e.stopPropagation();if(!e.repeat)f();return true};
+ if(c==="KeyB")return go(toggleBreak);
+ if(brk)return false;
+ if(c==="Escape"&&recOpen())return go(()=>$("recPn").classList.add("hide"));
+ if(c==="KeyM")return go(toggleMetro);
+ if(c==="KeyR")return go(AR.toggle);
+ if(c==="ArrowUp"||c==="ArrowDown"){e.preventDefault();setBpm(+$("bpm").value+(c==="ArrowUp"?1:-1),true);return true}
+ if(activeTab!=="rhythm"&&(c==="KeyZ"||c==="KeyX"))return go(c==="KeyZ"?logGood:logMistake);
+ if(recOpen()||activeTab==="rec"||activeTab==="video"){
+  if(c==="ArrowRight")return go(()=>AR.fast(true));
+  const a={KeyJ:"toa",KeyK:"ab",KeyH:"hold",KeyV:"cmp",KeyC:"temp",BracketLeft:"slower",BracketRight:"faster"}[c];
+  if(a)return go(()=>AR.act(a))}
+ return false}
+addEventListener("keyup",e=>{if(e.code==="ArrowRight")AR.fast(false)},true);
+addEventListener("blur",()=>AR.fast(false));
 function masterKey(e){
  if(AR.capture(e))return;
  const t=e.target;
  if(t&&(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&["text","number"].includes(t.type))))return;
  if(e.type==="keyup"){INT.keyup(e);if(activeTab==="rhythm")keyHandler(e);return}
+ if(uni(e))return;
  if(brk){keyHandler(e);return}
  if(e.code==="Escape"){e.preventDefault();fullStop();return}
  if(e.code==="Backquote"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!e.repeat)cycleTab();return}
@@ -2318,7 +2344,7 @@ function masterKey(e){
  if(activeTab==="rhythm")keyHandler(e);else if(activeTab==="poly")ptKey(e);else if(activeTab==="rec"||activeTab==="video")AR.tabKey(e);else if(activeTab==="lab"){if(e.code==="Space"){e.preventDefault();toggleMetro()}else if(e.code==="Backquote")INT.keydown(e);else if(window.labKey)labKey(e)}else if(activeTab!=="sight"||e.code==="Backquote")INT.keydown(e)}
 /* audio recorder: microphone first, uncompressed 24-bit WAV, automatic (sound triggered) and manual modes */
 const AR=(function(){
-const LS="rpl_rec2",LSK="rpl_reckeys2",LSN="rpl_recno";
+const LS="rpl_rec2",LSK="rpl_reckeys3",LSN="rpl_recno";
 const C={mode:"auto",src:"mic",mic:"auto",startDb:-30,stopDb:-42,delay:2,loop:false,speed:1,pitch:true,autoplay:true,keep:20,pedalAll:false};
 try{Object.assign(C,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(C))}catch(e){}};
@@ -2582,7 +2608,29 @@ function abPress(){
  else if(abB===null){if(now<abA+0.2){toast("Set B later than A");return}
   abB=Math.min(now,cur.dur-0.1);P.currentTime=abA;abT=setInterval(abCheck,20);if(P.paused)playTake(cur,true);toast("Looping "+abFmt(abA)+" to "+abFmt(abB))}
  else{abClear();toast("A-B loop cleared")}
- ui()}
+ abKeep();ui()}
+function abKeep(){if(cur){cur.ab=abA!==null&&abB!==null?[abA,abB]:null;dbPut(cur)}}
+/* hold one take, record as much as you like, then hear/see it next to a newer one */
+let cmp=0,cmpPair=[];
+const heldTake=()=>takes.find(t=>t.held);
+function holdTake(){const t=cur||takes[0],h=heldTake();if(!t){toast("Record a take first");return}
+ if(h){h.held=false;dbPut(h)}if(h!==t){t.held=true;dbPut(t);toast("Holding take "+t.n)}else toast("Take released");renderTakes();ui()}
+function cmpStop(){clearInterval(cmp);cmp=0}
+function cmpPlay(i){const t=cmpPair[i];cmpStop();
+ if(t.video&&activeTab!=="video")setTab("video");
+ setTimeout(()=>{if(session)stopSession();playTake(t,false);clearInterval(abT);abT=0;const from=t.ab?t.ab[0]:0;
+  try{P.currentTime=from}catch(e){}toast((i?"New: take ":"Held: take ")+t.n);let started=false;
+  cmp=setInterval(()=>{if(cur!==t){cmpStop();return}P.loop=false;if(!P.paused)started=true;
+   if(started&&(P.ended||(t.ab&&P.currentTime>=t.ab[1]-.03))){cmpStop();P.pause();if(!i)setTimeout(()=>{if(cur===t)cmpPlay(1)},500)}},30)},t.video?500:0)}
+function compare(){const a=heldTake();if(!a){toast("Hold a take first (H)");return}
+ const b=cur&&cur!==a&&takes.includes(cur)&&cur.t>a.t&&cmpPair[1]!==cur?cur:takes.find(t=>t!==a);
+ if(!b){toast("Record another take to compare");return}cmpPair=[a,b];cmpPlay(0)}
+function switchTake(){const a=heldTake();if(!a){toast("Hold a take first (H)");return}
+ const b=cmpPair[1]&&takes.includes(cmpPair[1])?cmpPair[1]:takes.find(t=>t!==a);if(!b)return;cmpPair=[a,b];cmpPlay(cur===a?1:0)}
+/* 2x only while the key or button is down */
+let was2=null;function fast(on){if(on&&was2===null){was2=P.playbackRate;P.playbackRate=2}else if(!on&&was2!==null){P.playbackRate=was2;was2=null}}
+const info=()=>{const t=cur||takes[0],h=heldTake();return{t:cur?P.currentTime:0,dur:t?t.dur:0,n:t?t.n:0,held:h?h.n:0,playing:!P.paused,ab:abA===null?"Set A":abB===null?"Set B":"Clear A-B",speed:P.playbackRate}};
+const seek=v=>{if(!cur&&takes[0]){playTake(takes[0],true);P.pause()}if(cur)try{P.currentTime=v*cur.dur}catch(e){}};
 function abCheck(){if(abB!==null&&!P.paused&&(P.currentTime>=abB||P.currentTime<abA-0.3))P.currentTime=abA}
 function toA(){if(abA===null){toast("No A point yet");return}P.currentTime=abA;if(P.paused)playTake(cur,true);ui()}
 const abFmt=v=>Math.floor(v/60)+":"+(v%60).toFixed(1).padStart(4,"0");
@@ -2593,7 +2641,7 @@ function playTake(t,keepPos){
  if(phase==="rec")endTake(false);
  /* the microphone is closed before playback so the tablet leaves call-style audio */
  const had=closeInput();if(phase!=="idle")phase="idle";
- glassOff();if(cur!==t){abClear();cur=t;if(!t.url)t.url=URL.createObjectURL(t.blob);P.src=t.url;keepPos=false}
+ glassOff();if(cur!==t){abClear();cur=t;if(!t.url)t.url=URL.createObjectURL(t.blob);P.src=t.url;keepPos=false;if(t.ab){abA=t.ab[0];abB=t.ab[1];abT=setInterval(abCheck,20)}}
  applyRate();const tok=++playTok;
  const go=()=>{if(tok!==playTok)return;if(!keepPos||P.ended)try{P.currentTime=abA||0}catch(e){}
   const pr=P.play();if(pr&&pr.catch)pr.catch(()=>{onPlayStop()})};
@@ -2653,14 +2701,14 @@ function dbDel(id){if(!idb)return;try{idb.transaction("takes","readwrite").objec
 function dropTake(t){const i=takes.indexOf(t);if(i<0)return;
  if(cur===t){abClear();P.pause();P.removeAttribute("src");try{P.load()}catch(e){}cur=null}
  if(t.url)URL.revokeObjectURL(t.url);takes.splice(i,1);dbDel(t.id)}
-function prune(){if(!+C.keep)return;let k=0;takes.slice().forEach(t=>{if(t.star)return;if(++k>+C.keep&&t!==cur)dropTake(t)})}
+function prune(){if(!+C.keep)return;let k=0;takes.slice().forEach(t=>{if(t.star||t.held)return;if(++k>+C.keep&&t!==cur)dropTake(t)})}
 function tname(t){const d=new Date(t.t),p=n=>String(n).padStart(2,"0");
  return"practice-lab-take-"+t.n+"-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+(t.video?(/mp4/.test(t.blob.type)?".mp4":/matroska/.test(t.blob.type)?".mkv":".webm"):".wav")}
 function renderTakes(){
  const tot=takes.reduce((a,t)=>a+t.size,0);
  $("arCount").textContent=takes.length?"("+takes.length+" \u00B7 "+(tot/1048576).toFixed(1)+" MB)":"";
  $("arTakes").innerHTML=takes.length?takes.map((t,i)=>{const d=new Date(t.t);
-  return`<div class="take${t===cur?" cur":""}"><button data-play="${i}">${t===cur&&!P.paused?"\u275A\u275A":"\u25B6"}</button><b class="nm">Take ${t.n}${t.video?" \u{1F3A5}":""}</b>
+  return`<div class="take${t===cur?" cur":""}"><button data-play="${i}">${t===cur&&!P.paused?"\u275A\u275A":"\u25B6"}</button><b class="nm">Take ${t.n}${t.video?" \u{1F3A5}":""}${t.held?" \u{1F4CC}":""}</b>
   <span class="mut sp">${fmt(t.dur)} &middot; ${d.toLocaleDateString(undefined,{day:"numeric",month:"short"})} ${d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} &middot; ${t.sr/1000} kHz ${t.ch===2?"stereo":"mono"} &middot; ${(t.size/1048576).toFixed(1)} MB</span>
   <button class="star${t.star?" on":""}" data-star="${i}" title="Starred takes are never removed automatically">${t.star?"\u2605":"\u2606"}</button>
   <button data-dl="${i}">Download</button><button data-del="${i}">Delete</button></div>`}).join(""):'<div class="mut" style="margin-top:10px">No takes yet.</div>'}
@@ -2676,7 +2724,7 @@ try{const r=indexedDB.open("practiceLabRec",1);
   q.onsuccess=()=>{const have=new Set(takes.map(t=>t.id));takes.forEach(dbPut);takes=takes.concat((q.result||[]).filter(t=>t&&t.blob&&!have.has(t.id))).sort((a,b)=>b.t-a.t);prune();renderTakes();ui()}}catch(e){}}}catch(e){}
 
 /* ---- shortcuts (remappable, pedal friendly) ---- */
-const ACTS=[["rec","Record / stop","Space","KeyR"],["play","Play / pause the last take","KeyP","KeyK"],["loop","Loop on / off","KeyL","KeyL"],["slower","Slower playback","BracketLeft","BracketLeft"],["faster","Faster playback","BracketRight","BracketRight"],["mode","Automatic / manual","KeyM","KeyA"],["up","Trigger level up","ArrowUp","Equal"],["down","Trigger level down","ArrowDown","Minus"],["ab","A-B loop: set A, set B, clear","KeyB","KeyB"],["toa","Back to A","KeyA","KeyJ"],["norm","Original speed","Digit0","Digit0"],["mirror","Mirror video","KeyI","KeyI"],["full","Full screen video","KeyF","KeyU"],["glass","Mirror only (camera)","KeyG","KeyG"],["pitch","Pitch graph","KeyT","KeyT"],["teq","Pitch: equal","KeyZ","KeyZ"],["tju","Pitch: just","KeyX","KeyX"],["tpy","Pitch: Pythagorean","KeyC","KeyC"]];
+const ACTS=[["rec","Record / stop","Space","KeyR"],["play","Play / pause the last take","KeyP","KeyK"],["loop","Loop on / off","KeyL","KeyL"],["slower","Slower playback","BracketLeft","BracketLeft"],["faster","Faster playback","BracketRight","BracketRight"],["mode","Automatic / manual","KeyN","KeyA"],["up","Trigger level up","Equal","Equal"],["down","Trigger level down","Minus","Minus"],["ab","A-B loop: set A, set B, clear","KeyK","KeyB"],["toa","Back to A","KeyJ","KeyJ"],["norm","Original speed","Digit0","Digit0"],["mirror","Mirror video","KeyI","KeyI"],["full","Full screen video","KeyF","KeyU"],["glass","Mirror only (camera)","KeyG","KeyG"],["pitch","Pitch graph","KeyT","KeyT"],["temp","Pitch: change temperament","KeyC","KeyC"],["hold","Hold take for compare","KeyH","KeyH"],["cmp","Compare held and latest","KeyV","KeyV"]];
 const defKeys=()=>{const k={tab:{},pedal:{},alt:{}};ACTS.forEach(a=>{k.tab[a[0]]=a[2];k.pedal[a[0]]="";k.alt[a[0]]=a[3]});return k};
 let K=defKeys(),capt=null;
 try{const s=JSON.parse(localStorage.getItem(LSK)||"null");if(s)["tab","pedal","alt"].forEach(c=>{if(s[c])ACTS.forEach(a=>{if(typeof s[c][a[0]]==="string")K[c][a[0]]=s[c][a[0]]})})}catch(e){}
@@ -2716,6 +2764,7 @@ function run(act,rep){
  else if(rep)return;
  else if(act==="rec")toggleRec();else if(act==="play")togglePlay();else if(act==="loop")toggleLoop();
  else if(act==="slower")speedStep(-1);else if(act==="faster")speedStep(1);
+ else if(act==="temp")pgSet({equal:"just",just:"pyth",pyth:"equal"}[pgSys]);else if(act==="hold")holdTake();else if(act==="cmp")compare();
  else if(act==="ab")abPress();else if(act==="toa")toA();else if(act==="norm")setSpeed(1);
  else if(act==="glass")glassToggle();else if(act==="pitch")pgToggle();else if(act==="teq")pgSet("equal");else if(act==="tju")pgSet("just");else if(act==="tpy")pgSet("pyth");
  else if(act==="mirror")toggleMirror();else if(act==="full")setFull(!isFull());
@@ -2824,7 +2873,7 @@ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.med
 document.addEventListener("visibilitychange",()=>{if(session&&!wake&&document.visibilityState==="visible"&&navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")wake=null});
 refreshMics();renderKeys();renderTakes();applyRate();ui();
-return{play:togglePlay,toggle:toggleRec,setVideo,tabOpen,tabClose,stopAll,capture,tabKey,pedalKey,altKey,state:()=>({phase,session,mode:C.mode,mic:!!stream,takes:takes.length,playing:!P.paused,rate:P.playbackRate,loop:P.loop,pos:P.currentTime,err:P.error?P.error.code:0,startDb:C.startDb})};
+return{act:a=>run(a,false),info,seek,fast,switchTake,setSpeed,play:togglePlay,toggle:toggleRec,setVideo,tabOpen,tabClose,stopAll,capture,tabKey,pedalKey,altKey,state:()=>({phase,session,mode:C.mode,mic:!!stream,takes:takes.length,playing:!P.paused,rate:P.playbackRate,loop:P.loop,pos:P.currentTime,err:P.error?P.error.code:0,startDb:C.startDb})};
 })();
 function toggleAudioRec(){AR.toggle()}
 
@@ -3207,5 +3256,24 @@ setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
   g.querySelectorAll("tr").forEach(r=>[...r.cells].forEach((td,i)=>td.style.boxShadow=i===col+1?"inset 0 0 0 3px #fff":""))},60)};
  make("pyViz","pyShow","pyHead",()=>{const c=polyCfg();return[c.a,c.b,$("pyType").value==="m"]},()=>playing&&S&&S.poly);
  make("ptViz","ptShow","ptHead",()=>[Math.max(1,Math.round(+$("ptA").value)||1),Math.max(1,Math.round(+$("ptB").value)||1),false],()=>playing&&S&&S.trainer)}
+</script>
+<script>
+/* hold Rec = recording panel; also keeps the pitch graph's Hz box in step, and passes keys out of Sight reading */
+(()=>{"use strict";const b=$("recTop"),p=$("recPn");let tm=0,held=false;
+ const open=()=>{held=true;p.classList.remove("hide")};
+ b.onpointerdown=()=>{held=false;tm=setTimeout(open,500)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(tm);
+ b.oncontextmenu=e=>{e.preventDefault();clearTimeout(tm);open()};p.oncontextmenu=e=>e.preventDefault();
+ b.onclick=()=>{if(!held)AR.toggle();held=false};
+ $("rnX").onclick=()=>p.classList.add("hide");$("rnPlay").onclick=AR.play;$("rnAB").onclick=()=>AR.act("ab");$("rnToA").onclick=()=>AR.act("toa");
+ $("rnHold").onclick=()=>AR.act("hold");$("rnCmp").onclick=()=>AR.act("cmp");$("rnSw").onclick=AR.switchTake;$("rnSeek").oninput=()=>AR.seek($("rnSeek").value/1000);
+ const f=$("rnFast");f.onpointerdown=()=>AR.fast(true);f.onpointerup=f.onpointerleave=f.onpointercancel=()=>AR.fast(false);
+ [.5,.75,.9,1,1.25,1.5].forEach(v=>{const x=document.createElement("button");x.textContent=v+"\u00D7";x.dataset.v=v;x.onclick=()=>AR.setSpeed(v);$("rnSp").append(x)});
+ const clock=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+ setInterval(()=>{const a=$("pgA4");if(a&&document.activeElement!==a)a.value=$("a4").value;
+  if(p.classList.contains("hide"))return;const i=AR.info();$("rnT").textContent=i.n?"Take "+i.n+" \u00B7 "+clock(i.t)+" / "+clock(i.dur):"No takes yet";
+  $("rnH").textContent=i.held?"Held: take "+i.held:"";$("rnPlay").textContent=i.playing?"\u275A\u275A":"\u25B6";$("rnAB").textContent=i.ab+" (K)";
+  if(document.activeElement!==$("rnSeek"))$("rnSeek").value=i.dur?i.t/i.dur*1000:0;
+  [...$("rnSp").children].forEach(x=>x.classList.toggle("on",+x.dataset.v===i.speed))},150);
+ const sf=$("sightApp");sf.addEventListener("load",()=>sf.contentWindow.addEventListener("keydown",e=>{if(!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))uni(e)},true))})();
 </script>
 </body></html>
