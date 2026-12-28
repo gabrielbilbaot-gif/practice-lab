@@ -266,7 +266,9 @@ body.armed #recTop{background:#8a5a12;border-color:#e3b341;color:#fff}
 .arkt button.cap{background:var(--acc);border-color:#fff;color:#fff}
 #recApp{padding-bottom:110px}
 </style><style>
-#fsStat,#fsRec,#fsPlay,#fsAB,#fsToA,#fsSeek{display:none}
+#fsGoal,#fsStat,#fsRec,#fsPlay,#fsAB,#fsToA,#fsSeek{display:none}
+.vfs #fsGoal:not(.hide){display:block;font-size:14px;padding:6px 10px;border:1px solid #1f7a45;border-radius:8px;background:rgba(18,38,26,.92);color:#dff3e5;text-align:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.vfs #fsGoal.paused{background:rgba(43,33,16,.92);border-color:#c98a1c;color:#fde7ba}
 .vfs #fsSeek{display:block;width:100%}
 html.vfs{overflow:hidden}
 .vfs #toast{z-index:200}
@@ -313,6 +315,7 @@ html.vfs{overflow:hidden}
 <style>
 #sesBtn,#recTop{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #sesBtn.on{background:#1f7a45;color:#fff}
+#sesBtn.paused{background:#b45309;border-color:#d97706;color:#fff}
 #sesSh,#warm{position:fixed;inset:0;z-index:180;background:#000c;display:flex;align-items:center;justify-content:center;padding:12px;user-select:none;-webkit-user-select:none}
 #sesSh.hide,#warm.hide,#rfl.hide{display:none}
 #sesSh .panel,#warm .panel,#rfl{width:100%;max-width:380px;max-height:90vh;overflow:auto;text-align:center;margin:0}
@@ -331,7 +334,8 @@ html.vfs{overflow:hidden}
 #sesKind{justify-content:flex-start;margin-top:6px;gap:6px}#sesKind button{min-height:40px;padding:4px 10px}#sesKind button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 #sesNum{width:76px;min-height:40px;font-size:16px;text-align:center}
 .sgoal .gI{flex:1 1 100%;font-size:13px;color:var(--mut)}.sgoal.solved{opacity:.75}
-#gNow{flex:1 1 100%;font-size:14px;padding:6px 10px;border:1px solid #1f7a45;border-radius:8px;background:#12261a;color:#dff3e5;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gNow{flex:1 1 100%;font-size:14px;padding:6px 10px;border:1px solid #1f7a45;border-radius:8px;background:#12261a;color:#dff3e5;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:none;-webkit-user-select:none}
+#gNow.paused{background:#2b2110;border-color:#c98a1c;color:#fde7ba}
 #gRdy{display:none;position:fixed;inset:0;z-index:190;background:rgba(8,12,18,.95);align-items:center;justify-content:center;text-align:center;color:#e8e8ea;user-select:none;-webkit-user-select:none}
 #gRdy .bx{max-width:560px;width:100%;padding:24px}#grTitle{font-size:26px;font-weight:700;margin-bottom:6px}
 #grNum{font-size:120px;font-weight:800;line-height:1.1;color:#ffd54f;font-variant-numeric:tabular-nums}#grBar{height:100%;width:100%;background:#ffd54f}
@@ -773,7 +777,7 @@ html.vfs{overflow:hidden}
   <div class="f"><span>Microphone</span><select id="arMicSel" style="max-width:270px"></select></div>
   <div class="f"><span>Record</span><select id="arSrc"><option value="mic">Microphone</option><option value="both">Microphone + app sound</option><option value="app">App sound only</option></select></div>
  </div>
- <div id="arStage"><div id="fsStat"></div><video id="arLive" class="hide" muted autoplay playsinline style="width:100%;max-height:45vh;margin-top:8px"></video><video id="arVid" class="hide" playsinline preload="auto" style="width:100%;max-height:45vh;margin-top:8px"></video>
+ <div id="arStage"><div id="fsGoal" class="hide"></div><div id="fsStat"></div><video id="arLive" class="hide" muted autoplay playsinline style="width:100%;max-height:45vh;margin-top:8px"></video><video id="arVid" class="hide" playsinline preload="auto" style="width:100%;max-height:45vh;margin-top:8px"></video>
  <div id="arVidBar" class="row hide" style="margin-top:8px"><button id="fsRec">&#9679; Record</button><button id="fsPlay">&#9654; Play</button><button id="fsAB">A-B</button><button id="fsToA">&#8617; To A</button><input type="range" id="fsSeek" min="0" max="1000" value="0"><button id="arGlass">&#128247; Mirror only</button><button id="arMirror">&#8646; Flip</button><button id="arFull">&#9974; Full screen</button></div></div>
  <div id="pgBox" style="margin-top:8px"><div class="row"><button id="pgOn">&#8767; Pitch graph</button><span id="pgCtl" class="row hide"><select id="pgSys"><option value="equal">Equal</option><option value="just">Just</option><option value="pyth">Pythagorean</option></select><label>Key</label><select id="pgRoot"></select><label>A =</label><input type="number" id="pgA4" min="400" max="480" step="1" inputmode="decimal" style="width:76px"><label>Hz</label><b id="pgNow"></b><button id="pgPlay">&#9654;&#10074;&#10074;</button><button id="pgAB">A-B</button><button id="pgToA">&#8617; A</button></span></div><canvas id="pgCv" class="hide" style="width:100%;height:55vh;min-height:260px;touch-action:none;background:#000;border-radius:8px;margin-top:6px"></canvas></div>
  <div id="arMicInfo" class="mut" style="margin-top:8px"></div>
@@ -1769,6 +1773,7 @@ function startBreak(manual){
  if(brk)return;const c=brkCfg(),snap=snapPlay();stop();INT.stopAll();AR.stopAll();
  brk={snap,t0:performance.now(),len:c.len,resume:c.resume&&!!snap};
  $("breakOv").style.display="flex";
+ if(window.sesSync)window.sesSync();
  $("bkTitle").textContent=manual?"Micro-break":"Time for a micro-break";
  $("bkResumeTxt").textContent=brk.resume?"Playback resumes automatically.":"Playback stays stopped.";
  if(c.chime)chime();
@@ -1776,7 +1781,7 @@ function startBreak(manual){
 function updBreak(){if(!brk)return;const rem=Math.max(0,brk.len-(performance.now()-brk.t0)/1000);
  $("bkNum").textContent=Math.ceil(rem);$("bkBar").style.width=(100*rem/brk.len)+"%";if(rem<=0)endBreak(true)}
 function endBreak(done){
- if(!brk)return;const b=brk;brk=null;clearInterval(b.timer);$("breakOv").style.display="none";
+ if(!brk)return;const b=brk;brk=null;clearInterval(b.timer);$("breakOv").style.display="none";if(window.sesSync)window.sesSync();
  const elB=(performance.now()-b.t0)/1000;if(done||elB>=5)resetWork();
  sinceBreak=0;pickNext();if(done){breaksTaken++;if(brkCfg().chime)chime()}
  if(b.resume&&b.snap){if(b.snap.kind==="metro")startMetro();else startPlay(b.snap.list,b.snap.qi,b.snap.single)}
@@ -3429,13 +3434,15 @@ setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
 <script>
 /* session timer by activity, warm-up, and the optional reflect card */
 (()=>{"use strict";const ACT=["Practice","Rest"],K="practiceLabSession";
-let S0={act:"Practice",ses:0,log:{},why:[],ref:false,goals:[],goal:0,rot:null,chime:false,last:0},run=false,last=0,undo=null;
+let S0={act:"Practice",ses:0,log:{},why:[],ref:false,goals:[],goal:0,rot:null,chime:false,last:0},run=false,last=0,undo=null,pauseOn=false,pauseSec=0;
 try{Object.assign(S0,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 if(!ACT.includes(S0.act))S0.act="Practice";if(!Array.isArray(S0.goals))S0.goals=[];
 const tracked=()=>S0.act==="Rest"?null:S0.goals.find(g=>g.id===S0.goal&&!g.done)||null;
 /* ---- interleaved practice: each goal ends by time or by attempts, the next one is picked at random ---- */
 const READY=15;
-const newRot=()=>({el:0,log:[],next:0,ans:"",chk:false,over:null});
+const newRot=()=>({el:0,log:[],next:0,ans:"",chk:false,over:null,paused:false});
+const brkActive=()=>!!($("breakOv")&&$("breakOv").style.display==="flex");
+const rotPaused=()=>!!(S0.rot.paused||brkActive());
 if(!S0.rot||!Array.isArray(S0.rot.log))S0.rot=newRot();
 const isCheck=(g,d)=>!!g.solved&&g.solved<d;                       /* solved on an earlier day: back for a quick check */
 const limitOf=(g,chk)=>g.kind==="time"?(chk?Math.min(g.n,1):g.n)*60:g.kind==="reps"?(chk?Math.min(g.n,3):g.n):0;
@@ -3452,7 +3459,7 @@ function peekNext(){const g=tracked(),R=S0.rot,d=day(),gone=R.ans==="solved"&&g?
  if(!ok||(g&&ok.id===g.id&&c.length>1))R.next=pickGoal(list,g?g.id:S0.last,d);
  return S0.goals.find(x=>x.id===R.next)||null}
 function startRound(g){count();const d=day();if(g.solved===d)delete g.solved;g.done=false;
- S0.goal=g.id;S0.last=g.id;S0.act="Practice";run=true;S0.rot=newRot();S0.rot.chk=isCheck(g,d);g.ups=(g.ups||0)+1;
+ S0.goal=g.id;S0.last=g.id;S0.act="Practice";run=true;pauseOn=false;pauseSec=0;S0.rot=newRot();S0.rot.chk=isCheck(g,d);g.ups=(g.ups||0)+1;
  if(g.kind==="reps"&&!$("rgOn").checked){$("rgOn").checked=true;$("rgOn").dispatchEvent(new Event("change",{bubbles:true}))}
  rArr=REP.log;rLen=rArr.length;rLast=rLen?!!rArr[rLen-1]:false;last=Date.now();keep();draw();ready()}
 function ding(){if(!S0.chime||typeof chime!=="function")return;const st=AR.state();if(st.session||st.phase!=="idle"||st.mic)return;chime()}
@@ -3466,7 +3473,7 @@ function endRound(){count();const g=tracked(),R=S0.rot,d=day();if(!g)return;
 function answer(a){const g=tracked(),R=S0.rot;if(!g)return;R.ans=R.ans===a?"":a;if(R.ans&&g.kind!=="time")endRound();else{keep();ready()}}
 /* reps marked in the reps counter count for the goal being tracked */
 let rArr=REP.log,rLen=rArr.length,rLast=rLen?!!rArr[rLen-1]:false;
-function reps(){const L=REP.log,g=tracked(),R=S0.rot,lastBad=L.length?!!L[L.length-1]:false,live=g&&run;
+function reps(){const L=REP.log,g=tracked(),R=S0.rot,lastBad=L.length?!!L[L.length-1]:false,live=g&&run&&!rotPaused();
  if(L===rArr&&live){
   if(L.length>rLen){for(let i=rLen;i<L.length;i++){const bad=!!L[i];R.log.push(bad);g[bad?"bad":"good"]=(g[bad?"bad":"good"]||0)+1}}
   else if(L.length<rLen){for(let i=L.length;i<rLen&&R.log.length;i++){const bad=R.log.pop(),k=bad?"bad":"good";g[k]=Math.max(0,(g[k]||0)-1)}}
@@ -3474,14 +3481,17 @@ function reps(){const L=REP.log,g=tracked(),R=S0.rot,lastBad=L.length?!!L[L.leng
   if(g.kind==="reps"){const lim=limitOf(g,R.chk);if(R.log.length>=lim){if(R.over===null)R.over=R.el}else R.over=null}}
  rArr=L;rLen=L.length;rLast=lastBad}
 /* the get ready window and the line under the top bar */
-function ready(){const g=tracked(),R=S0.rot,ov=$("gRdy"),now=$("gNow");let left=null;
+function ready(){const g=tracked(),R=S0.rot,ov=$("gRdy"),now=$("gNow"),fg=$("fsGoal"),rp=rotPaused(),ba=brkActive();let left=null;
+ const ic=rp?"\u23F8 ":"\u25B6 ",sfx=ba?" \u00B7 paused for break":R.paused?" \u00B7 paused (tap to resume)":"";
  if(g&&g.kind){const lim=limitOf(g,R.chk);
-  if(g.kind==="time"){const rem=lim-R.el;if(run&&rem<=0){endRound();return}if(rem<=READY)left=rem;now.textContent="\u25B6 "+(R.chk?"Quick check: ":"Goal: ")+(g.text||"(no name)")+" \u00B7 "+clock(Math.max(0,Math.ceil(rem)))+" left";}
-  else{if(R.over!==null){left=READY-(R.el-R.over);if(run&&left<=0){endRound();return}}now.textContent="\u25B6 "+(R.chk?"Quick check: ":"Goal: ")+(g.text||"(no name)")+" \u00B7 "+Math.min(R.log.length,lim)+" / "+lim+" attempts"}}
- else if(g)now.textContent="\u25B6 Goal: "+(g.text||"(no name)")+" \u00B7 "+clock(g.sec);
+  if(g.kind==="time"){const rem=lim-R.el;if(run&&!rp&&rem<=0){endRound();return}if(rem<=READY)left=rem;now.textContent=ic+(R.chk?"Quick check: ":"Goal: ")+(g.text||"(no name)")+" \u00B7 "+clock(Math.max(0,Math.ceil(rem)))+" left"+sfx;}
+  else{if(R.over!==null){left=READY-(R.el-R.over);if(run&&!rp&&left<=0){endRound();return}}now.textContent=ic+(R.chk?"Quick check: ":"Goal: ")+(g.text||"(no name)")+" \u00B7 "+Math.min(R.log.length,lim)+" / "+lim+" attempts"+sfx}}
+ else if(g)now.textContent=ic+"Goal: "+(g.text||"(no name)")+" \u00B7 "+clock(g.sec)+sfx;
  const pausedTxt=S0.act==="Rest"&&S0.goal?"\u23F8 Rest: goals are paused":"";if(!g&&pausedTxt)now.textContent=pausedTxt;
- now.classList.toggle("hide",!g&&!pausedTxt);
- if(g&&left===null)R.hid=false;const show=left!==null&&!R.hid&&run&&$("sesSh").classList.contains("hide")&&$("breakOv").style.display!=="flex";ov.style.display=show?"flex":"none";if(!show)return;
+ const hide=!g&&!pausedTxt,isP=(!!g&&rp)||(!g&&!!pausedTxt);
+ now.classList.toggle("hide",hide);now.classList.toggle("paused",isP);
+ if(fg){fg.textContent=now.textContent;fg.classList.toggle("hide",hide);fg.classList.toggle("paused",isP)}
+ if(g&&left===null)R.hid=false;const show=left!==null&&!R.hid&&run&&!rp&&$("sesSh").classList.contains("hide")&&!ba;ov.style.display=show?"flex":"none";if(!show)return;
  const nx=peekNext(),reps=g.kind==="reps";
  $("grTitle").textContent=reps?"Attempts done":"Get ready";$("grNum").textContent=Math.max(0,Math.ceil(left));$("grBar").style.width=Math.max(0,100*left/READY)+"%";
  $("grNow").textContent=(reps?"Finished: ":"Finishing: ")+(g.text||"(no name)");
@@ -3494,10 +3504,12 @@ function summary(title){count();$("ssT").textContent=title||"Session summary";co
   return"<tr><td>"+esc(g.text||"(no name)")+"</td><td>"+(g.ups||0)+"\u00D7</td><td>"+clock(g.sec)+"</td><td>"+(n?Math.round((g.good||0)/n*100)+"% ("+(g.good||0)+"/"+n+")":"\u2014")+"</td><td>"+(g.done?"\u2713 Done":g.solved===d?"\u2713 Solved":g.solved?"Solved earlier, check due":g.keepDay===d?"Keep coming":"Not yet")+"</td></tr>"}).join("")+"</table>":"<div class='mut' style='margin-top:8px'>No goals yet.</div>");
  $("sesSh").classList.add("hide");$("sesSum").classList.remove("hide")}
 $("ssX").onclick=()=>$("sesSum").classList.add("hide");
-$("sesFin").onclick=()=>{count();S0.goal=0;S0.rot=newRot();run=false;keep();draw();ready();summary()};
+$("sesFin").onclick=()=>{count();S0.goal=0;S0.rot=newRot();run=false;pauseOn=false;pauseSec=0;keep();draw();ready();summary()};
 $("sesRot").onclick=()=>{const id=pickGoal(S0.goals,tracked()?S0.goal:S0.last,day()),g=S0.goals.find(x=>x.id===id);if(!g){toast(S0.goals.length?"No goals left for today":"Add a goal first");return}startRound(g);goals();toast("Goal: "+(g.text||"(no name)"))};
 $("sesChime").checked=!!S0.chime;$("sesChime").onchange=()=>{S0.chime=$("sesChime").checked;keep()};
-$("gNow").onclick=()=>{if(S0.rot.hid){S0.rot.hid=false;ready();return}$("sesSh").classList.remove("hide");goals();draw()};
+function toggleGoalPause(){const g=tracked();if(!g){$("sesSh").classList.remove("hide");goals();draw();return}count();S0.rot.paused=!S0.rot.paused;keep();ready();toast(S0.rot.paused?"Goal paused (session keeps running)":"Goal resumed")}
+$("gNow").onclick=toggleGoalPause;if($("fsGoal"))$("fsGoal").onclick=toggleGoalPause;
+window.sesSync=()=>{count();ready()};
 let nk="time",nn=3;try{const q=JSON.parse(localStorage.getItem("practiceLabGoalKind"));if(q){nk=q.k;nn=q.n}}catch(e){}
 function kindUI(){const cust=nk==="reps"||(nk==="time"&&![2,3,5].includes(nn)),num=$("sesNum");
  [...$("sesKind").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.dataset.k===nk&&(nk!=="time"||(+b.dataset.n?+b.dataset.n===nn:cust))));
@@ -3510,10 +3522,10 @@ const keep=()=>{try{localStorage.setItem(K,JSON.stringify(S0))}catch(e){}};
 const day=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString("en-CA")};
 const clock=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s%60).padStart(2,"0")};
 window.sesOn=()=>run&&S0.act!=="Rest";window.sesResting=()=>run&&S0.act==="Rest";
-function count(){const now=Date.now();if(run){const s=(now-last)/1000,d=day();(S0.log[d]||(S0.log[d]={}));S0.log[d][S0.act]=(S0.log[d][S0.act]||0)+s;S0.ses+=s;const g=tracked();if(g){g.sec+=s;S0.rot.el+=s}}last=now}
-function draw(){const b=$("sesBtn");b.textContent="\u23F1 "+clock(S0.ses);b.classList.toggle("on",run);
+function count(){const now=Date.now(),s=last?(now-last)/1000:0;if(run){const d=day();(S0.log[d]||(S0.log[d]={}));S0.log[d][S0.act]=(S0.log[d][S0.act]||0)+s;S0.ses+=s;const g=tracked();if(g&&!rotPaused()){g.sec+=s;S0.rot.el+=s}}else if(pauseOn){pauseSec+=s}last=now}
+function draw(){const b=$("sesBtn");b.textContent=pauseOn?"\u23F8 Rest "+clock(pauseSec):"\u23F1 "+clock(S0.ses);b.classList.toggle("on",run);b.classList.toggle("paused",!run&&pauseOn);
  if($("sesSh").classList.contains("hide"))return;
- const tg=tracked();$("sesTot").textContent="Session "+clock(S0.ses)+" \u00B7 "+S0.act+(tg&&tg.text?" \u00B7 "+tg.text:"")+(run?"":" (paused)");goalTimes();
+ const tg=tracked();$("sesTot").textContent="Session "+clock(S0.ses)+" \u00B7 "+S0.act+(tg&&tg.text?" \u00B7 "+tg.text:"")+(run?"":pauseOn?" (paused \u00B7 rest "+clock(pauseSec)+")":" (paused)");goalTimes();
  [...$("sesActs").children].forEach(x=>x.classList.toggle("on",x.textContent===S0.act));
  const sum=(a,n)=>{let t=0;for(let i=0;i<n;i++)t+=(S0.log[day(i)]||{})[a]||0;return t};
  $("sesData").innerHTML="<table><tr><th></th><th>Today</th><th>7 days</th></tr>"+ACT.map(a=>"<tr><td>"+a+"</td><td>"+clock(sum(a,1))+"</td><td>"+clock(sum(a,7))+"</td></tr>").join("")+"</table>"}
@@ -3537,9 +3549,9 @@ function goals(){const L=$("sesGList");L.textContent="";
   X.textContent="Delete";r.append(i,I,t,T,D,X);L.append(r)});goalTimes()}
 function addGoal(){const i=$("sesNew"),v=i.value.trim();if(!v){i.focus();return}let id=1;S0.goals.forEach(g=>{if(g.id>=id)id=g.id+1});if(nk&&!(nn>=1)){$("sesNum").focus();return}S0.goals.push({id,text:v,sec:0,done:false,kind:nk,n:nk?nn:0,ups:0,good:0,bad:0});i.value="";keep();goals();draw()}
 $("sesAdd").onclick=addGoal;$("sesNew").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addGoal()}};
-function set(on){count();run=on;keep();draw()}
+function set(on){count();if(!on&&run){pauseOn=true;pauseSec=0}else if(on){pauseOn=false;pauseSec=0}run=on;keep();draw()}
 setInterval(()=>{count();draw();keep()},1000);
-function reset(){count();undo={ses:S0.ses,run,g:JSON.stringify(S0.goals),goal:S0.goal,rot:JSON.stringify(S0.rot)};S0.ses=0;run=false;S0.goal=0;S0.rot=newRot();S0.goals.forEach(g=>{g.sec=0;g.done=false;g.ups=0;g.good=0;g.bad=0;g.keepDay="";delete g.solved});keep();goals();draw();ready();
+function reset(){count();undo={ses:S0.ses,run,g:JSON.stringify(S0.goals),goal:S0.goal,rot:JSON.stringify(S0.rot)};S0.ses=0;run=false;pauseOn=false;pauseSec=0;S0.goal=0;S0.rot=newRot();S0.goals.forEach(g=>{g.sec=0;g.done=false;g.ups=0;g.good=0;g.bad=0;g.keepDay="";delete g.solved});keep();goals();draw();ready();
  const t=$("toast");t.textContent="";const u=document.createElement("button");u.textContent="Session reset \u00B7 Undo";u.onclick=()=>{S0.ses=undo.ses;run=undo.run;S0.goals=JSON.parse(undo.g);S0.goal=undo.goal;S0.rot=JSON.parse(undo.rot);goals();last=Date.now();t.classList.remove("show");t.style.pointerEvents="";draw()};
  t.append(u);t.style.pointerEvents="auto";t.classList.add("show");setTimeout(()=>{t.classList.remove("show");t.style.pointerEvents=""},4000)}
 /* tap = start / pause, double tap = reset, hold = panel */
