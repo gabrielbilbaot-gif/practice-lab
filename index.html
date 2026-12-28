@@ -328,6 +328,18 @@ html.vfs{overflow:hidden}
 .sgoal.trk{border-color:#1f7a45;box-shadow:0 0 0 1px #1f7a45 inset}.sgoal.trk .gT{background:#1f7a45;border-color:#1f7a45;color:#fff}
 .sgoal.done input[type=text]{text-decoration:line-through;opacity:.6}.sgoal.done .gD{background:var(--acc);border-color:var(--acc);color:#fff}
 #sesAddRow{display:flex;gap:6px}#sesAddRow #sesNew{flex:1}#sesAddRow button{min-height:44px}
+#sesKind{justify-content:flex-start;margin-top:6px;gap:6px}#sesKind button{min-height:40px;padding:4px 10px}#sesKind button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#sesNum{width:76px;min-height:40px;font-size:16px;text-align:center}
+.sgoal .gI{flex:1 1 100%;font-size:13px;color:var(--mut)}.sgoal.solved{opacity:.75}
+#gNow{flex:1 1 100%;font-size:14px;padding:6px 10px;border:1px solid #1f7a45;border-radius:8px;background:#12261a;color:#dff3e5;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gRdy{display:none;position:fixed;inset:0;z-index:190;background:rgba(8,12,18,.95);align-items:center;justify-content:center;text-align:center;color:#e8e8ea;user-select:none;-webkit-user-select:none}
+#gRdy .bx{max-width:560px;width:100%;padding:24px}#grTitle{font-size:26px;font-weight:700;margin-bottom:6px}
+#grNum{font-size:120px;font-weight:800;line-height:1.1;color:#ffd54f;font-variant-numeric:tabular-nums}#grBar{height:100%;width:100%;background:#ffd54f}
+#grNow{color:#9aa0aa;margin-top:4px}#grNext{font-size:24px;font-weight:700;margin:10px 0 4px;overflow-wrap:anywhere}
+#gRdy .srow button{min-height:56px;min-width:140px;font-size:17px}#grSolved.on{background:#1f7a45;border-color:#1f7a45;color:#fff}#grKeep.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#sesSum{position:fixed;inset:0;z-index:185;background:#000c;display:flex;align-items:center;justify-content:center;padding:12px}#sesSum.hide{display:none}
+#sesSum .panel{width:100%;max-width:640px;max-height:90vh;overflow:auto;margin:0}#sesSum table{width:100%;border-collapse:collapse;margin-top:8px}
+#sesSum td,#sesSum th{padding:6px 5px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}#sesSum td:first-child{overflow-wrap:anywhere}
 #sesData table{width:100%;border-collapse:collapse;margin-top:10px}#sesData td,#sesData th{text-align:right;padding:4px;border-bottom:1px solid #444}#sesData td:first-child{text-align:left}
 #rfl{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;width:min(360px,calc(100vw - 16px));z-index:175;box-shadow:0 8px 30px #000c}
 @media (max-width:520px){#topbar .tright{gap:4px}#topbar .tright button{min-width:0;padding:4px 0}
@@ -341,7 +353,8 @@ html.vfs{overflow:hidden}
 <header id="topbar">
  <b class="logo">Practice Lab</b>
  <div class="ttabs" id="ttabs"><button data-t="rhythm" class="on">Rhythm</button><button data-t="wheel">Tuning wheel</button><button data-t="ear">Ear training</button><button data-t="poly">Poly trainer</button><button data-t="rec">Recorder</button><button data-t="video">Video</button><button data-t="sight">Sight reading</button><button data-t="lab">Rhythm lab</button></div>
- <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="sesBtn">&#9201; 0:00</button><button id="repsTop">&#10003; Reps</button><button id="playTop">&#9654; Play</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button></div>
+ <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="sesBtn">&#9201; 0:00</button><button id="repsTop">&#10003; Reps</button><button id="playTop" title="Play / pause the last take (; on any tab, or Alt+K)">&#9654; Play</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button></div>
+ <div id="gNow" class="hide"></div>
 </header>
 <div id="rhythmApp">
 <div class="sub" style="margin-top:12px">Pick how many notes per pattern, a metre, the subdivisions, and optionally a bowing pattern on top. A rhythm pattern and a bowing pattern are each repeated until they line up.</div>
@@ -561,6 +574,7 @@ html.vfs{overflow:hidden}
  </div></details>
 
  <details class="sec" id="secKeys"><summary>Shortcuts</summary><div class="inner" id="keys">
+  <kbd>;</kbd> play / pause the last recorded take (every tab)<br>
   <kbd>Space</kbd> play / stop &nbsp; <kbd>P</kbd> plain metronome &nbsp; <kbd>G</kbd> new sheet &nbsp; <kbd>R</kbd> surprise me &nbsp; <kbd>V</kbd> next pattern &nbsp; <kbd>C</kbd> previous pattern<br>
   Tempo: <kbd>&larr;</kbd> &minus;3 (or 2%) <kbd>&rarr;</kbd> +3 (or 2%) &nbsp; <kbd>A</kbd> &minus;10 <kbd>S</kbd> &minus;5 <kbd>D</kbd> +5 <kbd>F</kbd> +10 &nbsp; <kbd>T</kbd> tap tempo &nbsp; <kbd>Shift</kbd>+<kbd>T</kbd> tap into target<br>
   Click: <kbd>Q</kbd> quavers <kbd>W</kbd> semiquavers <kbd>E</kbd> pattern subdivisions (press the same key again to cancel) <kbd>M</kbd> mute clicks<br>
@@ -592,7 +606,7 @@ html.vfs{overflow:hidden}
  <b>Keyboard shortcuts</b>
  <div class="keys" style="margin-top:10px">
   <div><b>Anywhere</b></div><div></div>
-  <div><kbd>Shift</kbd>+<kbd>B</kbd> <b>Break (all tabs)</b> · <kbd>Alt</kbd>+<kbd>P</kbd> <b>metronome</b> · <kbd>Alt</kbd>+<kbd>R</kbd> <b>record / stop</b></div>
+  <div><kbd>Shift</kbd>+<kbd>B</kbd> <b>Break (all tabs)</b> · <kbd>Alt</kbd>+<kbd>P</kbd> <b>metronome</b> · <kbd>Alt</kbd>+<kbd>R</kbd> <b>record / stop</b> · <kbd>;</kbd> <b>play / pause the last take (all tabs)</b></div>
   <div><b>Recorder</b> <kbd>Alt</kbd>+<kbd>A</kbd> <b>auto / manual</b> · <kbd>Alt</kbd>+<kbd>K</kbd> <b>play / pause take</b> · <kbd>Alt</kbd>+<kbd>L</kbd> <b>loop</b> · <kbd>Alt</kbd>+<kbd>[</kbd> <kbd>]</kbd> <b>speed</b> · <kbd>Alt</kbd>+<kbd>-</kbd> <kbd>=</kbd> <b>trigger level</b></div>
   <div><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>9</kbd> <b>Change metre</b> (add <kbd>Shift</kbd> for the second set) · <kbd>Alt</kbd>+<kbd>,</kbd> <kbd>Alt</kbd>+<kbd>.</kbd> <b>tempo &minus;3 / +3</b></div>
   <div><kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <b>Equal / Just / Pythagorean</b> (add <kbd>Shift</kbd> for wheel B)</div>
@@ -607,6 +621,9 @@ html.vfs{overflow:hidden}
   <div><kbd>Q</kbd> <b>Sustain mode: notes keep sounding, press again to release</b></div>
   <div><kbd>double-tap</kbd> a note key or double-click a wheel segment <b>Make it the new root</b></div>
   <div><kbd>V</kbd> <b>Show / hide wheel B (compare)</b></div>
+  <div><kbd>O</kbd> <b>Follow mic on / off</b> · <kbd>N</kbd> <b>Light played note on / off</b></div>
+  <div><b>Rec window</b> (hold the Rec button) <kbd>L</kbd> <b>loop the take</b> · <kbd>J</kbd> <b>back to A</b> · <kbd>K</kbd> <b>A-B loop</b> · <kbd>H</kbd> <b>hold</b> · <kbd>V</kbd> <b>compare</b> · <kbd>[</kbd> <kbd>]</kbd> <b>speed</b></div>
+  <div class="mut"><kbd>;</kbd> <kbd>O</kbd> and <kbd>N</kbd> can be changed on the Recorder tab, under Other shortcuts.</div>
   <div><kbd>R</kbd> <b>Start / stop recording</b> · <kbd>P</kbd> <b>play / stop playback</b> · <kbd>L</kbd> <b>loop</b> · <kbd>⌫</kbd> <b>clear</b></div>
   <div><kbd>B</kbd> <b>A/B: last notes in wheel A, then B</b></div>
   <div><kbd>←</kbd> <kbd>→</kbd> or <kbd>,</kbd> <kbd>.</kbd> <b>Root down / up a semitone</b></div>
@@ -636,7 +653,7 @@ html.vfs{overflow:hidden}
    <label>Sound</label><select id="wave"><option value="bowed">Bowed string</option><option value="clarinet">Clarinet</option><option value="warm">Warm drone</option><option value="sawtooth">Violin-like (saw)</option><option value="triangle">Triangle</option><option value="sine">Sine</option></select>
    <label>A4 (Hz)</label><input type="number" id="a4" value="440" min="400" max="480" style="width:80px">
    <label>Volume</label><input type="range" id="vol" min="0" max="1" step="0.01" value="0.5">
-   <button class="b" id="octDn">Octave &minus; (,)</button><b id="octLbl">0</b><button class="b" id="octUp">+ (.)</button><button class="b" id="whRec">&#9679; Record audio</button><button class="b" id="whTakes">Play back</button><button class="b" id="fwBtn">&#127908; Follow mic</button><select id="fwMode" style="width:auto"><option value="spk">Speaker: listen, then sound</option><option value="hp">Headphones: continuous</option></select><b id="fwRead"></b><button class="b" id="wlBtn" title="The note you play lights up on the wheel: green in tune, blue flat, red sharp">&#128161; Light played note</button><select id="wlTol" style="width:auto" title="How close counts as in tune"><option value="3">In tune &#177;3&#162;</option><option value="5" selected>In tune &#177;5&#162;</option><option value="10">In tune &#177;10&#162;</option></select><span id="wlKey" class="hide" style="font-size:13px"><span style="color:#35d07f">&#9679; in tune</span> <span style="color:#4aa3ff">&#9679; flat</span> <span style="color:#ff6b5a">&#9679; sharp</span> <span id="wlSrc" style="color:var(--mut)"></span></span><button class="b" id="latch">Sustain (Q)</button>
+   <button class="b" id="octDn">Octave &minus; (,)</button><b id="octLbl">0</b><button class="b" id="octUp">+ (.)</button><button class="b" id="whRec">&#9679; Record audio</button><button class="b" id="whTakes">Play back</button><button class="b" id="fwBtn" title="Follow mic (O)">&#127908; Follow mic</button><select id="fwMode" style="width:auto"><option value="spk">Speaker: listen, then sound</option><option value="hp">Headphones: continuous</option></select><b id="fwRead"></b><button class="b" id="wlBtn" title="The note you play lights up on the wheel: green in tune, blue flat, red sharp">&#128161; Light played note</button><select id="wlTol" style="width:auto" title="How close counts as in tune"><option value="3">In tune &#177;3&#162;</option><option value="5" selected>In tune &#177;5&#162;</option><option value="10">In tune &#177;10&#162;</option></select><span id="wlKey" class="hide" style="font-size:13px"><span style="color:#35d07f">&#9679; in tune</span> <span style="color:#4aa3ff">&#9679; flat</span> <span style="color:#ff6b5a">&#9679; sharp</span> <span id="wlSrc" style="color:var(--mut)"></span></span><button class="b" id="latch">Sustain (Q)</button>
    <button class="b" id="abBtn">A/B (B)</button>
    <button class="b" id="stopAll">Stop all</button>
   </div>
@@ -804,6 +821,9 @@ html.vfs{overflow:hidden}
  <b>Recorder shortcuts</b>
  <div class="mut" style="margin:6px 0 8px">Tap a key button, then press the new key (or your pedal). <kbd>Esc</kbd> cancels, <kbd>&#9003;</kbd> clears it. The keys of the other tabs do not change.</div>
  <div id="arKeys"></div>
+ <b style="display:block;margin-top:14px">Other shortcuts</b>
+ <div class="mut" style="margin:6px 0 8px">These single keys can be changed too, for example to a pedal key.</div>
+ <div id="arKeysX"></div>
  <div style="margin-top:10px"><label class="c"><input type="checkbox" id="arPedalAll"> Pedal keys also work on the other tabs (they then replace that key there)</label> <button id="arKeysReset">Reset shortcuts</button></div>
 </div>
 </div>
@@ -833,7 +853,7 @@ html.vfs{overflow:hidden}
 <input type="range" id="mRange" min="20" max="300" style="width:100%;margin-top:10px">
 <div class="row"><button id="mTap">Tap tempo</button><button class="primary" id="mGo">&#9654; Start</button></div>
 <div class="row">Target <input type="number" id="mTarget" min="20" max="300"><button id="mSetT">= current</button><button id="mTapT">Tap target</button></div>
-<div class="row">Start at <button data-s="50">50%</button><button data-s="60">60%</button><button data-s="70">70%</button><button data-s="80">80%</button></div>
+<div class="row">Start at <button data-s="50">50%</button><button data-s="60">60%</button><button data-s="70">70%</button><button data-s="80">80%</button><button data-s="90">90%</button><button data-s="100">100%</button></div>
 <label class="row"><input type="checkbox" id="mRamp"> Ramp up to target</label>
 <div class="row">+<input type="number" id="mStep" min="1" max="20"> BPM every <input type="number" id="mEvery" min="1" max="64"> bars</div>
 <label class="row"><input type="checkbox" id="mAcc" checked> Accent the first beat</label>
@@ -864,19 +884,26 @@ html.vfs{overflow:hidden}
 <div class="r" id="lbPre"></div></div>
 <div id="recPn" class="panel hide"><div class="row"><b id="rnT"></b><span id="rnH" class="mut"></span><button id="rnX">&#10005;</button></div>
 <input type="range" id="rnSeek" min="0" max="1000" value="0" style="width:100%">
-<div class="row"><button id="rnBk">&#8249; (,)</button><button id="rnPlay">&#9654;</button><button id="rnFw">(.) &#8250;</button><button id="rnAB"></button><button id="rnToA">&#8617; A (J)</button><button id="rnFast">Hold 2&#215;</button></div>
+<div class="row"><button id="rnBk">&#8249; (,)</button><button id="rnPlay">&#9654;</button><button id="rnFw">(.) &#8250;</button><button id="rnAB"></button><button id="rnToA">&#8617; A (J)</button><button id="rnFast">Hold 2&#215;</button><button id="rnLoop" title="Loop the take: the same loop as on the Recorder tab">&#10227; Loop (L)</button></div>
 <div class="row" id="rnSp"></div>
 <div class="row"><button id="rnHold">&#128204; Hold (H)</button><button id="rnCmp">Compare (V)</button><button id="rnSw">&#8646; Switch</button></div></div>
 <div id="sesSh" class="hide"><div class="panel"><b id="sesTot"></b>
 <div class="srow"><button class="primary" id="sesWarm">3-minute warm-up</button></div>
 <div class="srow" id="sesActs"></div>
 <div id="sesGoals"><h4>Session goals <span class="mut" id="sesGSum" style="font-weight:400"></span></h4><div id="sesGList"></div>
-<div id="sesAddRow"><input type="text" id="sesNew" placeholder="Write a goal, e.g. Shift in bar 12" maxlength="120"><button class="primary" id="sesAdd">Add goal</button></div></div>
+<div id="sesAddRow"><input type="text" id="sesNew" placeholder="Write a goal, e.g. Shift in bar 12" maxlength="120"><button class="primary" id="sesAdd">Add goal</button></div>
+<div class="srow" id="sesKind"><span class="mut">Ends after</span><button data-k="time" data-n="2">2 min</button><button data-k="time" data-n="3">3 min</button><button data-k="time" data-n="5">5 min</button><button data-k="time" data-n="0">Custom min</button><button data-k="reps" data-n="0">Attempts</button><button data-k="" data-n="0">No limit</button><input type="number" id="sesNum" class="hide" min="1" max="999" inputmode="numeric" aria-label="Number"></div>
+<div class="mut" style="margin-top:6px;font-size:13px">When a goal ends, the next one is picked at random. Attempts count each rep you mark good or missed in the reps counter.</div>
+<div class="srow"><button class="primary" id="sesRot">&#128256; Start a random goal</button><button id="sesFin">Finish &amp; summary</button></div>
+<label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;text-align:left"><input type="checkbox" id="sesChime"> Chime when the goal changes (never while the recorder is listening or recording)</label></div>
 <div id="sesData"></div>
 <div class="srow"><button id="sesReset">Reset session</button><button id="sesClose">Done</button></div></div></div>
 <div id="warm" class="hide"><div class="panel"><div class="mut" id="wmN"></div><h2 id="wmT"></h2><div id="wmD"></div><div id="wmC" style="font-size:44px;font-weight:700;margin-top:10px"></div>
 <div class="srow"><button class="primary" id="wmNext">Skip step</button><button id="wmStop">Close</button></div></div></div>
 <div id="rfl" class="panel hide"><b>Cause?</b><div class="srow" id="rfC"></div><b>Fix?</b><div class="srow" id="rfF"></div><div class="srow"><button id="rfX">Skip</button></div></div>
+<div id="gRdy"><div class="bx"><div id="grTitle">Get ready</div><div id="grNum">15</div><div class="bkbar"><div id="grBar"></div></div><div id="grNow"></div><div class="mut" style="margin-top:12px">Next goal</div><div id="grNext"></div>
+<div class="mut" id="grAsk" style="margin-top:14px"></div><div class="srow"><button id="grSolved">&#10003; Solved</button><button id="grKeep">&#8635; Keep coming</button></div><div class="srow"><button id="grGo">Go to the next goal now</button><button id="grHide">Hide</button></div></div></div>
+<div id="sesSum" class="hide"><div class="panel"><b id="ssT">Session summary</b><div id="ssB"></div><div class="srow"><button class="primary" id="ssX">Close</button></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -2372,7 +2399,8 @@ function uni(e){
   if(c==="ArrowRight")return go(()=>AR.fast(true));
   if(c==="Comma"||c==="Period")return go(()=>AR.nudge(c==="Comma"?-1:1));
   const a={KeyJ:"toa",KeyK:"ab",KeyH:"hold",KeyV:"cmp",KeyC:"temp",BracketLeft:"slower",BracketRight:"faster"}[c];
-  if(a)return go(()=>AR.act(a))}
+  if(a)return go(()=>AR.act(a));
+  if(c==="KeyL"&&recOpen()&&activeTab!=="rec"&&activeTab!=="video")return go(()=>AR.act("loop"))}
  return false}
 addEventListener("keyup",e=>{if(e.code==="ArrowRight")AR.fast(false);if(e.code==="Comma"||e.code==="Period")AR.nudge(0)},true);
 addEventListener("blur",()=>{AR.fast(false);AR.nudge(0)});
@@ -2384,6 +2412,7 @@ function masterKey(e){
  if(uni(e))return;
  if(brk){keyHandler(e);return}
  if(e.code==="Escape"){e.preventDefault();fullStop();return}
+ if(AR.xKey(e))return;
  if(e.code==="Backquote"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!e.repeat)cycleTab();return}
  if(e.shiftKey&&e.code==="KeyB"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();if(!e.repeat)toggleBreak();return}
  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(altKeys(e)||AR.altKey(e)))return;
@@ -2786,9 +2815,13 @@ try{const r=indexedDB.open("practiceLabRec",1);
 
 /* ---- shortcuts (remappable, pedal friendly) ---- */
 const ACTS=[["rec","Record / stop","Space","KeyR"],["play","Play / pause the last take","KeyP","KeyK"],["loop","Loop on / off","KeyL","KeyL"],["slower","Slower playback","BracketLeft","BracketLeft"],["faster","Faster playback","BracketRight","BracketRight"],["mode","Automatic / manual","KeyN","KeyA"],["up","Trigger level up","Equal","Equal"],["down","Trigger level down","Minus","Minus"],["ab","A-B loop: set A, set B, clear","KeyK","KeyB"],["toa","Back to A","KeyJ","KeyJ"],["norm","Original speed","Digit0","Digit0"],["mirror","Mirror video","KeyI","KeyI"],["full","Full screen video","KeyF","KeyU"],["glass","Mirror only (camera)","KeyG","KeyG"],["pitch","Pitch graph","KeyT","KeyT"],["temp","Pitch: change temperament","KeyC","KeyC"],["hold","Hold take for compare","KeyH","KeyH"],["cmp","Compare held and latest","KeyV","KeyV"]];
-const defKeys=()=>{const k={tab:{},pedal:{},alt:{}};ACTS.forEach(a=>{k.tab[a[0]]=a[2];k.pedal[a[0]]="";k.alt[a[0]]=a[3]});return k};
+let defKeys=()=>{const k={tab:{},pedal:{},alt:{}};ACTS.forEach(a=>{k.tab[a[0]]=a[2];k.pedal[a[0]]="";k.alt[a[0]]=a[3]});return k};
+/* keys outside the recorder: Follow mic and Light played note on the Tuning wheel tab, last take on every tab */
+const XACTS=[["take","Play / pause the last take","Semicolon","Every tab"],["fw","Follow mic on / off","KeyO","Tuning wheel tab"],["wl","Light played note on / off","KeyN","Tuning wheel tab"]];
+const XWHEEL=/^(Key[AWSEDFTGYHUJKZXCMQRPLVB]|Digit\d|Minus|Equal|BracketLeft|BracketRight|Space|Backspace|Comma|Period|Arrow.+|Escape|Enter)$/,XALL=/^(Key[BMRZX]|ArrowUp|ArrowDown|Escape|Space|Enter)$/;
+const defKeys0=defKeys;defKeys=()=>{const k=defKeys0();k.x={};XACTS.forEach(a=>k.x[a[0]]=a[2]);return k};
 let K=defKeys(),capt=null;
-try{const s=JSON.parse(localStorage.getItem(LSK)||"null");if(s)["tab","pedal","alt"].forEach(c=>{if(s[c])ACTS.forEach(a=>{if(typeof s[c][a[0]]==="string")K[c][a[0]]=s[c][a[0]]})})}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(LSK)||"null");if(s)["tab","pedal","alt"].forEach(c=>{if(s[c])ACTS.forEach(a=>{if(typeof s[c][a[0]]==="string")K[c][a[0]]=s[c][a[0]]})});if(s&&s.x)XACTS.forEach(a=>{if(typeof s.x[a[0]]==="string")K.x[a[0]]=s.x[a[0]]})}catch(e){}
 const saveKeys=()=>{try{localStorage.setItem(LSK,JSON.stringify(K))}catch(e){}};
 const kc=e=>e.code||(e.key?"key:"+e.key:"");
 function kname(c){
@@ -2801,9 +2834,13 @@ const ALT_USED=/^(KeyP|Comma|Period|Digit[1-9]|Numpad[1-9]|ArrowLeft|ArrowRight|
 function renderKeys(){
  $("arKeys").innerHTML='<table class="arkt"><tr><th>Action</th><th>Recorder tab</th><th>Pedal / extra key</th><th>Other tabs</th></tr>'+ACTS.map(a=>
   `<tr><td>${a[1]}</td>`+["tab","pedal","alt"].map(c=>{const on=capt&&capt.col===c&&capt.act===a[0];
-   return`<td><button data-col="${c}" data-act="${a[0]}"${on?' class="cap"':""}>${on?"Press a key\u2026":(c==="alt"&&K[c][a[0]]?"Alt + ":"")+kname(K[c][a[0]])}</button></td>`}).join("")+"</tr>").join("")+"</table>"}
+   return`<td><button data-col="${c}" data-act="${a[0]}"${on?' class="cap"':""}>${on?"Press a key\u2026":(c==="alt"&&K[c][a[0]]?"Alt + ":"")+kname(K[c][a[0]])}</button></td>`}).join("")+"</tr>").join("")+"</table>";
+ $("arKeysX").innerHTML='<table class="arkt"><tr><th>Action</th><th>Key</th><th>Works on</th></tr>'+XACTS.map(a=>{const on=capt&&capt.col==="x"&&capt.act===a[0];
+  return`<tr><td>${a[1]}</td><td><button data-col="x" data-act="${a[0]}"${on?' class="cap"':""}>${on?"Press a key\u2026":kname(K.x[a[0]])}</button></td><td>${a[3]}</td></tr>`}).join("")+"</table>"}
 $("arKeys").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  capt=capt&&capt.col===b.dataset.col&&capt.act===b.dataset.act?null:{col:b.dataset.col,act:b.dataset.act};renderKeys()});
+$("arKeysX").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ capt=capt&&capt.col==="x"&&capt.act===b.dataset.act?null:{col:"x",act:b.dataset.act};renderKeys()});
 $("arKeysReset").onclick=()=>{K=defKeys();capt=null;saveKeys();renderKeys();ui();toast("Shortcuts reset")};
 /* called first by the page's key handler: while a shortcut is being assigned, the next key press is taken */
 function capture(e){
@@ -2813,12 +2850,18 @@ function capture(e){
  const c=kc(e);if(!c||/^(Shift|Control|Alt|Meta|OS)/.test(c))return true;
  if(c==="Escape"){capt=null;renderKeys();return true}
  if(c==="Backspace"||c==="Delete"){K[capt.col][capt.act]="";capt=null;saveKeys();renderKeys();ui();return true}
- if(capt.col==="alt"){
+ if(capt.col==="x"){
+  if(c==="Backquote"||c==="Tab"){toast("That key switches tabs");return true}
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey){toast("Use a single key, without Shift, Ctrl or Alt");return true}
+  if(capt.act==="take"?XALL.test(c):(XWHEEL.test(c)||XALL.test(c))){toast(kname(c)+" is already in use"+(capt.act==="take"?"":" on the Tuning wheel tab"));return true}
+  XACTS.forEach(a=>{if(K.x[a[0]]===c)K.x[a[0]]=""});
+  if(capt.act==="take")["tab","pedal"].forEach(col=>ACTS.forEach(a=>{if(K[col][a[0]]===c)K[col][a[0]]=""}))}
+ else if(capt.col==="alt"){
   if(ALT_USED.test(c)){toast("Alt+"+kname(c)+" is already in use");return true}
   ACTS.forEach(a=>{if(K.alt[a[0]]===c)K.alt[a[0]]=""})}
  else{
   if(c==="Backquote"||c==="Tab"){toast("That key switches tabs");return true}
-  ["tab","pedal"].forEach(col=>ACTS.forEach(a=>{if(K[col][a[0]]===c)K[col][a[0]]=""}))}
+  ["tab","pedal"].forEach(col=>ACTS.forEach(a=>{if(K[col][a[0]]===c)K[col][a[0]]=""}));if(K.x.take===c)K.x.take=""}
  K[capt.col][capt.act]=c;capt=null;saveKeys();renderKeys();ui();return true}
 function run(act,rep){
  if(act==="up")levelStep(1);else if(act==="down")levelStep(-1);
@@ -2833,6 +2876,15 @@ function run(act,rep){
 function find(col,c){if(!c)return null;const a=ACTS.find(a=>K[col][a[0]]===c);return a?a[0]:null}
 const plain=e=>!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey;
 function tabKey(e){if(!plain(e))return false;const c=kc(e),a=find("tab",c)||find("pedal",c);if(!a)return false;e.preventDefault();run(a,e.repeat);return true}
+/* plain keys that are not recorder-tab keys; never while typing */
+function xKey(e){
+ if(e.type!=="keydown"||!plain(e))return false;
+ const t=e.target;if(t&&(t.isContentEditable||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||(t.tagName==="INPUT"&&!/^(checkbox|radio|range|button)$/.test(t.type))))return false;
+ const c=kc(e);if(!c)return false;const a=XACTS.find(a=>K.x[a[0]]===c);if(!a)return false;
+ if(a[0]!=="take"&&!(activeTab==="wheel"&&$("fwBtn").offsetParent))return false;
+ e.preventDefault();e.stopPropagation();if(e.repeat)return true;
+ if(a[0]==="take")togglePlay();else $(a[0]==="fw"?"fwBtn":"wlBtn").click();
+ return true}
 function pedalKey(e){if(!C.pedalAll||!plain(e))return false;const a=find("pedal",kc(e));if(!a)return false;e.preventDefault();e.stopPropagation();run(a,e.repeat);return true}
 function altKey(e){const a=find("alt",kc(e));if(!a)return false;e.preventDefault();run(a,e.repeat);return true}
 
@@ -2934,7 +2986,7 @@ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.med
 document.addEventListener("visibilitychange",()=>{if(session&&!wake&&document.visibilityState==="visible"&&navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")wake=null});
 refreshMics();renderKeys();renderTakes();applyRate();ui();
-return{live:()=>stream&&liveAn&&rctx?{an:liveAn,sr:rctx.sampleRate}:null,takePitch(){if(!cur||P.paused)return null;if(!cur.pitch){if(!cur.video)pgAnalyse(cur);return 0}const t=P.currentTime;let f=0;for(const q of cur.pitch){if(q[0]>t)break;f=q[1]}return f},appRec,appOn:()=>!!appPrev,nudge,act:a=>run(a,false),info,seek,fast,switchTake,setSpeed,play:togglePlay,toggle:toggleRec,setVideo,tabOpen,tabClose,stopAll,capture,tabKey,pedalKey,altKey,state:()=>({phase,session,mode:C.mode,mic:!!stream,takes:takes.length,playing:!P.paused,rate:P.playbackRate,loop:P.loop,pos:P.currentTime,err:P.error?P.error.code:0,startDb:C.startDb})};
+return{live:()=>stream&&liveAn&&rctx?{an:liveAn,sr:rctx.sampleRate}:null,takePitch(){if(!cur||P.paused)return null;if(!cur.pitch){if(!cur.video)pgAnalyse(cur);return 0}const t=P.currentTime;let f=0;for(const q of cur.pitch){if(q[0]>t)break;f=q[1]}return f},appRec,appOn:()=>!!appPrev,nudge,act:a=>run(a,false),loopOn:()=>!!C.loop,xKey,info,seek,fast,switchTake,setSpeed,play:togglePlay,toggle:toggleRec,setVideo,tabOpen,tabClose,stopAll,capture,tabKey,pedalKey,altKey,state:()=>({phase,session,mode:C.mode,mic:!!stream,takes:takes.length,playing:!P.paused,rate:P.playbackRate,loop:P.loop,pos:P.currentTime,err:P.error?P.error.code:0,startDb:C.startDb})};
 })();
 function toggleAudioRec(){AR.toggle()}
 
@@ -3351,7 +3403,7 @@ setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
  b.oncontextmenu=e=>{e.preventDefault();clearTimeout(tm);open()};p.oncontextmenu=e=>e.preventDefault();
  b.onclick=()=>{if(!held)AR.toggle();held=false};
  $("rnX").onclick=()=>p.classList.add("hide");$("rnPlay").onclick=AR.play;$("rnAB").onclick=()=>AR.act("ab");$("rnToA").onclick=()=>AR.act("toa");
- $("rnHold").onclick=()=>AR.act("hold");$("rnCmp").onclick=()=>AR.act("cmp");$("rnSw").onclick=AR.switchTake;$("rnSeek").oninput=()=>AR.seek($("rnSeek").value/1000);
+ $("rnLoop").onclick=()=>AR.act("loop");$("rnHold").onclick=()=>AR.act("hold");$("rnCmp").onclick=()=>AR.act("cmp");$("rnSw").onclick=AR.switchTake;$("rnSeek").oninput=()=>AR.seek($("rnSeek").value/1000);
  for(const[id,d]of[["rnBk",-1],["rnFw",1]]){const x=$(id);x.onpointerdown=()=>AR.nudge(d);x.onpointerup=x.onpointerleave=x.onpointercancel=()=>AR.nudge(0)}
  const f=$("rnFast");f.onpointerdown=()=>AR.fast(true);f.onpointerup=f.onpointerleave=f.onpointercancel=()=>AR.fast(false);
  [.5,.75,.9,1,1.25,1.5].forEach(v=>{const x=document.createElement("button");x.textContent=v+"\u00D7";x.dataset.v=v;x.onclick=()=>AR.setSpeed(v);$("rnSp").append(x)});
@@ -3360,9 +3412,9 @@ setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
   if(p.classList.contains("hide"))return;const i=AR.info();$("rnT").textContent=i.n?"Take "+i.n+" \u00B7 "+clock(i.t)+" / "+clock(i.dur):"No takes yet";
   $("rnH").textContent=i.held?"Held: take "+i.held:"";$("rnPlay").textContent=i.playing?"\u275A\u275A":"\u25B6";$("rnAB").textContent=i.ab+" (K)";
   if(document.activeElement!==$("rnSeek"))$("rnSeek").value=i.dur?i.t/i.dur*1000:0;
-  [...$("rnSp").children].forEach(x=>x.classList.toggle("on",+x.dataset.v===i.speed))},150);
+  [...$("rnSp").children].forEach(x=>x.classList.toggle("on",+x.dataset.v===i.speed));$("rnLoop").classList.toggle("on",AR.loopOn())},150);
  const sf=$("sightApp");sf.addEventListener("load",()=>{const w=sf.contentWindow;
-  w.addEventListener("keydown",e=>{if(!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))uni(e)},true);
+  w.addEventListener("keydown",e=>{if(!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))uni(e)||AR.xKey(e)},true);
   ["pointerdown","keydown"].forEach(n=>w.addEventListener(n,touched,true));
   w.addEventListener("keyup",e=>{if(e.code==="ArrowRight")AR.fast(false);if(e.code==="Comma"||e.code==="Period")AR.nudge(0)},true)})})();
 </script>
@@ -3377,15 +3429,88 @@ setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
 <script>
 /* session timer by activity, warm-up, and the optional reflect card */
 (()=>{"use strict";const ACT=["Practice","Rest"],K="practiceLabSession";
-let S0={act:"Practice",ses:0,log:{},why:[],ref:false,goals:[],goal:0},run=false,last=0,undo=null;
+let S0={act:"Practice",ses:0,log:{},why:[],ref:false,goals:[],goal:0,rot:null,chime:false,last:0},run=false,last=0,undo=null;
 try{Object.assign(S0,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 if(!ACT.includes(S0.act))S0.act="Practice";if(!Array.isArray(S0.goals))S0.goals=[];
 const tracked=()=>S0.act==="Rest"?null:S0.goals.find(g=>g.id===S0.goal&&!g.done)||null;
+/* ---- interleaved practice: each goal ends by time or by attempts, the next one is picked at random ---- */
+const READY=15;
+const newRot=()=>({el:0,log:[],next:0,ans:"",chk:false,over:null});
+if(!S0.rot||!Array.isArray(S0.rot.log))S0.rot=newRot();
+const isCheck=(g,d)=>!!g.solved&&g.solved<d;                       /* solved on an earlier day: back for a quick check */
+const limitOf=(g,chk)=>g.kind==="time"?(chk?Math.min(g.n,1):g.n)*60:g.kind==="reps"?(chk?Math.min(g.n,3):g.n):0;
+/* Keep coming and missed reps make a goal come up more often */
+const weightOf=(g,d)=>{const n=(g.good||0)+(g.bad||0);return 1+(g.keepDay===d?2:0)+(g.bad?(g.bad/n>=.3?2:1):0)};
+/* goals solved today or ticked Done are out; never the same goal twice in a row while another one is left */
+function pickGoal(list,lastId,d,rnd){let c=list.filter(g=>!g.done&&g.solved!==d);if(c.length>1)c=c.filter(g=>g.id!==lastId);if(!c.length)return 0;
+ const w=c.map(g=>weightOf(g,d));let r=(rnd===undefined?Math.random():rnd)*w.reduce((a,b)=>a+b,0);
+ for(let i=0;i<c.length;i++){r-=w[i];if(r<0)return c[i].id}return c[c.length-1].id}
+window.sesPick=pickGoal;window.sesWeight=weightOf;
+const limText=g=>g.kind==="time"?g.n+" min":g.kind==="reps"?g.n+" attempts":"no limit";
+function peekNext(){const g=tracked(),R=S0.rot,d=day(),gone=R.ans==="solved"&&g?g.id:0,list=S0.goals.filter(x=>x.id!==gone);
+ const c=list.filter(x=>!x.done&&x.solved!==d),ok=c.find(x=>x.id===R.next);
+ if(!ok||(g&&ok.id===g.id&&c.length>1))R.next=pickGoal(list,g?g.id:S0.last,d);
+ return S0.goals.find(x=>x.id===R.next)||null}
+function startRound(g){count();const d=day();if(g.solved===d)delete g.solved;g.done=false;
+ S0.goal=g.id;S0.last=g.id;S0.act="Practice";run=true;S0.rot=newRot();S0.rot.chk=isCheck(g,d);g.ups=(g.ups||0)+1;
+ if(g.kind==="reps"&&!$("rgOn").checked){$("rgOn").checked=true;$("rgOn").dispatchEvent(new Event("change",{bubbles:true}))}
+ rArr=REP.log;rLen=rArr.length;rLast=rLen?!!rArr[rLen-1]:false;last=Date.now();keep();draw();ready()}
+function ding(){if(!S0.chime||typeof chime!=="function")return;const st=AR.state();if(st.session||st.phase!=="idle"||st.mic)return;chime()}
+function endRound(){count();const g=tracked(),R=S0.rot,d=day();if(!g)return;
+ if(R.ans==="solved"){if(R.chk)g.done=true;g.solved=d;g.keepDay=""}
+ else if(R.ans==="keep"){g.keepDay=d;delete g.solved}
+ const nx=peekNext();S0.goal=0;
+ if(nx){ding();startRound(nx);toast("Goal: "+(nx.text||"(no name)"))}
+ else{S0.rot=newRot();keep();draw();ready();summary("All goals are solved for today")}
+ if(!$("sesSh").classList.contains("hide"))goals()}
+function answer(a){const g=tracked(),R=S0.rot;if(!g)return;R.ans=R.ans===a?"":a;if(R.ans&&g.kind!=="time")endRound();else{keep();ready()}}
+/* reps marked in the reps counter count for the goal being tracked */
+let rArr=REP.log,rLen=rArr.length,rLast=rLen?!!rArr[rLen-1]:false;
+function reps(){const L=REP.log,g=tracked(),R=S0.rot,lastBad=L.length?!!L[L.length-1]:false,live=g&&run;
+ if(L===rArr&&live){
+  if(L.length>rLen){for(let i=rLen;i<L.length;i++){const bad=!!L[i];R.log.push(bad);g[bad?"bad":"good"]=(g[bad?"bad":"good"]||0)+1}}
+  else if(L.length<rLen){for(let i=L.length;i<rLen&&R.log.length;i++){const bad=R.log.pop(),k=bad?"bad":"good";g[k]=Math.max(0,(g[k]||0)-1)}}
+  else if(L.length&&lastBad!==rLast&&R.log.length){const was=R.log[R.log.length-1];if(was!==lastBad){R.log[R.log.length-1]=lastBad;const a=was?"bad":"good",b=lastBad?"bad":"good";g[a]=Math.max(0,(g[a]||0)-1);g[b]=(g[b]||0)+1}}
+  if(g.kind==="reps"){const lim=limitOf(g,R.chk);if(R.log.length>=lim){if(R.over===null)R.over=R.el}else R.over=null}}
+ rArr=L;rLen=L.length;rLast=lastBad}
+/* the get ready window and the line under the top bar */
+function ready(){const g=tracked(),R=S0.rot,ov=$("gRdy"),now=$("gNow");let left=null;
+ if(g&&g.kind){const lim=limitOf(g,R.chk);
+  if(g.kind==="time"){const rem=lim-R.el;if(run&&rem<=0){endRound();return}if(rem<=READY)left=rem;now.textContent="\u25B6 "+(R.chk?"Quick check: ":"Goal: ")+(g.text||"(no name)")+" \u00B7 "+clock(Math.max(0,Math.ceil(rem)))+" left";}
+  else{if(R.over!==null){left=READY-(R.el-R.over);if(run&&left<=0){endRound();return}}now.textContent="\u25B6 "+(R.chk?"Quick check: ":"Goal: ")+(g.text||"(no name)")+" \u00B7 "+Math.min(R.log.length,lim)+" / "+lim+" attempts"}}
+ else if(g)now.textContent="\u25B6 Goal: "+(g.text||"(no name)")+" \u00B7 "+clock(g.sec);
+ const pausedTxt=S0.act==="Rest"&&S0.goal?"\u23F8 Rest: goals are paused":"";if(!g&&pausedTxt)now.textContent=pausedTxt;
+ now.classList.toggle("hide",!g&&!pausedTxt);
+ if(g&&left===null)R.hid=false;const show=left!==null&&!R.hid&&run&&$("sesSh").classList.contains("hide")&&$("breakOv").style.display!=="flex";ov.style.display=show?"flex":"none";if(!show)return;
+ const nx=peekNext(),reps=g.kind==="reps";
+ $("grTitle").textContent=reps?"Attempts done":"Get ready";$("grNum").textContent=Math.max(0,Math.ceil(left));$("grBar").style.width=Math.max(0,100*left/READY)+"%";
+ $("grNow").textContent=(reps?"Finished: ":"Finishing: ")+(g.text||"(no name)");
+ $("grNext").textContent=nx?(nx.id===g.id?"Same goal again":(nx.text||"(no name)"))+(nx.id!==g.id&&isCheck(nx,day())?" (quick check)":""):"That was the last goal for today";
+ $("grAsk").textContent=R.chk?"Quick check of a goal you solved before. Still solved?":"How did \u201C"+(g.text||"this goal")+"\u201D go?";
+ $("grSolved").classList.toggle("on",R.ans==="solved");$("grKeep").classList.toggle("on",R.ans==="keep")}
+$("grSolved").onclick=()=>answer("solved");$("grKeep").onclick=()=>answer("keep");$("grGo").onclick=endRound;$("grHide").onclick=()=>{S0.rot.hid=true;ready()};
+function summary(title){count();$("ssT").textContent=title||"Session summary";const d=day(),esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+ $("ssB").innerHTML="<div class='mut' style='margin-top:4px'>Whole session "+clock(S0.ses)+"</div>"+(S0.goals.length?"<table><tr><th>Goal</th><th>Came up</th><th>Time</th><th>Clean reps</th><th>Solved</th></tr>"+S0.goals.map(g=>{const n=(g.good||0)+(g.bad||0);
+  return"<tr><td>"+esc(g.text||"(no name)")+"</td><td>"+(g.ups||0)+"\u00D7</td><td>"+clock(g.sec)+"</td><td>"+(n?Math.round((g.good||0)/n*100)+"% ("+(g.good||0)+"/"+n+")":"\u2014")+"</td><td>"+(g.done?"\u2713 Done":g.solved===d?"\u2713 Solved":g.solved?"Solved earlier, check due":g.keepDay===d?"Keep coming":"Not yet")+"</td></tr>"}).join("")+"</table>":"<div class='mut' style='margin-top:8px'>No goals yet.</div>");
+ $("sesSh").classList.add("hide");$("sesSum").classList.remove("hide")}
+$("ssX").onclick=()=>$("sesSum").classList.add("hide");
+$("sesFin").onclick=()=>{count();S0.goal=0;S0.rot=newRot();run=false;keep();draw();ready();summary()};
+$("sesRot").onclick=()=>{const id=pickGoal(S0.goals,tracked()?S0.goal:S0.last,day()),g=S0.goals.find(x=>x.id===id);if(!g){toast(S0.goals.length?"No goals left for today":"Add a goal first");return}startRound(g);goals();toast("Goal: "+(g.text||"(no name)"))};
+$("sesChime").checked=!!S0.chime;$("sesChime").onchange=()=>{S0.chime=$("sesChime").checked;keep()};
+$("gNow").onclick=()=>{if(S0.rot.hid){S0.rot.hid=false;ready();return}$("sesSh").classList.remove("hide");goals();draw()};
+let nk="time",nn=3;try{const q=JSON.parse(localStorage.getItem("practiceLabGoalKind"));if(q){nk=q.k;nn=q.n}}catch(e){}
+function kindUI(){const cust=nk==="reps"||(nk==="time"&&![2,3,5].includes(nn)),num=$("sesNum");
+ [...$("sesKind").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.dataset.k===nk&&(nk!=="time"||(+b.dataset.n?+b.dataset.n===nn:cust))));
+ num.classList.toggle("hide",!cust);num.placeholder=nk==="reps"?"reps":"min";if(cust&&document.activeElement!==num)num.value=nn}
+$("sesKind").querySelectorAll("button").forEach(b=>b.onclick=()=>{nk=b.dataset.k;nn=+b.dataset.n||(nk==="reps"?10:nk==="time"?4:0);kindUI();if(!+b.dataset.n&&nk)$("sesNum").select();saveKind()});
+const saveKind=()=>{try{localStorage.setItem("practiceLabGoalKind",JSON.stringify({k:nk,n:nn}))}catch(e){}};
+$("sesNum").oninput=()=>{const v=Math.round(+$("sesNum").value);if(v>=1){nn=Math.min(999,v);saveKind()}};kindUI();
+setInterval(()=>{count();reps();ready()},250);
 const keep=()=>{try{localStorage.setItem(K,JSON.stringify(S0))}catch(e){}};
 const day=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString("en-CA")};
 const clock=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s%60).padStart(2,"0")};
 window.sesOn=()=>run&&S0.act!=="Rest";window.sesResting=()=>run&&S0.act==="Rest";
-function count(){const now=Date.now();if(run){const s=(now-last)/1000,d=day();(S0.log[d]||(S0.log[d]={}));S0.log[d][S0.act]=(S0.log[d][S0.act]||0)+s;S0.ses+=s;const g=tracked();if(g)g.sec+=s}last=now}
+function count(){const now=Date.now();if(run){const s=(now-last)/1000,d=day();(S0.log[d]||(S0.log[d]={}));S0.log[d][S0.act]=(S0.log[d][S0.act]||0)+s;S0.ses+=s;const g=tracked();if(g){g.sec+=s;S0.rot.el+=s}}last=now}
 function draw(){const b=$("sesBtn");b.textContent="\u23F1 "+clock(S0.ses);b.classList.toggle("on",run);
  if($("sesSh").classList.contains("hide"))return;
  const tg=tracked();$("sesTot").textContent="Session "+clock(S0.ses)+" \u00B7 "+S0.act+(tg&&tg.text?" \u00B7 "+tg.text:"")+(run?"":" (paused)");goalTimes();
@@ -3396,6 +3521,8 @@ function draw(){const b=$("sesBtn");b.textContent="\u23F1 "+clock(S0.ses);b.clas
 function goalTimes(){const tg=tracked();let tot=0;S0.goals.forEach(g=>tot+=g.sec);
  [...$("sesGList").children].forEach(r=>{const g=S0.goals.find(x=>x.id===+r.dataset.id);if(!g)return;
   r.classList.toggle("trk",g===tg);r.classList.toggle("done",!!g.done);r.querySelector("b").textContent=clock(g.sec);
+  {const d=day(),n=(g.good||0)+(g.bad||0);r.classList.toggle("solved",g.solved===d&&!g.done);
+   r.querySelector(".gI").textContent=limText(g)+(g.ups?" \u00B7 came up "+g.ups+"\u00D7":"")+(n?" \u00B7 "+Math.round((g.good||0)/n*100)+"% clean of "+n:"")+(g.done?"":g.solved===d?" \u00B7 \u2713 solved today, back tomorrow for a quick check":isCheck(g,d)?" \u00B7 quick check due":g.keepDay===d?" \u00B7 keep coming":"")}
   r.querySelector(".gT").textContent=g===tg?(run?"\u23F8 Tracking":"\u23F8 Paused"):"\u25B6 Track time";r.querySelector(".gT").disabled=!!g.done;
   r.querySelector(".gD").textContent=g.done?"\u2713 Done":"Done"});
  $("sesGSum").textContent=S0.goals.length?"\u00B7 "+clock(tot)+" on goals \u00B7 "+S0.goals.filter(g=>g.done).length+"/"+S0.goals.length+" done":""}
@@ -3403,16 +3530,17 @@ function goals(){const L=$("sesGList");L.textContent="";
  S0.goals.forEach(g=>{const r=document.createElement("div");r.className="sgoal";r.dataset.id=g.id;
   const i=document.createElement("input");i.type="text";i.value=g.text;i.maxLength=120;i.setAttribute("aria-label","Goal");i.oninput=()=>{g.text=i.value;keep()};
   const t=document.createElement("b"),mk=(c,fn)=>{const x=document.createElement("button");x.className=c;x.onclick=fn;return x};
-  const T=mk("gT",()=>{count();if(S0.goal===g.id&&S0.act!=="Rest"){if(run)S0.goal=0;else run=true}else{S0.goal=g.id;S0.act="Practice";run=true}last=Date.now();keep();draw()});
-  const D=mk("gD",()=>{count();g.done=!g.done;if(g.done&&S0.goal===g.id)S0.goal=0;keep();draw()});
-  const X=mk("gX",()=>{if(X.dataset.sure){count();S0.goals=S0.goals.filter(x=>x!==g);if(S0.goal===g.id)S0.goal=0;keep();goals();draw()}else{X.dataset.sure=1;X.textContent="Tap again to delete";setTimeout(()=>{delete X.dataset.sure;X.textContent="Delete"},3000)}});
-  X.textContent="Delete";r.append(i,t,T,D,X);L.append(r)});goalTimes()}
-function addGoal(){const i=$("sesNew"),v=i.value.trim();if(!v){i.focus();return}let id=1;S0.goals.forEach(g=>{if(g.id>=id)id=g.id+1});S0.goals.push({id,text:v,sec:0,done:false});i.value="";keep();goals();draw()}
+  const I=document.createElement("span");I.className="gI";
+  const T=mk("gT",()=>{count();if(S0.goal===g.id&&S0.act!=="Rest"){if(run){S0.goal=0;S0.rot=newRot()}else run=true;last=Date.now();keep();draw();ready()}else if(S0.goal===g.id){S0.act="Practice";run=true;last=Date.now();keep();draw();ready()}else startRound(g)});
+  const D=mk("gD",()=>{count();g.done=!g.done;if(g.done&&S0.goal===g.id){S0.goal=0;S0.rot=newRot()}keep();draw();ready()});
+  const X=mk("gX",()=>{if(X.dataset.sure){count();S0.goals=S0.goals.filter(x=>x!==g);if(S0.goal===g.id){S0.goal=0;S0.rot=newRot()}keep();goals();draw();ready()}else{X.dataset.sure=1;X.textContent="Tap again to delete";setTimeout(()=>{delete X.dataset.sure;X.textContent="Delete"},3000)}});
+  X.textContent="Delete";r.append(i,I,t,T,D,X);L.append(r)});goalTimes()}
+function addGoal(){const i=$("sesNew"),v=i.value.trim();if(!v){i.focus();return}let id=1;S0.goals.forEach(g=>{if(g.id>=id)id=g.id+1});if(nk&&!(nn>=1)){$("sesNum").focus();return}S0.goals.push({id,text:v,sec:0,done:false,kind:nk,n:nk?nn:0,ups:0,good:0,bad:0});i.value="";keep();goals();draw()}
 $("sesAdd").onclick=addGoal;$("sesNew").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addGoal()}};
 function set(on){count();run=on;keep();draw()}
 setInterval(()=>{count();draw();keep()},1000);
-function reset(){count();undo={ses:S0.ses,run,g:JSON.stringify(S0.goals),goal:S0.goal};S0.ses=0;run=false;S0.goal=0;S0.goals.forEach(g=>{g.sec=0;g.done=false});keep();goals();draw();
- const t=$("toast");t.textContent="";const u=document.createElement("button");u.textContent="Session reset \u00B7 Undo";u.onclick=()=>{S0.ses=undo.ses;run=undo.run;S0.goals=JSON.parse(undo.g);S0.goal=undo.goal;goals();last=Date.now();t.classList.remove("show");t.style.pointerEvents="";draw()};
+function reset(){count();undo={ses:S0.ses,run,g:JSON.stringify(S0.goals),goal:S0.goal,rot:JSON.stringify(S0.rot)};S0.ses=0;run=false;S0.goal=0;S0.rot=newRot();S0.goals.forEach(g=>{g.sec=0;g.done=false;g.ups=0;g.good=0;g.bad=0;g.keepDay="";delete g.solved});keep();goals();draw();ready();
+ const t=$("toast");t.textContent="";const u=document.createElement("button");u.textContent="Session reset \u00B7 Undo";u.onclick=()=>{S0.ses=undo.ses;run=undo.run;S0.goals=JSON.parse(undo.g);S0.goal=undo.goal;S0.rot=JSON.parse(undo.rot);goals();last=Date.now();t.classList.remove("show");t.style.pointerEvents="";draw()};
  t.append(u);t.style.pointerEvents="auto";t.classList.add("show");setTimeout(()=>{t.classList.remove("show");t.style.pointerEvents=""},4000)}
 /* tap = start / pause, double tap = reset, hold = panel */
 const b=$("sesBtn");let hold=0,held=false,one=0;
@@ -3420,7 +3548,7 @@ const open=()=>{held=true;$("sesSh").classList.remove("hide");goals();draw()};
 b.onpointerdown=()=>{held=false;hold=setTimeout(open,500)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(hold);
 b.oncontextmenu=e=>{e.preventDefault();clearTimeout(hold);open()};
 b.onclick=()=>{if(held){held=false;return}if(one){clearTimeout(one);one=0;reset()}else one=setTimeout(()=>{one=0;set(!run)},280)};
-ACT.forEach(a=>{const x=document.createElement("button");x.textContent=a;x.onclick=()=>{count();S0.act=a;set(true)};$("sesActs").append(x)});
+ACT.forEach(a=>{const x=document.createElement("button");x.textContent=a;x.onclick=()=>{count();S0.act=a;set(true);ready()};$("sesActs").append(x)});
 $("sesClose").onclick=()=>$("sesSh").classList.add("hide");$("sesReset").onclick=reset;
 /* warm-up */
 const W=[["Do Not Disturb","Switch it on now.",15],["Breathe","",60],["Release and set up","Shoulders, jaw, hands. Check your stand and tuning.",30],["One goal, one plan","For example: if the shift misses, I slow down.",45],["Hear it","Hear the passage in your head, at tempo.",30]];
