@@ -621,10 +621,10 @@ html.vfs{overflow:hidden}
   </div>
   <div class="irow">
    <label>Root</label><select id="root"></select>
-   <label>Sound</label><select id="wave"><option value="sawtooth">Violin-like (saw)</option><option value="triangle">Triangle</option><option value="sine">Sine</option></select>
+   <label>Sound</label><select id="wave"><option value="bowed">Bowed string</option><option value="clarinet">Clarinet</option><option value="warm">Warm drone</option><option value="sawtooth">Violin-like (saw)</option><option value="triangle">Triangle</option><option value="sine">Sine</option></select>
    <label>A4 (Hz)</label><input type="number" id="a4" value="440" min="400" max="480" style="width:80px">
    <label>Volume</label><input type="range" id="vol" min="0" max="1" step="0.01" value="0.5">
-   <button class="b" id="latch">Sustain (Q)</button>
+   <button class="b" id="octDn">Octave &minus; (,)</button><b id="octLbl">0</b><button class="b" id="octUp">+ (.)</button><button class="b" id="fwBtn">&#127908; Follow mic</button><select id="fwMode" style="width:auto"><option value="spk">Speaker: listen, then sound</option><option value="hp">Headphones: continuous</option></select><b id="fwRead"></b><button class="b" id="latch">Sustain (Q)</button>
    <button class="b" id="abBtn">A/B (B)</button>
    <button class="b" id="stopAll">Stop all</button>
   </div>
@@ -2933,7 +2933,7 @@ function audio(){ensureCtx();if(!master){master=ctx.createGain();master.gain.val
 $('vol').oninput=()=>{if(master)master.gain.value=+$('vol').value;};
 function voice(freq,t0,dur,level=0.2,wave=$('wave').value){
  audio();const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
- o.type=wave;o.frequency.value=freq;f.type='lowpass';f.frequency.value=Math.min(freq*5,8000);
+ o.frequency.value=freq;f.type='lowpass';f.frequency.value=Math.min(freq*(wave==='bowed'?12:5),8000);const tail=shape(o,f,wave);
  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(level,t0+0.04);
  g.gain.setValueAtTime(level,t0+dur-0.08);g.gain.linearRampToValueAtTime(0,t0+dur);
  o.connect(f);f.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+0.05);return o;}
@@ -2949,7 +2949,8 @@ NAMES.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textC
 const WH={A:{id:'A',sysEl:'sysA',svg:'wheelA',active:new Map(),cls:'on'},B:{id:'B',sysEl:'sysB',svg:'wheelB',active:new Map(),cls:'onB'}};
 const sysOf=w=>$(w.sysEl).value;
 const rootMidi=()=>60+ +$('root').value;
-const rootF=()=>midiF(rootMidi());
+let oct=0;const rootF=()=>midiF(rootMidi())*Math.pow(2,oct);
+function setOct(v){oct=Math.max(-2,Math.min(2,v));$('octLbl').textContent=oct>0?'+'+oct:String(oct);retune();toast('Wheel octave '+$('octLbl').textContent)}
 const freqOf=(w,i)=>rootF()*RAT[sysOf(w)][i];
 let compare=false,latch=false,lastSet=[0,7];
 
@@ -2973,10 +2974,24 @@ function drawWheel(w){
   t(86,SHORT[i],10,on?dark:'#8b93a7');}
  const c=document.createElementNS(NS,'text');c.setAttribute('text-anchor','middle');c.setAttribute('y','5');
  c.setAttribute('font-size','12');c.setAttribute('fill',w.id==='A'?'#5ac8a8':'#f0b25a');c.textContent=SYSN[sys];svg.appendChild(c);}
+const PW={};
+function shape(o,f,wave){
+ if(wave==='clarinet'){const low=o.frequency.value<600,k=low?'clLo':'clHi';
+  if(!PW[k]){const a=low?[0,1,.02,.75,.04,.5,.08,.3,.1,.2,.08,.12,.05,.06]:[0,1,.15,.4,.12,.2,.08,.1,.05,.04];PW[k]=ctx.createPeriodicWave(new Float32Array(a.length),new Float32Array(a))}
+  o.setPeriodicWave(PW[k]);return f}
+ if(wave!=='bowed'&&wave!=='warm'){o.type=wave;return f}
+ if(!PW[wave]){const a=wave==='bowed'?[0,1,.55,.42,.34,.3,.2,.17,.14,.11,.09,.08,.06,.05,.04,.03]:[0,1,.45,.2,.12,.06,.03];PW[wave]=ctx.createPeriodicWave(new Float32Array(a.length),new Float32Array(a))}
+ o.setPeriodicWave(PW[wave]);if(wave==='warm')return f;
+ let last=f;for(const[hz,q,db]of[[290,4,5],[480,3,4],[2600,1.5,5]]){const p=ctx.createBiquadFilter();p.type='peaking';p.frequency.value=hz;p.Q.value=q;p.gain.value=db;last.connect(p);last=p}
+ return last}
+let fw=null;
+function followOff(){if(fw!==null){stopNote(WH.A,fw);fw=null;refresh()}}
+function followOn(i,hz){audio();const w=WH.A;if(fw!==null&&fw!==i)stopNote(w,fw);if(!w.active.has(i))startNote(w,i,0.16);fw=i;
+ const n=w.active.get(i),f=freqOf(w,i),out=f*Math.pow(2,Math.round(Math.log2(hz/f)));n.o.frequency.value=out;refresh();return out}
 function startNote(w,i,level=0.18){if(w.active.has(i))return;audio();const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
- o.type=$('wave').value;o.frequency.value=freqOf(w,i);f.type='lowpass';f.frequency.value=4000;
+ o.frequency.value=freqOf(w,i);f.type='lowpass';f.frequency.value=4500;const tail=shape(o,f,$('wave').value);
  g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(level,ctx.currentTime+0.05);
- o.connect(f);f.connect(g);g.connect(master);o.start();const id=++noteId;w.active.set(i,{o,g,id});recPush({k:'on',id,f:freqOf(w,i),wave:$('wave').value});
+ o.connect(f);tail.connect(g);g.connect(master);o.start();const id=++noteId;w.active.set(i,{o,g,id});recPush({k:'on',id,f:freqOf(w,i),wave:$('wave').value});
  lastSet=[...w.active.keys()].sort((a,b)=>a-b);}
 function stopNote(w,i){const n=w.active.get(i);if(!n)return;recPush({k:'off',id:n.id});const t=ctx.currentTime;
  n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+0.08);n.o.stop(t+0.1);w.active.delete(i);}
@@ -3169,7 +3184,7 @@ window.addEventListener('blur',()=>{down.clear();relTimers.forEach(t=>clearTimeo
 $('sD').textContent=curD().toFixed(1)+'¢';
 setMode('basic');refresh();
 
-return{keydown:intKeydown,keyup:intKeyup,stopAll:stopAll,tab:tab,retune:retune,isRec:()=>rec.on};
+return{octave:d=>setOct(oct+d),followOn,followOff,root:()=>+$('root').value,keydown:intKeydown,keyup:intKeyup,stopAll:stopAll,tab:tab,retune:retune,isRec:()=>rec.on};
 })();
 
 loadSaved();loadSound();applyPreset();applyStyle();refreshBowUi();refreshCount();persist();refreshHz();refreshPct();applyHudPrefs();generate();
@@ -3379,5 +3394,37 @@ chips("rfF",FX,v=>{if(!cause){toast("Pick a cause first");return}S0.why.push({d:
 $("rfX").onclick=close;$("rpRef").checked=S0.ref;$("rpRef").onchange=()=>{S0.ref=$("rpRef").checked;keep();if(!S0.ref)close()};
 setInterval(()=>{const L=REP.log;if(L===arr&&L.length>len&&L[L.length-1]&&S0.ref)$("rfl").classList.remove("hide");arr=L;len=L.length;why()},200);
 draw()})();
+</script>
+<script>
+/* follow mic: the wheel sounds the note you play */
+(()=>{"use strict";let on=false,stream=null,src=null,an=null,tm=0,hist=[],mute=0,quiet=0,playingI=null,target=0;
+const N=["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"],buf=new Float32Array(4096),btn=$("fwBtn"),read=$("fwRead");
+function pitch(){an.getFloatTimeDomainData(buf);const sr=ctx.sampleRate/2,x=new Float32Array(2048);let e=0;for(let i=0;i<2048;i++){x[i]=(buf[2*i]+buf[2*i+1])/2;e+=x[i]*x[i]}
+ if(e/2048<4e-5)return 0;const max=Math.ceil(sr/120),min=Math.floor(sr/2600),W=2048-max,d=new Float32Array(max+1);let sum=0;d[0]=1;
+ for(let l=1;l<=max;l++){let v=0;for(let i=0;i<W;i++){const q=x[i]-x[i+l];v+=q*q}sum+=v;d[l]=sum?v*l/sum:1}
+ for(let l=Math.max(2,min);l<max;l++)if(d[l]<.15){while(l+1<max&&d[l+1]<d[l])l++;const a=d[l-1],b=d[l],c=d[l+1],den=a-2*b+c;return sr/(l+(den?(a-c)/(2*den):0))}
+ return 0}
+function cents(f){const c=Math.round(1200*Math.log2(f/target));return (c>0?"+":"")+c+"\u00A2 "+(Math.abs(c)<=5?"in tune":c>0?"sharp":"flat")}
+function hush(){INT.followOff();playingI=null}
+function loop(){if(!btn.offsetParent){stop();return}
+ const now=Date.now(),spk=$("fwMode").value==="spk";
+ if(spk&&mute){if(now<mute)return;if(playingI!==null){hush();mute=now+400;return}mute=0;hist=[]}
+ const f=pitch();
+ if(!f){hist=[];if(!spk&&++quiet>12)hush();return}quiet=0;
+ const m=69+12*Math.log2(f/(+$("a4").value||440)),n=Math.round(m);hist.push({n,f});if(hist.length>4)hist.shift();
+ const steady=hist.length===4&&hist.every(q=>q.n===n),i=((n-INT.root())%12+12)%12;
+ if(steady&&(spk||i!==playingI)){const heard=f;target=INT.followOn(i,f);playingI=i;read.textContent=N[(n%12+12)%12]+" "+cents(heard);if(spk){mute=now+2500;hist=[]}}
+ else if(playingI===i&&!spk)read.textContent=N[(n%12+12)%12]+" "+cents(f)}
+function stop(){on=false;clearInterval(tm);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(src)src.disconnect();hush();btn.classList.remove("on");read.textContent=""}
+async function start(){on=true;btn.classList.add("on");
+ try{if(!ctx)INT.followOff();const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  if(!on){s.getTracks().forEach(t=>t.stop());return}stream=s;ensureCtx();await ctx.resume();src=ctx.createMediaStreamSource(s);an=ctx.createAnalyser();an.fftSize=4096;src.connect(an);hist=[];mute=0;read.textContent="Listening\u2026";tm=setInterval(loop,70)}
+ catch(e){stop();toast("Microphone unavailable")}}
+btn.onclick=()=>on?stop():start()})();
+</script>
+<script>
+/* wheel octaves: buttons, or , and . while the Tuning wheel is on screen */
+$("octDn").onclick=()=>INT.octave(-1);$("octUp").onclick=()=>INT.octave(1);
+addEventListener("keydown",e=>{if((e.code==="Comma"||e.code==="Period")&&!e.repeat&&$("octDn").offsetParent&&$("recPn").classList.contains("hide")&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();INT.octave(e.code==="Comma"?-1:1)}},true);
 </script>
 </body></html>
