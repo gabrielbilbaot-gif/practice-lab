@@ -317,6 +317,17 @@ html.vfs{overflow:hidden}
 #sesSh.hide,#warm.hide,#rfl.hide{display:none}
 #sesSh .panel,#warm .panel,#rfl{width:100%;max-width:380px;max-height:90vh;overflow:auto;text-align:center;margin:0}
 .srow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.srow button{min-height:44px}
+#sesSh .panel{max-width:520px}
+#sesActs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#sesGoals{margin-top:12px;text-align:left}
+#sesGoals h4{margin:0 0 6px;font-size:14px}
+.sgoal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+.sgoal input[type=text],#sesNew{flex:1 1 100%;min-height:40px;font-size:16px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:transparent;color:inherit;user-select:text;-webkit-user-select:text;min-width:0}
+.sgoal b{min-width:58px;font-variant-numeric:tabular-nums;font-size:17px}
+.sgoal button{min-height:44px;flex:1}
+.sgoal.trk{border-color:#1f7a45;box-shadow:0 0 0 1px #1f7a45 inset}.sgoal.trk .gT{background:#1f7a45;border-color:#1f7a45;color:#fff}
+.sgoal.done input[type=text]{text-decoration:line-through;opacity:.6}.sgoal.done .gD{background:var(--acc);border-color:var(--acc);color:#fff}
+#sesAddRow{display:flex;gap:6px}#sesAddRow #sesNew{flex:1}#sesAddRow button{min-height:44px}
 #sesData table{width:100%;border-collapse:collapse;margin-top:10px}#sesData td,#sesData th{text-align:right;padding:4px;border-bottom:1px solid #444}#sesData td:first-child{text-align:left}
 #rfl{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;width:min(360px,calc(100vw - 16px));z-index:175;box-shadow:0 8px 30px #000c}
 @media (max-width:520px){#topbar .tright{gap:4px}#topbar .tright button{min-width:0;padding:4px 0}
@@ -325,6 +336,7 @@ html.vfs{overflow:hidden}
 #topbar #sesBtn{flex:1.7;font-size:13px}}
 </style>
 <style>#workRow{cursor:pointer;padding:6px 0;touch-action:manipulation;user-select:none;-webkit-user-select:none}</style>
+<style>body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input,textarea{user-select:text;-webkit-user-select:text}</style>
 </head><body>
 <header id="topbar">
  <b class="logo">Practice Lab</b>
@@ -624,7 +636,7 @@ html.vfs{overflow:hidden}
    <label>Sound</label><select id="wave"><option value="bowed">Bowed string</option><option value="clarinet">Clarinet</option><option value="warm">Warm drone</option><option value="sawtooth">Violin-like (saw)</option><option value="triangle">Triangle</option><option value="sine">Sine</option></select>
    <label>A4 (Hz)</label><input type="number" id="a4" value="440" min="400" max="480" style="width:80px">
    <label>Volume</label><input type="range" id="vol" min="0" max="1" step="0.01" value="0.5">
-   <button class="b" id="octDn">Octave &minus; (,)</button><b id="octLbl">0</b><button class="b" id="octUp">+ (.)</button><button class="b" id="fwBtn">&#127908; Follow mic</button><select id="fwMode" style="width:auto"><option value="spk">Speaker: listen, then sound</option><option value="hp">Headphones: continuous</option></select><b id="fwRead"></b><button class="b" id="latch">Sustain (Q)</button>
+   <button class="b" id="octDn">Octave &minus; (,)</button><b id="octLbl">0</b><button class="b" id="octUp">+ (.)</button><button class="b" id="whRec">&#9679; Record audio</button><button class="b" id="whTakes">Play back</button><button class="b" id="fwBtn">&#127908; Follow mic</button><select id="fwMode" style="width:auto"><option value="spk">Speaker: listen, then sound</option><option value="hp">Headphones: continuous</option></select><b id="fwRead"></b><button class="b" id="wlBtn" title="The note you play lights up on the wheel: green in tune, blue flat, red sharp">&#128161; Light played note</button><select id="wlTol" style="width:auto" title="How close counts as in tune"><option value="3">In tune &#177;3&#162;</option><option value="5" selected>In tune &#177;5&#162;</option><option value="10">In tune &#177;10&#162;</option></select><span id="wlKey" class="hide" style="font-size:13px"><span style="color:#35d07f">&#9679; in tune</span> <span style="color:#4aa3ff">&#9679; flat</span> <span style="color:#ff6b5a">&#9679; sharp</span> <span id="wlSrc" style="color:var(--mut)"></span></span><button class="b" id="latch">Sustain (Q)</button>
    <button class="b" id="abBtn">A/B (B)</button>
    <button class="b" id="stopAll">Stop all</button>
   </div>
@@ -824,6 +836,7 @@ html.vfs{overflow:hidden}
 <div class="row">Start at <button data-s="50">50%</button><button data-s="60">60%</button><button data-s="70">70%</button><button data-s="80">80%</button></div>
 <label class="row"><input type="checkbox" id="mRamp"> Ramp up to target</label>
 <div class="row">+<input type="number" id="mStep" min="1" max="20"> BPM every <input type="number" id="mEvery" min="1" max="64"> bars</div>
+<label class="row"><input type="checkbox" id="mAcc" checked> Accent the first beat</label>
 <div class="row"><button id="mClose">Done</button></div></div></div>
 <div id="rp" class="panel hide">
 <div class="row"><button data-m="into">Intonation</button><button data-m="rhy">Rhythm</button><button id="rpX">&#10005;</button></div>
@@ -856,7 +869,10 @@ html.vfs{overflow:hidden}
 <div class="row"><button id="rnHold">&#128204; Hold (H)</button><button id="rnCmp">Compare (V)</button><button id="rnSw">&#8646; Switch</button></div></div>
 <div id="sesSh" class="hide"><div class="panel"><b id="sesTot"></b>
 <div class="srow"><button class="primary" id="sesWarm">3-minute warm-up</button></div>
-<div class="srow" id="sesActs"></div><div id="sesData"></div>
+<div class="srow" id="sesActs"></div>
+<div id="sesGoals"><h4>Session goals <span class="mut" id="sesGSum" style="font-weight:400"></span></h4><div id="sesGList"></div>
+<div id="sesAddRow"><input type="text" id="sesNew" placeholder="Write a goal, e.g. Shift in bar 12" maxlength="120"><button class="primary" id="sesAdd">Add goal</button></div></div>
+<div id="sesData"></div>
 <div class="srow"><button id="sesReset">Reset session</button><button id="sesClose">Done</button></div></div></div>
 <div id="warm" class="hide"><div class="panel"><div class="mut" id="wmN"></div><h2 id="wmT"></h2><div id="wmD"></div><div id="wmC" style="font-size:44px;font-weight:700;margin-top:10px"></div>
 <div class="srow"><button class="primary" id="wmNext">Skip step</button><button id="wmStop">Close</button></div></div></div>
@@ -1369,7 +1385,7 @@ function scheduleMetroBeat(){
    if(b<t){const nb=Math.min(t,b+Math.max(1,+$("rampStep").value||2));setBpm(nb,true);if(nb>=t)toast("Target tempo reached: "+t)}}}
  const bs=60/(+$("bpm").value),M=S.M,bi=S.beatIdx%M.beats;
  let mode=$("metro").value;if(mode==="off"||mode==="groups")mode="beat";
- const slot={t0:S.nextT,bs,len:bs,metroBeat:bi,M,nodes:[]},base=bi===0?1500:1000,cl=[];
+ const slot={t0:S.nextT,bs,len:bs,metroBeat:bi,M,nodes:[]},base=bi===0&&$("mAcc").checked?1500:1000,cl=[];
  if(mode==="beat")cl.push([0,base,0.14]);
  else if(mode==="pulse"){const k=S.ks[bi]||1;for(let j=0;j<k;j++)cl.push([j/k,j===0?base:700,j===0?0.14:0.07])}
  else{const s={crotchet:8,quaver:4,semi:2}[mode]/M.beatVal;
@@ -2387,7 +2403,7 @@ const pos=d=>Math.max(0,Math.min(100,(d-DBMIN)/-DBMIN*100));
 const WORKLET='class PLCap extends AudioWorkletProcessor{constructor(){super();this.n=1024;this.a=new Float32Array(this.n);this.b=new Float32Array(this.n);this.i=0;this.on=true;this.port.onmessage=e=>{if(e.data==="stop")this.on=false}}process(inputs){if(!this.on)return false;const inp=inputs[0];if(!inp||!inp.length)return true;const L=inp[0],R=inp[1]||inp[0],len=L.length;for(let k=0;k<len;k++){this.a[this.i]=L[k];this.b[this.i]=R[k];if(++this.i===this.n){this.port.postMessage([this.a.slice(),this.b.slice()]);this.i=0}}return true}}registerProcessor("pl-cap",PLCap)';
 
 /* ---- capture ---- */
-let rctx=null,rctxP=null,workletOK=false,capNode=null,capSink=null,micSrc=null,appSrc=null,stream=null,curMicId="",opTok=0,capGen=0;
+let rctx=null,rctxP=null,workletOK=false,capNode=null,capSink=null,liveAn=null,micSrc=null,appSrc=null,stream=null,curMicId="",opTok=0,capGen=0;
 let phase="idle",session=false,recAuto=false,chunks=[],frames=0,pre=[],preFrames=0,preAtStart=0,loudAt=0,ignoreN=0,recCh=1,recSr=48000;
 let lvl=-90,dispLvl=-90,pkDb=-90,pkT=0,clipT=0,micInfo="",micWarn=false,tickT=0,rearmT=0,wake=null;
 function ensureRctx(){
@@ -2418,7 +2434,7 @@ function closeInput(){
  [micSrc,appSrc,capSink].forEach(n=>{if(n)try{n.disconnect()}catch(e){}});
  if(stream)stream.getTracks().forEach(t=>{t.onended=null;try{t.stop()}catch(e){}});
  const had=!!(stream||capNode);
- capNode=capSink=micSrc=appSrc=stream=null;lvl=dispLvl=pkDb=-90;
+ capNode=capSink=micSrc=appSrc=stream=liveAn=null;lvl=dispLvl=pkDb=-90;
  if(rctx&&rctx.state==="running")rctx.suspend().catch(()=>{});
  return had}
 /* returns true (open), false (failed) or null (superseded by a newer request) */
@@ -2457,7 +2473,7 @@ async function openInput(){
   capNode=rctx.createScriptProcessor(2048,2,1);
   capNode.onaudioprocess=e=>{if(gen!==capGen)return;const b=e.inputBuffer;onChunk(new Float32Array(b.getChannelData(0)),new Float32Array(b.getChannelData(1)))}}
  capSink=rctx.createGain();capSink.gain.value=0;capNode.connect(capSink);capSink.connect(rctx.destination);
- if(stream){micSrc=rctx.createMediaStreamSource(stream);micSrc.connect(capNode)}
+ if(stream){micSrc=rctx.createMediaStreamSource(stream);micSrc.connect(capNode);liveAn=rctx.createAnalyser();liveAn.fftSize=4096;micSrc.connect(liveAn)}
  if(useApp){appSrc=rctx.createMediaStreamSource(RECDEST.stream);appSrc.connect(capNode)}
  micInfo+=" \u00B7 "+(recSr/1000)+" kHz, 24-bit WAV";
  return true}
@@ -2648,6 +2664,12 @@ function nudge(dir){nudStop();if(!dir)return;
  const move=d=>{try{P.currentTime=Math.max(0,Math.min(cur.dur-.02,P.currentTime+d))}catch(e){}nudShow()};
  move(dir*.3);
  nudT=setTimeout(()=>{let last=performance.now();const glide=now=>{if(!P.seeking){move(dir*(now-last)/1000);last=now}nudRaf=requestAnimationFrame(glide)};nudRaf=requestAnimationFrame(glide)},300)}
+/* record the app's own sound (wheel, metronome) straight from the mix: no mic, so no delay */
+let appPrev=null,appT=0;
+function appRec(){
+ if(appPrev){if(phase==="rec"||phase==="opening")toggleRec();return}
+ stopAll();appPrev={mode:C.mode,src:C.src};C.mode="manual";C.src="app";ensureCtx();toggleRec();
+ appT=setInterval(()=>{if(phase==="rec"||phase==="opening")return;clearInterval(appT);C.mode=appPrev.mode;C.src=appPrev.src;appPrev=null;save();ui()},250)}
 function abKeep(){if(cur){cur.ab=abA!==null&&abB!==null?[abA,abB]:null;dbPut(cur)}}
 /* hold one take, record as much as you like, then hear/see it next to a newer one */
 let cmp=0,cmpPair=[];
@@ -2912,7 +2934,7 @@ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.med
 document.addEventListener("visibilitychange",()=>{if(session&&!wake&&document.visibilityState==="visible"&&navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")wake=null});
 refreshMics();renderKeys();renderTakes();applyRate();ui();
-return{nudge,act:a=>run(a,false),info,seek,fast,switchTake,setSpeed,play:togglePlay,toggle:toggleRec,setVideo,tabOpen,tabClose,stopAll,capture,tabKey,pedalKey,altKey,state:()=>({phase,session,mode:C.mode,mic:!!stream,takes:takes.length,playing:!P.paused,rate:P.playbackRate,loop:P.loop,pos:P.currentTime,err:P.error?P.error.code:0,startDb:C.startDb})};
+return{live:()=>stream&&liveAn&&rctx?{an:liveAn,sr:rctx.sampleRate}:null,takePitch(){if(!cur||P.paused)return null;if(!cur.pitch){if(!cur.video)pgAnalyse(cur);return 0}const t=P.currentTime;let f=0;for(const q of cur.pitch){if(q[0]>t)break;f=q[1]}return f},appRec,appOn:()=>!!appPrev,nudge,act:a=>run(a,false),info,seek,fast,switchTake,setSpeed,play:togglePlay,toggle:toggleRec,setVideo,tabOpen,tabClose,stopAll,capture,tabKey,pedalKey,altKey,state:()=>({phase,session,mode:C.mode,mic:!!stream,takes:takes.length,playing:!P.paused,rate:P.playbackRate,loop:P.loop,pos:P.currentTime,err:P.error?P.error.code:0,startDb:C.startDb})};
 })();
 function toggleAudioRec(){AR.toggle()}
 
@@ -2957,6 +2979,13 @@ let compare=false,latch=false,lastSet=[0,7];
 function arc(r1,r2,a1,a2){const p=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)];
  const [x1,y1]=p(r2,a1),[x2,y2]=p(r2,a2),[x3,y3]=p(r1,a2),[x4,y4]=p(r1,a1);
  return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`;}
+const LC={ok:'#35d07f',flat:'#4aa3ff',sharp:'#ff6b5a'};let litTol=5;
+function judge(w,hz){let bi=0,bc=1e9;for(let i=0;i<12;i++){let c=cents(hz/freqOf(w,i))%1200;if(c>600)c-=1200;if(c<-600)c+=1200;if(Math.abs(c)<Math.abs(bc)){bc=c;bi=i}}
+ return{i:bi,c:bc,st:Math.abs(bc)<=litTol?'ok':bc>0?'sharp':'flat'}}
+function litTxt(w){const e=w.litEl,l=w.lit;if(!e)return;if(!l){e.textContent='';return}
+ e.setAttribute('fill',LC[l.st]);e.textContent=fmt(l.c,0)+'\u00A2 '+(l.st==='ok'?'in tune':l.st)}
+function light(hz,tol){litTol=tol||5;const out=[];Object.values(WH).forEach(w=>{const was=w.lit,l=hz&&(w.id==='A'||compare)?judge(w,hz):null;w.lit=l;
+  if(!!was!==!!l||(l&&(was.i!==l.i||was.st!==l.st)))drawWheel(w);else litTxt(w);if(l)out.push(l)});return out}
 const isOn=(w,i)=>w.active.has(i)||(i===0&&w.active.has(12));
 function drawWheel(w){
  const svg=$(w.svg);svg.innerHTML='';const sys=sysOf(w);const r0=+$('root').value;const NS='http://www.w3.org/2000/svg';
@@ -2965,15 +2994,17 @@ function drawWheel(w){
   const on=isOn(w,i);
   const p=document.createElementNS(NS,'path');p.setAttribute('d',arc(62,160,a1,a2));
   p.setAttribute('class','iseg'+(on?' '+w.cls:''));p.onclick=()=>wheelClick(w,i);svg.appendChild(p);
+  const lt=w.lit&&w.lit.i===i;if(lt){p.style.fill=LC[w.lit.st];p.style.stroke='#fff';p.style.strokeWidth='3'}
   const dev=cents(RAT[sys][i])-i*100;const dark='#0b1a15';
   const t=(r,txt,sz,fill,wt)=>{const e=document.createElementNS(NS,'text');
    e.setAttribute('x',r*Math.sin(am));e.setAttribute('y',-r*Math.cos(am)+4);e.setAttribute('text-anchor','middle');
    e.setAttribute('font-size',sz);e.setAttribute('fill',fill);if(wt)e.setAttribute('font-weight',wt);e.textContent=txt;svg.appendChild(e);};
-  t(132,NAMES[(r0+i)%12],17,on?dark:'#e8eaf0','600');
-  t(108,i===0?'root':fmt(dev,0)+'¢',11,on?dark:(i===0?'#e8eaf0':(dev>0.5?'#f0b25a':dev<-0.5?'#6bb3ef':'#8b93a7')));
-  t(86,SHORT[i],10,on?dark:'#8b93a7');}
+  t(132,NAMES[(r0+i)%12],17,on||lt?dark:'#e8eaf0','600');
+  t(108,i===0?'root':fmt(dev,0)+'¢',11,on||lt?dark:(i===0?'#e8eaf0':(dev>0.5?'#f0b25a':dev<-0.5?'#6bb3ef':'#8b93a7')));
+  t(86,SHORT[i],10,on||lt?dark:'#8b93a7');}
  const c=document.createElementNS(NS,'text');c.setAttribute('text-anchor','middle');c.setAttribute('y','5');
- c.setAttribute('font-size','12');c.setAttribute('fill',w.id==='A'?'#5ac8a8':'#f0b25a');c.textContent=SYSN[sys];svg.appendChild(c);}
+ c.setAttribute('font-size','12');c.setAttribute('fill',w.id==='A'?'#5ac8a8':'#f0b25a');c.textContent=SYSN[sys];svg.appendChild(c);
+ const l=document.createElementNS(NS,'text');l.setAttribute('text-anchor','middle');l.setAttribute('y','26');l.setAttribute('font-size','13');l.setAttribute('font-weight','700');svg.appendChild(l);w.litEl=l;litTxt(w);}
 const PW={};
 function shape(o,f,wave){
  if(wave==='clarinet'){const low=o.frequency.value<600,k=low?'clLo':'clHi';
@@ -3184,7 +3215,7 @@ window.addEventListener('blur',()=>{down.clear();relTimers.forEach(t=>clearTimeo
 $('sD').textContent=curD().toFixed(1)+'¢';
 setMode('basic');refresh();
 
-return{octave:d=>setOct(oct+d),followOn,followOff,root:()=>+$('root').value,keydown:intKeydown,keyup:intKeyup,stopAll:stopAll,tab:tab,retune:retune,isRec:()=>rec.on};
+return{light,octave:d=>setOct(oct+d),followOn,followOff,root:()=>+$('root').value,keydown:intKeydown,keyup:intKeyup,stopAll:stopAll,tab:tab,retune:retune,isRec:()=>rec.on};
 })();
 
 loadSaved();loadSound();applyPreset();applyStyle();refreshBowUi();refreshCount();persist();refreshHz();refreshPct();applyHudPrefs();generate();
@@ -3345,28 +3376,47 @@ setInterval(()=>{if(activeTab==="lab"&&!tm)tick()},300);draw()})();
 </script>
 <script>
 /* session timer by activity, warm-up, and the optional reflect card */
-(()=>{"use strict";const ACT=["Practice","Teaching","Admin","Rest"],K="practiceLabSession";
-let S0={act:"Practice",ses:0,log:{},why:[],ref:false},run=false,last=0,undo=null;
+(()=>{"use strict";const ACT=["Practice","Rest"],K="practiceLabSession";
+let S0={act:"Practice",ses:0,log:{},why:[],ref:false,goals:[],goal:0},run=false,last=0,undo=null;
 try{Object.assign(S0,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+if(!ACT.includes(S0.act))S0.act="Practice";if(!Array.isArray(S0.goals))S0.goals=[];
+const tracked=()=>S0.act==="Rest"?null:S0.goals.find(g=>g.id===S0.goal&&!g.done)||null;
 const keep=()=>{try{localStorage.setItem(K,JSON.stringify(S0))}catch(e){}};
 const day=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString("en-CA")};
 const clock=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s%60).padStart(2,"0")};
 window.sesOn=()=>run&&S0.act!=="Rest";window.sesResting=()=>run&&S0.act==="Rest";
-function count(){const now=Date.now();if(run){const s=(now-last)/1000,d=day();(S0.log[d]||(S0.log[d]={}));S0.log[d][S0.act]=(S0.log[d][S0.act]||0)+s;S0.ses+=s}last=now}
+function count(){const now=Date.now();if(run){const s=(now-last)/1000,d=day();(S0.log[d]||(S0.log[d]={}));S0.log[d][S0.act]=(S0.log[d][S0.act]||0)+s;S0.ses+=s;const g=tracked();if(g)g.sec+=s}last=now}
 function draw(){const b=$("sesBtn");b.textContent="\u23F1 "+clock(S0.ses);b.classList.toggle("on",run);
  if($("sesSh").classList.contains("hide"))return;
- $("sesTot").textContent="Session "+clock(S0.ses)+" \u00B7 "+S0.act+(run?"":" (paused)");
+ const tg=tracked();$("sesTot").textContent="Session "+clock(S0.ses)+" \u00B7 "+S0.act+(tg&&tg.text?" \u00B7 "+tg.text:"")+(run?"":" (paused)");goalTimes();
  [...$("sesActs").children].forEach(x=>x.classList.toggle("on",x.textContent===S0.act));
  const sum=(a,n)=>{let t=0;for(let i=0;i<n;i++)t+=(S0.log[day(i)]||{})[a]||0;return t};
  $("sesData").innerHTML="<table><tr><th></th><th>Today</th><th>7 days</th></tr>"+ACT.map(a=>"<tr><td>"+a+"</td><td>"+clock(sum(a,1))+"</td><td>"+clock(sum(a,7))+"</td></tr>").join("")+"</table>"}
+/* session goals: Track counts time on one goal at a time (interleaved practice); the session clock keeps running */
+function goalTimes(){const tg=tracked();let tot=0;S0.goals.forEach(g=>tot+=g.sec);
+ [...$("sesGList").children].forEach(r=>{const g=S0.goals.find(x=>x.id===+r.dataset.id);if(!g)return;
+  r.classList.toggle("trk",g===tg);r.classList.toggle("done",!!g.done);r.querySelector("b").textContent=clock(g.sec);
+  r.querySelector(".gT").textContent=g===tg?(run?"\u23F8 Tracking":"\u23F8 Paused"):"\u25B6 Track time";r.querySelector(".gT").disabled=!!g.done;
+  r.querySelector(".gD").textContent=g.done?"\u2713 Done":"Done"});
+ $("sesGSum").textContent=S0.goals.length?"\u00B7 "+clock(tot)+" on goals \u00B7 "+S0.goals.filter(g=>g.done).length+"/"+S0.goals.length+" done":""}
+function goals(){const L=$("sesGList");L.textContent="";
+ S0.goals.forEach(g=>{const r=document.createElement("div");r.className="sgoal";r.dataset.id=g.id;
+  const i=document.createElement("input");i.type="text";i.value=g.text;i.maxLength=120;i.setAttribute("aria-label","Goal");i.oninput=()=>{g.text=i.value;keep()};
+  const t=document.createElement("b"),mk=(c,fn)=>{const x=document.createElement("button");x.className=c;x.onclick=fn;return x};
+  const T=mk("gT",()=>{count();if(S0.goal===g.id&&S0.act!=="Rest"){if(run)S0.goal=0;else run=true}else{S0.goal=g.id;S0.act="Practice";run=true}last=Date.now();keep();draw()});
+  const D=mk("gD",()=>{count();g.done=!g.done;if(g.done&&S0.goal===g.id)S0.goal=0;keep();draw()});
+  const X=mk("gX",()=>{if(X.dataset.sure){count();S0.goals=S0.goals.filter(x=>x!==g);if(S0.goal===g.id)S0.goal=0;keep();goals();draw()}else{X.dataset.sure=1;X.textContent="Tap again to delete";setTimeout(()=>{delete X.dataset.sure;X.textContent="Delete"},3000)}});
+  X.textContent="Delete";r.append(i,t,T,D,X);L.append(r)});goalTimes()}
+function addGoal(){const i=$("sesNew"),v=i.value.trim();if(!v){i.focus();return}let id=1;S0.goals.forEach(g=>{if(g.id>=id)id=g.id+1});S0.goals.push({id,text:v,sec:0,done:false});i.value="";keep();goals();draw()}
+$("sesAdd").onclick=addGoal;$("sesNew").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addGoal()}};
 function set(on){count();run=on;keep();draw()}
 setInterval(()=>{count();draw();keep()},1000);
-function reset(){count();undo={ses:S0.ses,run};S0.ses=0;run=false;keep();draw();
- const t=$("toast");t.textContent="";const u=document.createElement("button");u.textContent="Session reset \u00B7 Undo";u.onclick=()=>{S0.ses=undo.ses;run=undo.run;last=Date.now();t.classList.remove("show");t.style.pointerEvents="";draw()};
+function reset(){count();undo={ses:S0.ses,run,g:JSON.stringify(S0.goals),goal:S0.goal};S0.ses=0;run=false;S0.goal=0;S0.goals.forEach(g=>{g.sec=0;g.done=false});keep();goals();draw();
+ const t=$("toast");t.textContent="";const u=document.createElement("button");u.textContent="Session reset \u00B7 Undo";u.onclick=()=>{S0.ses=undo.ses;run=undo.run;S0.goals=JSON.parse(undo.g);S0.goal=undo.goal;goals();last=Date.now();t.classList.remove("show");t.style.pointerEvents="";draw()};
  t.append(u);t.style.pointerEvents="auto";t.classList.add("show");setTimeout(()=>{t.classList.remove("show");t.style.pointerEvents=""},4000)}
 /* tap = start / pause, double tap = reset, hold = panel */
 const b=$("sesBtn");let hold=0,held=false,one=0;
-const open=()=>{held=true;$("sesSh").classList.remove("hide");draw()};
+const open=()=>{held=true;$("sesSh").classList.remove("hide");goals();draw()};
 b.onpointerdown=()=>{held=false;hold=setTimeout(open,500)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(hold);
 b.oncontextmenu=e=>{e.preventDefault();clearTimeout(hold);open()};
 b.onclick=()=>{if(held){held=false;return}if(one){clearTimeout(one);one=0;reset()}else one=setTimeout(()=>{one=0;set(!run)},280)};
@@ -3407,12 +3457,12 @@ function pitch(){an.getFloatTimeDomainData(buf);const sr=ctx.sampleRate/2,x=new 
 function cents(f){const c=Math.round(1200*Math.log2(f/target));return (c>0?"+":"")+c+"\u00A2 "+(Math.abs(c)<=5?"in tune":c>0?"sharp":"flat")}
 function hush(){INT.followOff();playingI=null}
 function loop(){if(!btn.offsetParent){stop();return}
- const now=Date.now(),spk=$("fwMode").value==="spk";
+ const tp=AR.takePitch(),now=Date.now(),spk=tp===null&&$("fwMode").value==="spk",need=tp===null?4:2;if(tp!==null)mute=0;
  if(spk&&mute){if(now<mute)return;if(playingI!==null){hush();mute=now+400;return}mute=0;hist=[]}
- const f=pitch();
+ const f=tp===null?pitch():tp;
  if(!f){hist=[];if(!spk&&++quiet>12)hush();return}quiet=0;
- const m=69+12*Math.log2(f/(+$("a4").value||440)),n=Math.round(m);hist.push({n,f});if(hist.length>4)hist.shift();
- const steady=hist.length===4&&hist.every(q=>q.n===n),i=((n-INT.root())%12+12)%12;
+ const m=69+12*Math.log2(f/(+$("a4").value||440)),n=Math.round(m);hist.push({n,f});while(hist.length>need)hist.shift();
+ const steady=hist.length===need&&hist.every(q=>q.n===n),i=((n-INT.root())%12+12)%12;
  if(steady&&(spk||i!==playingI)){const heard=f;target=INT.followOn(i,f);playingI=i;read.textContent=N[(n%12+12)%12]+" "+cents(heard);if(spk){mute=now+2500;hist=[]}}
  else if(playingI===i&&!spk)read.textContent=N[(n%12+12)%12]+" "+cents(f)}
 function stop(){on=false;clearInterval(tm);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(src)src.disconnect();hush();btn.classList.remove("on");read.textContent=""}
@@ -3420,11 +3470,57 @@ async function start(){on=true;btn.classList.add("on");
  try{if(!ctx)INT.followOff();const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   if(!on){s.getTracks().forEach(t=>t.stop());return}stream=s;ensureCtx();await ctx.resume();src=ctx.createMediaStreamSource(s);an=ctx.createAnalyser();an.fftSize=4096;src.connect(an);hist=[];mute=0;read.textContent="Listening\u2026";tm=setInterval(loop,70)}
  catch(e){stop();toast("Microphone unavailable")}}
-btn.onclick=()=>on?stop():start()})();
+btn.onclick=()=>on?stop():start();window.fwLive=()=>on&&stream&&an?{an,sr:ctx.sampleRate}:null})();
+</script>
+<script>
+/* light played note: the wheel segment you play lights up, coloured by tuning, on each wheel in its own temperament.
+   Never opens a microphone while the recorder has one: it listens through the recorder's (or Follow mic's) input instead. */
+(()=>{"use strict";let on=false,own=null,src=null,an=null,opening=false,tm=0,hist=[],gone=0;
+const btn=$("wlBtn"),buf=new Float32Array(4096);
+function pitch(a,rate){a.getFloatTimeDomainData(buf);const dec=rate>30000?2:1,sr=rate/dec,n=4096/dec,x=new Float32Array(n);let e=0;
+ for(let i=0;i<n;i++){x[i]=dec===2?(buf[2*i]+buf[2*i+1])/2:buf[i];e+=x[i]*x[i]}
+ if(e/n<4e-5)return 0;const max=Math.min(Math.ceil(sr/120),n>>1),min=Math.floor(sr/2600),W=n-max,d=new Float32Array(max+1);let sum=0;d[0]=1;
+ for(let l=1;l<=max;l++){let v=0;for(let i=0;i<W;i++){const q=x[i]-x[i+l];v+=q*q}sum+=v;d[l]=sum?v*l/sum:1}
+ for(let l=Math.max(2,min);l<max;l++)if(d[l]<.15){while(l+1<max&&d[l+1]<d[l])l++;const a2=d[l-1],b=d[l],c=d[l+1],den=a2-2*b+c;return sr/(l+(den?(a2-c)/(2*den):0))}
+ return 0}
+function closeOwn(){if(own)own.getTracks().forEach(t=>t.stop());own=null;if(src)try{src.disconnect()}catch(e){}src=an=null}
+async function openOwn(){if(own||opening)return;opening=true;
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const st=AR.state();if(!on||st.mic||st.session||st.phase!=="idle"||st.playing||window.fwLive()){s.getTracks().forEach(t=>t.stop())}
+  else{own=s;ensureCtx();await ctx.resume();src=ctx.createMediaStreamSource(s);an=ctx.createAnalyser();an.fftSize=4096;src.connect(an)}}
+ catch(e){stop();toast("Microphone unavailable")}opening=false}
+function clear(){hist=[];INT.light(0)}
+function loop(){if(!btn.offsetParent){closeOwn();clear();return}
+ const st=AR.state(),tp=AR.takePitch(),rl=AR.live(),fl=window.fwLive();let f=0,label="";
+ if(tp!==null){closeOwn();f=tp;label="recorded take"}
+ else if(rl){closeOwn();f=pitch(rl.an,rl.sr);label="recorder microphone"}
+ else if(fl){closeOwn();f=pitch(fl.an,fl.sr);label="Follow mic"}
+ else if(st.session||st.phase!=="idle"||st.playing){closeOwn();label="waiting for the recorder"}
+ else if(own&&an){f=pitch(an,ctx.sampleRate);label="microphone"}
+ else{openOwn();label="microphone"}
+ $("wlSrc").textContent="\u00B7 listening: "+label;
+ if(!f||f<60||f>3000){if(hist.length&&++gone>4)clear();return}gone=0;
+ hist.push(f);if(hist.length>3)hist.shift();if(hist.length<2)return;
+ const a=hist[hist.length-1],b=hist[hist.length-2];if(Math.abs(1200*Math.log2(a/b))>60){return}
+ const m=[...hist].sort((p,q)=>p-q)[hist.length>>1];INT.light(m,+$("wlTol").value)}
+function stop(){on=false;clearInterval(tm);closeOwn();clear();btn.classList.remove("on");$("wlKey").classList.add("hide")}
+function start(){on=true;btn.classList.add("on");$("wlKey").classList.remove("hide");hist=[];tm=setInterval(loop,70);loop()}
+btn.onclick=()=>on?stop():start();
+try{const t=localStorage.getItem("practiceLabLightTol");if(t)$("wlTol").value=t}catch(e){}
+$("wlTol").onchange=()=>{try{localStorage.setItem("practiceLabLightTol",$("wlTol").value)}catch(e){}};
+window.wlState=()=>({on,own:!!own})})();
 </script>
 <script>
 /* wheel octaves: buttons, or , and . while the Tuning wheel is on screen */
 $("octDn").onclick=()=>INT.octave(-1);$("octUp").onclick=()=>INT.octave(1);
 addEventListener("keydown",e=>{if((e.code==="Comma"||e.code==="Period")&&!e.repeat&&$("octDn").offsetParent&&$("recPn").classList.contains("hide")&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();INT.octave(e.code==="Comma"?-1:1)}},true);
+</script>
+<script>
+/* no tablet long-press menu anywhere except text boxes */
+addEventListener("contextmenu",e=>{if(!/INPUT|TEXTAREA/.test(e.target.tagName)||/checkbox|range/.test(e.target.type))e.preventDefault()},true);
+try{$("mAcc").checked=localStorage.getItem("practiceLabAccent")!=="0"}catch(e){}
+$("mAcc").onchange=()=>{try{localStorage.setItem("practiceLabAccent",$("mAcc").checked?"1":"0")}catch(e){}};
+$("whRec").onclick=()=>AR.appRec();$("whTakes").onclick=()=>$("recPn").classList.remove("hide");
+setInterval(()=>{const on=AR.appOn();$("whRec").textContent=on?"\u25A0 Stop":"\u25CF Record audio";$("whRec").classList.toggle("on",on)},200);
 </script>
 </body></html>
