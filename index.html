@@ -353,13 +353,66 @@ html.vfs{overflow:hidden}
 #metroTop::before{content:"\2669";font-size:22px}#repsTop::before{content:"\2713";font-size:20px}#playTop::before{content:"\25B6";font-size:17px}#playTop.on::before{content:"\275A\275A"}#recTop::before{content:"\25CF";font-size:20px}#breakTop::before{content:"\2615";font-size:20px}
 #topbar #sesBtn{flex:1.7;font-size:13px}}
 </style>
-<style>#workRow{cursor:pointer;padding:6px 0;touch-action:manipulation;user-select:none;-webkit-user-select:none}</style>
+<style>#workRow{cursor:pointer;padding:6px 0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+/* grouped sub-tabs under the tools bar */
+.stabs{flex-basis:100%;display:flex;gap:6px;align-items:center;padding:6px 0 2px;border-top:1px solid var(--line);overflow-x:auto}
+.stabs.hide{display:none}
+.stabs button{background:#1b1f27;border:1px solid var(--line);border-radius:16px;color:var(--mut);font-size:13px;padding:6px 14px;min-height:34px;white-space:nowrap}
+.stabs button.on{background:#2d3648;border-color:var(--acc);color:var(--fg);font-weight:600}
+/* Repertoire tab */
+#repApp{padding-bottom:130px}
+#repApp .repTop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+#repApp .repAdd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1}
+#repApp .repAdd input{flex:1 1 180px;min-width:140px}
+.repCard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.repHead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;cursor:pointer}
+.repTitle{font-size:17px;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.repComp{font-size:13px;font-weight:400;color:var(--mut)}
+.repBarWrap{display:flex;align-items:center;gap:10px;margin-top:8px}
+.repBar{flex:1;height:10px;background:#262b35;border-radius:6px;overflow:hidden}
+.repFill{height:100%;background:linear-gradient(90deg,#2e8555,#c8a24b);transition:width .3s}
+.repPct{font-weight:700;font-size:14px;min-width:44px;text-align:right}
+.repMeta{font-size:12px;color:var(--mut);margin-top:4px;display:flex;flex-wrap:wrap;gap:10px}
+.repBody{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.repBody.hide{display:none}
+.repAct{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.repMov{border:1px solid #2b313d;border-radius:8px;padding:10px;margin-bottom:10px;background:#161920}
+.repMovH{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.repMovH input{flex:1 1 160px;font-weight:600}
+.repPass{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px;border:1px solid #262c36;border-radius:8px;background:#12151b;margin-top:8px}
+.repPassTop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;grid-column:1/-1}
+.repPassTop input[type=text]{flex:1 1 180px;min-width:140px}
+.repPassCtl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;grid-column:1/-1;font-size:13px}
+.repStage{padding:4px 10px;border-radius:14px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.repStage.found{background:#1c2536;border-color:#4b6a9b;color:#b8d0f8}
+.repStage.dev{background:#302514;border-color:#a8762a;color:#f5d08a}
+.repStage.ready{background:#173024;border-color:#3b9466;color:#9ef0c2}
+.repReady{font-size:12px;padding:2px 8px;border-radius:10px;background:#1e222b;color:var(--mut)}
+.repReady.due{background:#342318;color:#f2b57e}
+.repReady.act{background:#172e22;color:#8ee6b7}
+.repTempo{display:inline-flex;align-items:center;gap:4px;background:#191d24;border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.repTempo input{width:54px!important;padding:3px 5px!important;font-size:13px!important;text-align:center}
+.repTempo button{padding:3px 7px;font-size:12px;min-height:28px}
+.repMiniBar{width:84px;height:7px;background:#262b35;border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle}
+.repMiniBar i{display:block;height:100%;background:linear-gradient(90deg,#2e8555,#c8a24b)}
+/* Repertoire Interleave Picker modal */
+#repPick{position:fixed;inset:0;z-index:190;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
+#repPick.hide{display:none}
+#repPick .panel{width:min(620px,100%);max-height:90vh;overflow:auto}
+.rpPiece{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;background:#161920}
+.rpItem{display:flex;gap:8px;align-items:center;padding:6px 4px;border-top:1px solid #242934;font-size:14px;cursor:pointer}
+.rpItem input{width:20px;height:20px;flex:none}
+.rpBadge{display:inline-block;padding:3px 10px;border-radius:12px;background:#253145;color:#cfe0ff;font-weight:700;font-size:13px}
+.rpBadge.full{background:#3a2815;color:#ffd08a}
+@media (max-width:700px){.repPass{padding:8px}}
+</style>
 <style>body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input,textarea{user-select:text;-webkit-user-select:text}</style>
 </head><body>
 <header id="topbar">
  <b class="logo">Practice Lab</b>
- <div class="ttabs" id="ttabs"><button data-t="rhythm" class="on">Rhythm</button><button data-t="wheel">Tuning wheel</button><button data-t="ear">Ear training</button><button data-t="poly">Poly trainer</button><button data-t="rec">Recorder</button><button data-t="video">Video</button><button data-t="sight">Sight reading</button><button data-t="lab">Rhythm lab</button></div>
+ <div class="ttabs" id="ttabs"><button data-g="rhythm" class="on">Rhythm</button><button data-g="inton">Intonation</button><button data-g="rec">Recorders</button><button data-g="rep">Repertoire</button><button data-g="sight">Sight reading</button></div>
  <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="sesBtn">&#9201; 0:00</button><button id="repsTop">&#10003; Reps</button><button id="playTop" title="Play / pause the last take (; on any tab, or Alt+K)">&#9654; Play</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button></div>
+ <div id="subtabs" class="stabs"></div>
  <div id="gNow" class="hide"></div>
 </header>
 <div id="rhythmApp">
@@ -787,7 +840,7 @@ html.vfs{overflow:hidden}
   <div class="f"><span>Record</span><select id="arSrc"><option value="mic">Microphone</option><option value="both">Microphone + app sound</option><option value="app">App sound only</option></select></div>
  </div>
  <div id="arStage"><div id="fsGoal" class="hide"></div><div id="fsStat"></div><video id="arLive" class="hide" muted autoplay playsinline style="width:100%;max-height:45vh;margin-top:8px"></video><video id="arVid" class="hide" playsinline preload="auto" style="width:100%;max-height:45vh;margin-top:8px"></video>
- <div id="arVidBar" class="row hide" style="margin-top:8px"><button id="fsRec">&#9679; Record</button><button id="fsPlay">&#9654; Play</button><button id="fsAB">A-B</button><button id="fsToA">&#8617; To A</button><input type="range" id="fsSeek" min="0" max="1000" value="0"><button id="arGlass">&#128247; Mirror only</button><button id="arMirror">&#8646; Flip</button><button id="arFull">&#9974; Full screen</button></div></div>
+ <div id="arVidBar" class="row hide" style="margin-top:8px"><button id="fsRec">&#9679; Record</button><button id="fsPlay">&#9654; Play</button><button id="fsAB">A-B</button><button id="fsToA">&#8617; To A</button><input type="range" id="fsSeek" min="0" max="1000" value="0"><button id="arCam">&#128260; Front</button><button id="arGlass">&#128247; Mirror only</button><button id="arMirror">&#8646; Flip</button><button id="arFull">&#9974; Full screen</button></div></div>
  <div id="pgBox" style="margin-top:8px"><div class="row"><button id="pgOn">&#8767; Pitch graph</button><span id="pgCtl" class="row hide"><select id="pgSys"><option value="equal">Equal</option><option value="just">Just</option><option value="pyth">Pythagorean</option></select><label>Key</label><select id="pgRoot"></select><label>A =</label><input type="number" id="pgA4" min="400" max="480" step="1" inputmode="decimal" style="width:76px"><label>Hz</label><b id="pgNow"></b><button id="pgPlay">&#9654;&#10074;&#10074;</button><button id="pgAB">A-B</button><button id="pgToA">&#8617; A</button></span></div><canvas id="pgCv" class="hide" style="width:100%;height:55vh;min-height:260px;touch-action:none;background:#000;border-radius:8px;margin-top:6px"></canvas></div>
  <div id="arMicInfo" class="mut" style="margin-top:8px"></div>
  <button id="arBig"><b id="arBigT">Start listening</b><span id="arBigS"></span></button>
@@ -907,7 +960,7 @@ html.vfs{overflow:hidden}
 <div id="sesAddRow"><input type="text" id="sesNew" placeholder="Write a goal, e.g. Shift in bar 12" maxlength="120"><button class="primary" id="sesAdd">Add goal</button></div>
 <div class="srow" id="sesKind"><span class="mut">Ends after</span><button data-k="time" data-n="2">2 min</button><button data-k="time" data-n="3">3 min</button><button data-k="time" data-n="5">5 min</button><button data-k="time" data-n="0">Custom min</button><button data-k="reps" data-n="0">Attempts</button><button data-k="" data-n="0">No limit</button><input type="number" id="sesNum" class="hide" min="1" max="999" inputmode="numeric" aria-label="Number"></div>
 <div class="mut" style="margin-top:6px;font-size:13px">When a goal ends, the next one is picked at random. Attempts count each rep you mark good or missed in the reps counter.</div>
-<div class="srow"><button class="primary" id="sesRot">&#128256; Start a random goal</button><button id="sesFin">Finish &amp; summary</button></div>
+<div class="srow"><button id="sesFromRep">&#128218; Add from Repertoire</button><button class="primary" id="sesRot">&#128256; Start a random goal</button><button id="sesFin">Finish &amp; summary</button></div>
 <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;text-align:left"><input type="checkbox" id="sesChime"> Chime when the goal changes (never while the recorder is listening or recording)</label></div>
 <div id="sesData"></div>
 <div class="srow"><button id="sesReset">Reset session</button><button id="sesClose">Done</button></div></div></div>
@@ -917,6 +970,41 @@ html.vfs{overflow:hidden}
 <div id="gRdy"><div class="bx"><div id="grTitle">Get ready</div><div id="grNum">15</div><div class="bkbar"><div id="grBar"></div></div><div id="grNow"></div><div class="mut" style="margin-top:12px">Next goal</div><div id="grNext"></div>
 <div class="mut" id="grAsk" style="margin-top:14px"></div><div class="srow"><button id="grSolved">&#10003; Solved</button><button id="grKeep">&#8635; Keep coming</button></div><div class="srow"><button id="grGo">Go to the next goal now</button><button id="grHide">Hide</button></div></div></div>
 <div id="sesSum" class="hide"><div class="panel"><b id="ssT">Session summary</b><div id="ssB"></div><div class="srow"><button class="primary" id="ssX">Close</button></div></div></div>
+<div id="repApp" class="hide">
+<div class="panel">
+ <div class="repTop">
+  <div class="repAdd">
+   <input type="text" id="repNewTitle" placeholder="Piece title, e.g. Brahms Violin Concerto in D major" maxlength="120">
+   <input type="text" id="repNewComp" placeholder="Composer (optional)" maxlength="80" style="max-width:210px">
+   <button class="primary" id="repAddBtn">+ Add Piece</button>
+  </div>
+  <div class="seg">
+   <button id="repExport">Backup JSON</button>
+   <button id="repImportBtn">Import JSON</button>
+   <input type="file" id="repImportFile" accept=".json,application/json" class="hide">
+  </div>
+ </div>
+ <div class="mut" style="font-size:13px">Organise pieces with optional movements and individual passages. Mastery combines tempo progress and clean rep precision logged during interleaved practice.</div>
+</div>
+<div id="repList"></div>
+</div>
+<div id="repPick" class="hide"><div class="panel">
+ <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+  <b>Select Passages for Interleaved Practice</b>
+  <span id="rpCount" class="rpBadge">Selected: 0 / 5</span>
+ </div>
+ <div class="mut" style="font-size:13px;margin-top:4px">Mix passages from one piece or across your library. Up to 5 passages per rotation keeps interleaved practice focused.</div>
+ <div class="srow" style="margin-top:8px">
+  <button id="rpAuto">Auto-pick 5 needing work</button>
+  <button id="rpClear">Clear selection</button>
+ </div>
+ <div id="rpBody"></div>
+ <div class="srow" style="margin-top:12px">
+  <button class="primary" id="rpReplace">Load into Session (Replace)</button>
+  <button id="rpAppend">Add to Current Goals</button>
+  <button id="rpClose">Cancel</button>
+ </div>
+</div></div>
 <div id="toast"></div>
 
 <script>
@@ -987,7 +1075,6 @@ function applyPreset(){
  const p=PRESETS[+$("preset").value];
  if(p[1]){$("num").value=p[1];$("den").value=p[2];$("groups").value=p[3]}
  const d=+$("den").value;
- setBpm({2:60,4:72,8:120,16:150}[d],true);
  $("unitName").textContent="BPM per 1/"+d+" note";
  refreshGatiChips();}
 function refreshGatiChips(){
@@ -1616,9 +1703,8 @@ const METRE_KEYS={plain:["2/4","4/4","3/4","2/2 (cut time)","3/8","5/8 (3+2)","7
  shift:["6/8","9/8","12/8","5/8 (2+3)","5/16","7/8 (3+2+2)","7/8 (2+3+2)","8/8 (2+3+3)","8/8 (3+2+3)"]};
 function setMetreKey(n,shift){
  const name=(shift?METRE_KEYS.shift:METRE_KEYS.plain)[n-1],idx=PRESETS.findIndex(p=>p[0]===name);if(idx<0)return;
- const wasMetro=playing&&S&&S.metro,oldDen=+$("den").value,p=PRESETS[idx];
+ const wasMetro=playing&&S&&S.metro,p=PRESETS[idx];
  $("preset").value=idx;$("num").value=p[1];$("den").value=p[2];$("groups").value=p[3];
- if(p[2]!==oldDen)setBpm({2:60,4:72,8:120,16:150}[p[2]],true);
  $("unitName").textContent="BPM per 1/"+p[2]+" note";
  refreshGatiChips();refreshCount();generate();toast("Metre: "+name);
  if(wasMetro)startMetro()}
@@ -1892,8 +1978,7 @@ function snapshotSetup(){
   durs:[...document.querySelectorAll("#durs input:checked")].map(i=>+i.value)}}
 function applySetup(s){
  stop();
- if(s.metre){const i=PRESETS.findIndex(p=>p[0]===s.metre);if(i>=0){const p=PRESETS[i];$("preset").value=i;$("num").value=p[1];$("den").value=p[2];$("groups").value=p[3];
-  $("bpm").value={2:60,4:72,8:120,16:150}[p[2]]}}
+ if(s.metre){const i=PRESETS.findIndex(p=>p[0]===s.metre);if(i>=0){const p=PRESETS[i];$("preset").value=i;$("num").value=p[1];$("den").value=p[2];$("groups").value=p[3]}}
  if(s.f)Object.keys(s.f).forEach(id=>{const el=$(id);if(!el)return;if(el.type==="checkbox")el.checked=!!s.f[id];else el.value=s.f[id]});
  if(s.gatis)document.querySelectorAll("#gatis input").forEach(i=>i.checked=s.gatis.map(String).includes(i.value));
  if(s.durs)document.querySelectorAll("#durs input").forEach(i=>i.checked=s.durs.map(Number).includes(+i.value));
@@ -1984,23 +2069,43 @@ function ensureCtx(){
  if(ctx.state==="suspended")ctx.resume();
  return ctx}
 function fullStop(){stop();INT.stopAll()}
+const TAB_GROUPS={
+ rhythm:[{t:"rhythm",l:"Pattern Lab"},{t:"lab",l:"Rhythm Lab"},{t:"poly",l:"Poly Trainer"}],
+ inton:[{t:"wheel",l:"Tuning Wheel"},{t:"ear",l:"Ear Training"}],
+ rec:[{t:"rec",l:"Audio Recorder"},{t:"video",l:"Video"}],
+ rep:[{t:"rep",l:"Repertoire"}],
+ sight:[{t:"sight",l:"Sight Reading"}]
+};
+const TAB_PARENT={rhythm:"rhythm",lab:"rhythm",poly:"rhythm",wheel:"inton",ear:"inton",rec:"rec",video:"rec",rep:"rep",sight:"sight"};
+const LAST_SUB={rhythm:"rhythm",inton:"wheel",rec:"rec",rep:"rep",sight:"sight"};
+function renderSubtabs(name){
+ const g=TAB_PARENT[name]||"rhythm",items=TAB_GROUPS[g]||[],box=$("subtabs");
+ LAST_SUB[g]=name;
+ document.querySelectorAll("#ttabs button").forEach(b=>b.classList.toggle("on",b.dataset.g===g));
+ if(items.length<=1){box.classList.add("hide");box.textContent="";return}
+ box.classList.remove("hide");box.textContent="";
+ items.forEach(it=>{const btn=document.createElement("button");btn.dataset.t=it.t;btn.textContent=it.l;btn.classList.toggle("on",it.t===name);btn.onclick=()=>setTab(it.t);box.appendChild(btn)});
+}
 function setTab(name){
  if(S&&S.trainer&&name!=="poly")stop();
  const was=activeTab;activeTab=name;
  $("labApp").classList.toggle("hide",name!=="lab");const sf=$("sightApp");sf.classList.toggle("hide",name!=="sight");
+ if($("repApp"))$("repApp").classList.toggle("hide",name!=="rep");
  if(name==="sight"&&!sf.getAttribute("src"))sf.src="sight.html";else if(was==="sight"&&name!=="sight")try{sf.contentWindow.stopAll()}catch(e){}
- document.querySelectorAll("#ttabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===name));
+ renderSubtabs(name);
  $("rhythmApp").style.display=name==="rhythm"?"":"none";
  $("inton").classList.toggle("hide",!(name==="wheel"||name==="ear"));
  $("polyTrainer").classList.toggle("hide",name!=="poly");
  $("recApp").classList.toggle("hide",name!=="rec"&&name!=="video");
  if(name==="wheel")INT.tab(1);else if(name==="ear")INT.tab(2);else INT.stopAll();
  if(name==="poly"){$("ptBpm").value=$("bpm").value;$("ptOff").value=$("ttOff").value;ptBuild()}
+ if(name==="rep"&&window.REP_DB)window.REP_DB.render();
  const isR=n=>n==="rec"||n==="video";
  if(isR(name)&&name!==was){AR.setVideo(name==="video");AR.tabOpen()}else if(!isR(name)&&isR(was)){AR.tabClose();if(was==="video")AR.setVideo(false)}
  renderWheel();window.scrollTo(0,0)}
-function cycleTab(){const o=["rhythm","wheel","ear","poly","rec","video"];setTab(o[(o.indexOf(activeTab)+1)%o.length])}
-document.querySelectorAll("#ttabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+function cycleTab(){const o=["rhythm","wheel","ear","poly","rec","video","rep"];setTab(o[(o.indexOf(activeTab)+1)%o.length])}
+document.querySelectorAll("#ttabs button").forEach(b=>b.onclick=()=>setTab(LAST_SUB[b.dataset.g]||b.dataset.g));
+renderSubtabs("rhythm");
 $("metroTop").onclick=toggleMetro;$("playTop").onclick=()=>AR.play();
 setInterval(()=>{const p=AR.state().playing;$("playTop").classList.toggle("on",p);$("playTop").textContent=p?"\u275A\u275A Pause":"\u25B6 Take"},200);
 /* tap Break = take one now; hold = break settings */
@@ -2431,11 +2536,11 @@ function masterKey(e){
  if(e.shiftKey&&e.code==="KeyB"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();if(!e.repeat)toggleBreak();return}
  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(altKeys(e)||AR.altKey(e)))return;
  if(AR.pedalKey(e))return;
- if(activeTab==="rhythm")keyHandler(e);else if(activeTab==="poly")ptKey(e);else if(activeTab==="rec"||activeTab==="video")AR.tabKey(e);else if(activeTab==="lab"){if(e.code==="Space"){e.preventDefault();toggleMetro()}else if(e.code==="Backquote")INT.keydown(e);else if(window.labKey)labKey(e)}else if(activeTab!=="sight"||e.code==="Backquote")INT.keydown(e)}
+ if(activeTab==="rhythm")keyHandler(e);else if(activeTab==="poly")ptKey(e);else if(activeTab==="rec"||activeTab==="video")AR.tabKey(e);else if(activeTab==="lab"){if(e.code==="Space"){e.preventDefault();toggleMetro()}else if(e.code==="Backquote")INT.keydown(e);else if(window.labKey)labKey(e)}else if(activeTab==="rep"){if(e.code==="Backquote")INT.keydown(e)}else if(activeTab!=="sight"||e.code==="Backquote")INT.keydown(e)}
 /* audio recorder: microphone first, uncompressed 24-bit WAV, automatic (sound triggered) and manual modes */
 const AR=(function(){
 const LS="rpl_rec2",LSK="rpl_reckeys3",LSN="rpl_recno";
-const C={mode:"auto",src:"mic",mic:"auto",startDb:-30,stopDb:-42,delay:2,loop:false,speed:1,pitch:true,autoplay:true,keep:20,pedalAll:false};
+const C={mode:"auto",src:"mic",mic:"auto",cam:"user",startDb:-30,stopDb:-42,delay:2,loop:false,speed:1,pitch:true,autoplay:true,keep:20,pedalAll:false};
 try{Object.assign(C,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(C))}catch(e){}};
 const SPEEDS=[0.25,0.33,0.4,0.5,0.6,0.7,0.75,0.8,0.9,1,1.1,1.25,1.5,2];
@@ -2489,9 +2594,10 @@ async function openInput(){
   const md=navigator.mediaDevices;
   if(!md||!md.getUserMedia){toast("No microphone access in this browser");return false}
   const base={echoCancellation:false,noiseSuppression:false,autoGainControl:false,voiceIsolation:false,channelCount:{ideal:2},sampleRate:{ideal:48000},sampleSize:{ideal:24}};
-  const get=id=>md.getUserMedia({audio:id?Object.assign({deviceId:{exact:id}},base):base,video:vid?{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30},facingMode:"user"}:false});
+  const vc=()=>!vid?false:C.cam&&C.cam.startsWith("dev:")?{deviceId:{exact:C.cam.slice(4)},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30},facingMode:{ideal:C.cam==="environment"?"environment":"user"}};
+  const get=(id,v)=>md.getUserMedia({audio:id?Object.assign({deviceId:{exact:id}},base):base,video:v});
   let id=await pickMicId(),err=null;
-  try{s=await get(id)}catch(e){err=e;if(id)try{s=await get(null);err=null}catch(e2){err=e2}}
+  try{s=await get(id,vc())}catch(e){err=e;if(vid)try{s=await get(id,{width:{ideal:1280},height:{ideal:720}});err=null}catch(e1){err=e1}if(!s&&id)try{s=await get(null,vc());err=null}catch(e2){err=e2}if(!s&&vid&&id)try{s=await get(null,{width:{ideal:1280},height:{ideal:720}});err=null}catch(e3){err=e3}}
   if(!s){if(tok===opTok)toast("Microphone unavailable"+(err&&err.name?": "+err.name:""));return tok===opTok?false:null}
   if(tok!==opTok){s.getTracks().forEach(t=>t.stop());return null}
   let tr=s.getAudioTracks()[0];set=tr.getSettings?tr.getSettings():{};
@@ -2621,9 +2727,19 @@ async function glassToggle(){
  stopAll();P.pause();
  await new Promise(r=>setTimeout(r,400)); /* let a take in progress finish saving */
  const k=++glTok;
- try{const g=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}}});
+ const vc=C.cam&&C.cam.startsWith("dev:")?{deviceId:{exact:C.cam.slice(4)},width:{ideal:1280},height:{ideal:720}}:{facingMode:{ideal:C.cam==="environment"?"environment":"user"},width:{ideal:1280},height:{ideal:720}};
+ try{let g;try{g=await navigator.mediaDevices.getUserMedia({video:vc})}catch(e1){g=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}}})}
   if(k!==glTok||!vid){g.getTracks().forEach(t=>t.stop());return}
   glass=g;$("arLive").srcObject=g;ui()}catch(e){toast("Camera unavailable")}}
+async function switchCam(){
+ let cams=[];try{cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput")}catch(e){}
+ const opts=["user","environment"];
+ if(cams.length>2){cams.slice(2).forEach(d=>{if(d.deviceId)opts.push("dev:"+d.deviceId)})}
+ const idx=opts.indexOf(C.cam);C.cam=opts[(idx+1)%opts.length];save();
+ const lbl=C.cam==="user"?"Front camera":C.cam==="environment"?"Back camera":"External camera";
+ if(glass){glassOff();await glassToggle();toast(lbl);return}
+ if(session&&phase!=="rec"&&P.paused){arm();toast(lbl);return}
+ ui();toast(phase==="rec"?lbl+" (active on next take)":lbl)}
 /* pitch graph (audio recorder) */
 let pgOn=false,pgSys="equal",pgPts=[],pgLive=[],pgClock=0,pgFill=0,pgStart=0,pgMid=69;
 try{pgOn=localStorage.getItem("practiceLabPitch")==="1";pgSys=localStorage.getItem("practiceLabSys")||"equal"}catch(e){}
@@ -2939,7 +3055,7 @@ function ui(){
  $("arSrc").disabled=vid;
  $("arVidBar").classList.toggle("hide",!vid);
  $("arLive").style.transform=P.style.transform=mirror?"scaleX(-1)":"";
- $("arMirror").classList.toggle("on",mirror);$("arFull").textContent=isFull()?"\u2715 Exit full screen":"\u26F6 Full screen";
+ $("arMirror").classList.toggle("on",mirror);if($("arCam"))$("arCam").textContent=C.cam==="environment"?"\uD83D\uDD04 Back":C.cam&&C.cam.startsWith("dev:")?"\uD83D\uDD04 Ext":"\uD83D\uDD04 Front";$("arFull").textContent=isFull()?"\u2715 Exit full screen":"\u26F6 Full screen";
  $("fsRec").textContent=phase==="idle"&&!session?"\u25CF Record":"\u25A0 Stop";$("fsPlay").textContent=playing?"\u275A\u275A Pause":"\u25B6 Play";$("fsAB").textContent=$("arAB").textContent;
  if(!tickT)tickT=setInterval(tick,50);tick()}
 let seeking=false;
@@ -2976,7 +3092,7 @@ document.querySelectorAll("#arModeSeg button").forEach(b=>b.onclick=()=>setMode(
 $("arSpeedSeg").innerHTML=SPEEDS.map(s=>`<button data-v="${s}">${s}\u00D7</button>`).join("");
 $("arSpeedSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setSpeed(+b.dataset.v)});
 $("fsRec").onclick=toggleRec;$("fsPlay").onclick=togglePlay;$("fsAB").onclick=abPress;$("fsToA").onclick=toA;$("arMirror").onclick=toggleMirror;$("arFull").onclick=()=>setFull(!isFull());
-$("arGlass").onclick=glassToggle;$("fsSeek").oninput=()=>{if(cur)P.currentTime=$("fsSeek").value/1000*cur.dur};
+$("arGlass").onclick=glassToggle;if($("arCam"))$("arCam").onclick=switchCam;$("fsSeek").oninput=()=>{if(cur)P.currentTime=$("fsSeek").value/1000*cur.dur};
 $("pgA4").onchange=()=>{const v=Math.max(400,Math.min(480,+$("pgA4").value||440));$("pgA4").value=$("a4").value=v;INT.retune();syncFromInt();pgDraw()};
 $("pgOn").onclick=pgToggle;pgTouch();$("pgPlay").onclick=()=>{if(session||stream)pgFreeze();else togglePlay()};$("pgAB").onclick=abPress;$("pgToA").onclick=toA;$("pgSys").onchange=()=>pgSet($("pgSys").value);$("pgRoot").onchange=()=>{$("root").value=$("pgRoot").value;INT.retune();pgDraw()};
 $("arAB").onclick=abPress;$("arToA").onclick=toA;$("arPlay").onclick=togglePlay;$("arLoop").onclick=toggleLoop;
@@ -3553,8 +3669,8 @@ function startRound(g){count();const d=day();if(g.solved===d)delete g.solved;g.d
  rArr=REP.log;rLen=rArr.length;rLast=rLen?!!rArr[rLen-1]:false;last=Date.now();keep();draw();ready()}
 function ding(){if(!S0.chime||typeof chime!=="function")return;const st=AR.state();if(st.session||st.phase!=="idle"||st.mic)return;chime()}
 function endRound(){count();const g=tracked(),R=S0.rot,d=day();if(!g)return;
- if(R.ans==="solved"){if(R.chk)g.done=true;g.solved=d;g.keepDay=""}
- else if(R.ans==="keep"){g.keepDay=d;delete g.solved}
+ if(R.ans==="solved"){if(R.chk)g.done=true;g.solved=d;g.keepDay="";if(g.repRef&&window.REP_DB)window.REP_DB.onSolved(g.repRef,R.chk)}
+ else if(R.ans==="keep"){g.keepDay=d;delete g.solved;if(g.repRef&&window.REP_DB)window.REP_DB.onKeep(g.repRef)}
  const nx=peekNext();S0.goal=0;
  if(nx){ding();startRound(nx);toast("Goal: "+(nx.text||"(no name)"))}
  else{S0.rot=newRot();keep();draw();ready();summary("All goals are solved for today")}
@@ -3564,9 +3680,9 @@ function answer(a){const g=tracked(),R=S0.rot;if(!g)return;R.ans=R.ans===a?"":a;
 let rArr=REP.log,rLen=rArr.length,rLast=rLen?!!rArr[rLen-1]:false;
 function reps(){const L=REP.log,g=tracked(),R=S0.rot,lastBad=L.length?!!L[L.length-1]:false,live=g&&run&&!rotPaused();
  if(L===rArr&&live){
-  if(L.length>rLen){for(let i=rLen;i<L.length;i++){const bad=!!L[i];R.log.push(bad);g[bad?"bad":"good"]=(g[bad?"bad":"good"]||0)+1}}
-  else if(L.length<rLen){for(let i=L.length;i<rLen&&R.log.length;i++){const bad=R.log.pop(),k=bad?"bad":"good";g[k]=Math.max(0,(g[k]||0)-1)}}
-  else if(L.length&&lastBad!==rLast&&R.log.length){const was=R.log[R.log.length-1];if(was!==lastBad){R.log[R.log.length-1]=lastBad;const a=was?"bad":"good",b=lastBad?"bad":"good";g[a]=Math.max(0,(g[a]||0)-1);g[b]=(g[b]||0)+1}}
+  if(L.length>rLen){for(let i=rLen;i<L.length;i++){const bad=!!L[i];R.log.push(bad);g[bad?"bad":"good"]=(g[bad?"bad":"good"]||0)+1;if(g.repRef&&window.REP_DB)window.REP_DB.logRep(g.repRef,bad?0:1,bad?1:0)}}
+  else if(L.length<rLen){for(let i=L.length;i<rLen&&R.log.length;i++){const bad=R.log.pop(),k=bad?"bad":"good";g[k]=Math.max(0,(g[k]||0)-1);if(g.repRef&&window.REP_DB)window.REP_DB.logRep(g.repRef,bad?0:-1,bad?-1:0)}}
+  else if(L.length&&lastBad!==rLast&&R.log.length){const was=R.log[R.log.length-1];if(was!==lastBad){R.log[R.log.length-1]=lastBad;const a=was?"bad":"good",b=lastBad?"bad":"good";g[a]=Math.max(0,(g[a]||0)-1);g[b]=(g[b]||0)+1;if(g.repRef&&window.REP_DB)window.REP_DB.logRep(g.repRef,lastBad?-1:1,lastBad?1:-1)}}
   if(g.kind==="reps"){const lim=limitOf(g,R.chk);if(R.log.length>=lim){if(R.over===null)R.over=R.el}else R.over=null}}
  rArr=L;rLen=L.length;rLast=lastBad}
 /* the get ready window and the line under the top bar */
@@ -3638,6 +3754,16 @@ function goals(){const L=$("sesGList");L.textContent="";
   X.textContent="Delete";r.append(i,I,t,T,D,X);L.append(r)});goalTimes()}
 function addGoal(){const i=$("sesNew"),v=i.value.trim();if(!v){i.focus();return}let id=1;S0.goals.forEach(g=>{if(g.id>=id)id=g.id+1});if(nk&&!(nn>=1)){$("sesNum").focus();return}S0.goals.push({id,text:v,sec:0,done:false,kind:nk,n:nk?nn:0,ups:0,good:0,bad:0});i.value="";keep();goals();draw()}
 $("sesAdd").onclick=addGoal;$("sesNew").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addGoal()}};
+if($("sesFromRep"))$("sesFromRep").onclick=()=>{if(window.REP_DB)window.REP_DB.openPicker()};
+window.sesLoadRep=(items,replace)=>{
+ count();if(replace){S0.goals=[];S0.goal=0;S0.rot=newRot()}
+ let id=1;S0.goals.forEach(g=>{if(g.id>=id)id=g.id+1});
+ const room=replace?5:Math.max(0,5-S0.goals.filter(g=>!g.done).length);
+ const take=items.slice(0,room);
+ take.forEach(it=>{S0.goals.push({id:id++,text:it.label,sec:0,done:false,kind:nk,n:nk?nn:0,ups:0,good:0,bad:0,repRef:it.ref})});
+ keep();goals();draw();ready();
+ toast(take.length?"Added "+take.length+" passage"+(take.length>1?"s":"")+" to session":"Session already has 5 active goals");
+};window.sesActiveCount=()=>S0.goals.filter(g=>!g.done).length;
 function set(on){count();if(!on&&run){pauseOn=true;pauseSec=0}else if(on){pauseOn=false;pauseSec=0}run=on;keep();draw()}
 setInterval(()=>{count();draw();keep()},1000);
 function reset(){count();undo={ses:S0.ses,run,g:JSON.stringify(S0.goals),goal:S0.goal,rot:JSON.stringify(S0.rot)};S0.ses=0;run=false;pauseOn=false;pauseSec=0;S0.goal=0;S0.rot=newRot();S0.goals.forEach(g=>{g.sec=0;g.done=false;g.ups=0;g.good=0;g.bad=0;g.keepDay="";delete g.solved});keep();goals();draw();ready();
@@ -3752,5 +3878,283 @@ try{$("mAcc").checked=localStorage.getItem("practiceLabAccent")!=="0"}catch(e){}
 $("mAcc").onchange=()=>{try{localStorage.setItem("practiceLabAccent",$("mAcc").checked?"1":"0")}catch(e){}};
 $("whRec").onclick=()=>AR.appRec();$("whTakes").onclick=()=>$("recPn").classList.remove("hide");
 setInterval(()=>{const on=AR.appOn();$("whRec").textContent=on?"\u25A0 Stop":"\u25CF Record audio";$("whRec").classList.toggle("on",on)},200);
+</script>
+<script>
+/* Repertoire database: pieces, optional movements, passages, tempo & weighted mastery, 5-item cross-piece Interleave Picker */
+(()=>{"use strict";
+const K="practiceLabRepertoire",MAX_PICK=5;
+const STAGES=[{k:"found",l:"Foundational"},{k:"dev",l:"Developing"},{k:"ready",l:"Performance Ready"}];
+const nextStage=k=>STAGES[(STAGES.findIndex(s=>s.k===k)+1)%STAGES.length].k;
+const stageLabel=k=>(STAGES.find(s=>s.k===k)||STAGES[0]).l;
+const today=()=>{const d=new Date();return d.toLocaleDateString("en-CA")};
+const daysSince=iso=>{if(!iso)return 999;const a=new Date(iso+"T00:00:00"),b=new Date(today()+"T00:00:00");return Math.max(0,Math.round((b-a)/86400000))};
+let DB={pieces:[]},openIds={};
+try{const raw=JSON.parse(localStorage.getItem(K)||"null");if(raw&&Array.isArray(raw.pieces))DB=raw}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(DB))}catch(e){}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* Weighted mastery: (Current BPM / Target BPM) * Clean Rep Rate when both exist */
+function passMastery(p){
+ const good=p.good||0,bad=p.bad||0,tot=good+bad;
+ const cur=+(p.curBpm||0),tgt=+(p.tgtBpm||0);
+ const hasTempo=tgt>0;
+ const tRatio=hasTempo?Math.min(1,Math.max(0,cur/tgt)):1;
+ if(tot>0){
+  const clean=good/tot;
+  return Math.round(Math.min(1,tRatio*clean)*100);
+ }
+ if(p.stage==="ready")return hasTempo?Math.round(tRatio*100):100;
+ if(p.stage==="dev")return hasTempo?Math.round(tRatio*50):50;
+ return hasTempo?Math.round(tRatio*20):0;
+}
+function readiness(p){
+ if(!p.last)return{l:"New",c:""};
+ const d=daysSince(p.last);
+ if(d===0)return{l:"Active",c:"act"};
+ if(d<=3)return{l:"Fresh",c:""};
+ return{l:"Due for review",c:"due"};
+}
+function allPassages(piece){
+ const out=[];
+ (piece.passages||[]).forEach(p=>out.push({p,mov:null}));
+ (piece.movements||[]).forEach(m=>(m.passages||[]).forEach(p=>out.push({p,mov:m})));
+ return out;
+}
+function avgMastery(list){return list.length?Math.round(list.reduce((a,x)=>a+passMastery(x),0)/list.length):0}
+function findPass(ref){
+ if(!ref)return null;
+ const pc=DB.pieces.find(x=>x.id===ref.pieceId);if(!pc)return null;
+ if(ref.movId){const mv=(pc.movements||[]).find(x=>x.id===ref.movId);return mv?(mv.passages||[]).find(x=>x.id===ref.passId)||null:null}
+ return (pc.passages||[]).find(x=>x.id===ref.passId)||null;
+}
+
+function mkEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+
+function renderPass(p,listArr,rerender){
+ const row=mkEl("div","repPass");
+ const top=mkEl("div","repPassTop");
+ const inp=document.createElement("input");inp.type="text";inp.value=p.title||"";inp.placeholder="Passage name, e.g. Bars 120-135";inp.maxLength=120;
+ inp.oninput=()=>{p.title=inp.value;save()};
+ const stBtn=mkEl("button","repStage "+(p.stage||"found"),stageLabel(p.stage));
+ stBtn.title="Tap to change stage";
+ stBtn.onclick=()=>{p.stage=nextStage(p.stage||"found");save();rerender()};
+ const rd=readiness(p);
+ const rdEl=mkEl("span","repReady "+rd.c,rd.l);
+ const del=mkEl("button","","Delete");
+ del.onclick=()=>{if(del.dataset.s){const i=listArr.indexOf(p);if(i>=0)listArr.splice(i,1);save();rerender()}else{del.dataset.s=1;del.textContent="Confirm";setTimeout(()=>{delete del.dataset.s;del.textContent="Delete"},3000)}};
+ top.append(inp,stBtn,rdEl,del);
+
+ const ctl=mkEl("div","repPassCtl");
+ /* Tempo tracker */
+ const tw=mkEl("span","repTempo");
+ tw.append(mkEl("span","","♩ "));
+ const ci=document.createElement("input");ci.type="number";ci.min=20;ci.max=300;ci.placeholder="Cur";ci.value=p.curBpm||"";ci.title="Current BPM";
+ const ti=document.createElement("input");ti.type="number";ti.min=20;ti.max=300;ti.placeholder="Tgt";ti.value=p.tgtBpm||"";ti.title="Target BPM";
+ ci.onchange=()=>{p.curBpm=Math.max(0,Math.min(300,+ci.value||0));save();rerender()};
+ ti.onchange=()=>{p.tgtBpm=Math.max(0,Math.min(300,+ti.value||0));save();rerender()};
+ const b2=mkEl("button","","+2"),b4=mkEl("button","","+4");
+ const bump=d=>{const base=+(p.curBpm||0)||60;p.curBpm=Math.min(300,base+d);p.last=today();save();rerender()};
+ b2.onclick=()=>bump(2);b4.onclick=()=>bump(4);
+ tw.append(ci,mkEl("span","","/"),ti,b2,b4);
+
+ const good=p.good||0,bad=p.bad||0,tot=good+bad,m=passMastery(p);
+ const repTxt=tot?Math.round(good/tot*100)+"% clean ("+good+"/"+tot+")":"No reps logged";
+ const bar=mkEl("span","repMiniBar"),fill=document.createElement("i");fill.style.width=m+"%";bar.appendChild(fill);
+ const mTxt=mkEl("b","",m+"%");
+ ctl.append(tw,mkEl("span","mut",repTxt),bar,mTxt);
+
+ row.append(top,ctl);
+ return row;
+}
+
+function render(){
+ const box=$("repList");if(!box)return;
+ box.textContent="";
+ if(!DB.pieces.length){
+  box.appendChild(mkEl("div","panel mut","No pieces in your library yet. Add a piece above (for example, Brahms Violin Concerto in D major) to begin tracking movements, passages, tempo, and precision."));
+  return;
+ }
+ DB.pieces.forEach(pc=>{
+  const card=mkEl("div","repCard");
+  const items=allPassages(pc),pct=avgMastery(items.map(x=>x.p));
+  const readyCnt=items.filter(x=>x.p.stage==="ready").length;
+  const dueCnt=items.filter(x=>readiness(x.p).c==="due").length;
+
+  const head=mkEl("div","repHead");
+  const tWrap=mkEl("div","repTitle");
+  tWrap.append(mkEl("span","",pc.title||"Untitled piece"));
+  if(pc.composer)tWrap.append(mkEl("span","repComp",pc.composer));
+  const isOpen=!!openIds[pc.id];
+  const tog=mkEl("button","",isOpen?"Collapse":"Open ("+items.length+")");
+  head.append(tWrap,tog);
+  head.onclick=e=>{if(e.target.tagName==="BUTTON")e.stopPropagation();openIds[pc.id]=!openIds[pc.id];render()};
+
+  const bw=mkEl("div","repBarWrap"),bar=mkEl("div","repBar"),fill=mkEl("div","repFill");
+  fill.style.width=pct+"%";bar.appendChild(fill);bw.append(bar,mkEl("span","repPct",pct+"%"));
+  const meta=mkEl("div","repMeta");
+  meta.append(mkEl("span","",items.length+" passage"+(items.length===1?"":"s")),mkEl("span","",readyCnt+" performance ready"));
+  if(dueCnt)meta.append(mkEl("span","",dueCnt+" due for review"));
+
+  const body=mkEl("div","repBody"+(isOpen?"":" hide"));
+  const acts=mkEl("div","repAct");
+  const addP=mkEl("button","primary","+ Passage");
+  addP.onclick=()=>{pc.passages=pc.passages||[];pc.passages.push({id:uid(),title:"",stage:"found",curBpm:0,tgtBpm:0,good:0,bad:0,last:""});openIds[pc.id]=true;save();render()};
+  const addM=mkEl("button","","+ Movement / Section");
+  addM.onclick=()=>{pc.movements=pc.movements||[];pc.movements.push({id:uid(),title:"Movement "+(pc.movements.length+1),passages:[]});openIds[pc.id]=true;save();render()};
+  const trn=mkEl("button","","Train in Session");
+  trn.onclick=()=>openPicker(pc.id);
+  const delP=mkEl("button","","Delete Piece");
+  delP.onclick=()=>{if(delP.dataset.s){DB.pieces=DB.pieces.filter(x=>x.id!==pc.id);save();render()}else{delP.dataset.s=1;delP.textContent="Tap again to delete";setTimeout(()=>{delete delP.dataset.s;delP.textContent="Delete Piece"},3000)}};
+  acts.append(addP,addM,trn,delP);
+  body.appendChild(acts);
+
+  /* Direct passages (flat piece) */
+  (pc.passages||[]).forEach(p=>body.appendChild(renderPass(p,pc.passages,render)));
+
+  /* Optional movements */
+  (pc.movements||[]).forEach(mv=>{
+   const mb=mkEl("div","repMov");
+   const mh=mkEl("div","repMovH");
+   const mi=document.createElement("input");mi.type="text";mi.value=mv.title||"";mi.placeholder="Movement or section name";mi.maxLength=100;
+   mi.oninput=()=>{mv.title=mi.value;save()};
+   const mpct=avgMastery(mv.passages||[]);
+   const mAdd=mkEl("button","","+ Passage");
+   mAdd.onclick=()=>{mv.passages=mv.passages||[];mv.passages.push({id:uid(),title:"",stage:"found",curBpm:0,tgtBpm:0,good:0,bad:0,last:""});save();render()};
+   const mDel=mkEl("button","","Delete");
+   mDel.onclick=()=>{if(mDel.dataset.s){pc.movements=pc.movements.filter(x=>x.id!==mv.id);save();render()}else{mDel.dataset.s=1;mDel.textContent="Confirm";setTimeout(()=>{delete mDel.dataset.s;mDel.textContent="Delete"},3000)}};
+   mh.append(mi,mkEl("b","",mpct+"%"),mAdd,mDel);
+   const mbw=mkEl("div","repBar"),mbf=mkEl("div","repFill");mbf.style.width=mpct+"%";mbw.appendChild(mbf);
+   mb.append(mh,mbw);
+   (mv.passages||[]).forEach(p=>mb.appendChild(renderPass(p,mv.passages,render)));
+   body.appendChild(mb);
+  });
+
+  card.append(head,bw,meta,body);
+  box.appendChild(card);
+ });
+}
+
+function addPiece(){
+ const ti=$("repNewTitle"),ci=$("repNewComp"),t=ti.value.trim();
+ if(!t){ti.focus();return}
+ const pc={id:uid(),title:t,composer:ci.value.trim(),passages:[],movements:[]};
+ DB.pieces.unshift(pc);openIds[pc.id]=true;ti.value="";ci.value="";save();render();toast("Added "+t);
+}
+if($("repAddBtn"))$("repAddBtn").onclick=addPiece;
+if($("repNewTitle"))$("repNewTitle").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addPiece()}};
+
+/* Backup & Import JSON */
+if($("repExport"))$("repExport").onclick=()=>{
+ const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="practice-lab-repertoire-"+today()+".json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+if($("repImportBtn"))$("repImportBtn").onclick=()=>$("repImportFile").click();
+if($("repImportFile"))$("repImportFile").onchange=e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{try{const j=JSON.parse(r.result);if(j&&Array.isArray(j.pieces)){DB=j;save();render();toast("Imported "+DB.pieces.length+" pieces")}else toast("Invalid repertoire file")}catch(err){toast("Could not read JSON")}};
+ r.readAsText(f);e.target.value="";
+};
+
+/* 5-Item Cross-Piece Interleave Picker */
+let picked=[],filterPiece=null;
+const keyOf=ref=>ref.pieceId+"|"+(ref.movId||"")+"|"+ref.passId;
+function drawPicker(){
+ const body=$("rpBody"),cnt=$("rpCount");
+ body.textContent="";
+ cnt.textContent="Selected: "+picked.length+" / "+MAX_PICK;
+ cnt.classList.toggle("full",picked.length>=MAX_PICK);
+ const pcs=filterPiece?DB.pieces.filter(p=>p.id===filterPiece):DB.pieces;
+ if(!pcs.length){body.appendChild(mkEl("div","mut","No pieces in Repertoire yet. Add pieces on the Repertoire tab first."));return}
+ if(filterPiece){
+  const allBtn=mkEl("button","","Show all pieces (mix across library)");
+  allBtn.style.marginTop="6px";
+  allBtn.onclick=()=>{filterPiece=null;drawPicker()};
+  body.appendChild(allBtn);
+ }
+ pcs.forEach(pc=>{
+  const items=allPassages(pc);if(!items.length)return;
+  const wrap=mkEl("div","rpPiece");
+  wrap.appendChild(mkEl("b","",pc.title+(pc.composer?" — "+pc.composer:"")));
+  items.forEach(({p,mov})=>{
+   const ref={pieceId:pc.id,movId:mov?mov.id:null,passId:p.id},k=keyOf(ref);
+   const on=picked.some(x=>keyOf(x.ref)===k);
+   const row=mkEl("label","rpItem");
+   const cb=document.createElement("input");cb.type="checkbox";cb.checked=on;cb.disabled=!on&&picked.length>=MAX_PICK;
+   const lbl=pc.title+(mov?" · "+mov.title:"")+" — "+(p.title||"Passage");
+   cb.onchange=()=>{
+    if(cb.checked){if(picked.length<MAX_PICK)picked.push({label:lbl,ref})}
+    else picked=picked.filter(x=>keyOf(x.ref)!==k);
+    drawPicker();
+   };
+   const m=passMastery(p),rd=readiness(p);
+   const info=mkEl("span","",""+(mov?mov.title+" · ":"")+(p.title||"Untitled")+" ");
+   info.style.flex="1";
+   const tag=mkEl("span","mut",m+"% · "+stageLabel(p.stage)+(p.tgtBpm?" · ♩"+(p.curBpm||0)+"/"+p.tgtBpm:"")+" · "+rd.l);
+   tag.style.fontSize="12px";
+   row.append(cb,info,tag);
+   wrap.appendChild(row);
+  });
+  body.appendChild(wrap);
+ });
+ const curAct=window.sesActiveCount?window.sesActiveCount():0;
+ $("rpAppend").disabled=!picked.length||curAct+picked.length>MAX_PICK;
+ $("rpAppend").title=curAct+picked.length>MAX_PICK?"Adding these would exceed 5 active goals in the rotation":"";
+ $("rpReplace").disabled=!picked.length;
+}
+function openPicker(pieceId){
+ filterPiece=pieceId||null;picked=[];
+ $("repPick").classList.remove("hide");
+ drawPicker();
+}
+if($("rpAuto"))$("rpAuto").onclick=()=>{
+ const pcs=filterPiece?DB.pieces.filter(p=>p.id===filterPiece):DB.pieces;
+ const cands=[];
+ pcs.forEach(pc=>allPassages(pc).forEach(({p,mov})=>{
+  const ref={pieceId:pc.id,movId:mov?mov.id:null,passId:p.id};
+  const lbl=pc.title+(mov?" · "+mov.title:"")+" — "+(p.title||"Passage");
+  const score=passMastery(p)-(readiness(p).c==="due"?25:0);
+  cands.push({label:lbl,ref,score});
+ }));
+ cands.sort((a,b)=>a.score-b.score);
+ picked=cands.slice(0,MAX_PICK).map(({label,ref})=>({label,ref}));
+ drawPicker();
+};
+if($("rpClear"))$("rpClear").onclick=()=>{picked=[];drawPicker()};
+if($("rpClose"))$("rpClose").onclick=()=>$("repPick").classList.add("hide");
+if($("rpReplace"))$("rpReplace").onclick=()=>{if(!picked.length)return;if(window.sesLoadRep)window.sesLoadRep(picked,true);$("repPick").classList.add("hide");$("sesSh").classList.remove("hide")};
+if($("rpAppend"))$("rpAppend").onclick=()=>{if(!picked.length)return;if(window.sesLoadRep)window.sesLoadRep(picked,false);$("repPick").classList.add("hide");$("sesSh").classList.remove("hide")};
+
+window.REP_DB={
+ render,
+ openPicker,
+ passMastery,
+ get:()=>DB,
+ logRep(ref,dg,db){
+  const p=findPass(ref);if(!p)return;
+  p.good=Math.max(0,(p.good||0)+dg);
+  p.bad=Math.max(0,(p.bad||0)+db);
+  p.last=today();
+  save();
+  if(!$("repApp").classList.contains("hide"))render();
+ },
+ onSolved(ref,wasCheck){
+  const p=findPass(ref);if(!p)return;
+  p.last=today();
+  if(wasCheck)p.stage="ready";
+  else if(p.stage==="found")p.stage="dev";
+  save();
+  if(!$("repApp").classList.contains("hide"))render();
+ },
+ onKeep(ref){
+  const p=findPass(ref);if(!p)return;
+  p.last=today();
+  save();
+  if(!$("repApp").classList.contains("hide"))render();
+ }
+};
+render();
+})();
 </script>
 </body></html>
