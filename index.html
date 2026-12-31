@@ -395,6 +395,15 @@ html.vfs{overflow:hidden}
 .repTempo button{padding:3px 7px;font-size:12px;min-height:28px}
 .repMiniBar{width:84px;height:7px;background:#262b35;border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle}
 .repMiniBar i{display:block;height:100%;background:linear-gradient(90deg,#2e8555,#c8a24b)}
+.repBarIn{flex:0 0 78px!important;width:78px!important;min-width:0!important;text-align:center}
+.repAsp{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.repAspB{padding:4px 10px;border-radius:14px;font-size:12px;min-height:30px;background:#1a1e26;border:1px solid var(--line);color:var(--mut)}
+.repAspB.on{background:#173024;border-color:#3b9466;color:#9ef0c2;font-weight:600}
+.repPass.allok{border-color:#3b9466;background:#12201a}
+.repQ{font-weight:600}
+.repQ.on{background:#173024;border-color:#3b9466;color:#9ef0c2}
+.repMovT{min-width:38px;font-size:15px}
+.repMovN{font-size:12px;color:var(--mut)}
 /* Repertoire Interleave Picker modal */
 #repPick{position:fixed;inset:0;z-index:190;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
 #repPick.hide{display:none}
@@ -3658,6 +3667,7 @@ function pickGoal(list,lastId,d,rnd){let c=list.filter(g=>!g.done&&g.solved!==d)
  const w=c.map(g=>weightOf(g,d));let r=(rnd===undefined?Math.random():rnd)*w.reduce((a,b)=>a+b,0);
  for(let i=0;i<c.length;i++){r-=w[i];if(r<0)return c[i].id}return c[c.length-1].id}
 window.sesPick=pickGoal;window.sesWeight=weightOf;
+const focusOf=g=>g&&g.repRef&&window.REP_DB&&window.REP_DB.focus?window.REP_DB.focus(g.repRef):"";
 const limText=g=>g.kind==="time"?g.n+" min":g.kind==="reps"?g.n+" attempts":"no limit";
 function peekNext(){const g=tracked(),R=S0.rot,d=day(),gone=R.ans==="solved"&&g?g.id:0,list=S0.goals.filter(x=>x.id!==gone);
  const c=list.filter(x=>!x.done&&x.solved!==d),ok=c.find(x=>x.id===R.next);
@@ -3672,7 +3682,7 @@ function endRound(){count();const g=tracked(),R=S0.rot,d=day();if(!g)return;
  if(R.ans==="solved"){if(R.chk)g.done=true;g.solved=d;g.keepDay="";if(g.repRef&&window.REP_DB)window.REP_DB.onSolved(g.repRef,R.chk)}
  else if(R.ans==="keep"){g.keepDay=d;delete g.solved;if(g.repRef&&window.REP_DB)window.REP_DB.onKeep(g.repRef)}
  const nx=peekNext();S0.goal=0;
- if(nx){ding();startRound(nx);toast("Goal: "+(nx.text||"(no name)"))}
+ if(nx){ding();startRound(nx);toast("Goal: "+(nx.text||"(no name)")+focusOf(nx))}
  else{S0.rot=newRot();keep();draw();ready();summary("All goals are solved for today")}
  if(!$("sesSh").classList.contains("hide"))goals()}
 function answer(a){const g=tracked(),R=S0.rot;if(!g)return;R.ans=R.ans===a?"":a;if(R.ans&&g.kind!=="time")endRound();else{keep();ready()}}
@@ -3710,7 +3720,7 @@ function summary(title){count();$("ssT").textContent=title||"Session summary";co
  $("sesSh").classList.add("hide");$("sesSum").classList.remove("hide")}
 $("ssX").onclick=()=>$("sesSum").classList.add("hide");
 $("sesFin").onclick=()=>{count();S0.goal=0;S0.rot=newRot();run=false;pauseOn=false;pauseSec=0;keep();draw();ready();summary()};
-$("sesRot").onclick=()=>{const id=pickGoal(S0.goals,tracked()?S0.goal:S0.last,day()),g=S0.goals.find(x=>x.id===id);if(!g){toast(S0.goals.length?"No goals left for today":"Add a goal first");return}startRound(g);goals();toast("Goal: "+(g.text||"(no name)"))};
+$("sesRot").onclick=()=>{const id=pickGoal(S0.goals,tracked()?S0.goal:S0.last,day()),g=S0.goals.find(x=>x.id===id);if(!g){toast(S0.goals.length?"No goals left for today":"Add a goal first");return}startRound(g);goals();toast("Goal: "+(g.text||"(no name)")+focusOf(g))};
 $("sesChime").checked=!!S0.chime;$("sesChime").onchange=()=>{S0.chime=$("sesChime").checked;keep()};
 function toggleGoalPause(){const g=tracked();if(!g){$("sesSh").classList.remove("hide");goals();draw();return}count();S0.rot.paused=!S0.rot.paused;keep();ready();toast(S0.rot.paused?"Goal paused (session keeps running)":"Goal resumed")}
 $("gNow").onclick=toggleGoalPause;if($("fsGoal"))$("fsGoal").onclick=toggleGoalPause;
@@ -3727,7 +3737,7 @@ const keep=()=>{try{localStorage.setItem(K,JSON.stringify(S0))}catch(e){}};
 const day=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString("en-CA")};
 const clock=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s%60).padStart(2,"0")};
 window.sesOn=()=>run&&S0.act!=="Rest";window.sesResting=()=>run&&S0.act==="Rest";
-function count(){const now=Date.now(),s=last?(now-last)/1000:0;if(run){const d=day();(S0.log[d]||(S0.log[d]={}));S0.log[d][S0.act]=(S0.log[d][S0.act]||0)+s;S0.ses+=s;const g=tracked();if(g&&!rotPaused()){g.sec+=s;S0.rot.el+=s}}else if(pauseOn){pauseSec+=s}last=now}
+function count(){const now=Date.now(),s=last?(now-last)/1000:0;if(run){const d=day();(S0.log[d]||(S0.log[d]={}));S0.log[d][S0.act]=(S0.log[d][S0.act]||0)+s;S0.ses+=s;const g=tracked();if(g&&!rotPaused()){g.sec+=s;S0.rot.el+=s;if(s>0&&g.repRef&&window.REP_DB&&window.REP_DB.logTime)window.REP_DB.logTime(g.repRef,s)}}else if(pauseOn){pauseSec+=s}last=now}
 function draw(){const b=$("sesBtn");b.textContent=pauseOn?"\u23F8 Rest "+clock(pauseSec):"\u23F1 "+clock(S0.ses);b.classList.toggle("on",run);b.classList.toggle("paused",!run&&pauseOn);
  if($("sesSh").classList.contains("hide"))return;
  const tg=tracked();$("sesTot").textContent="Session "+clock(S0.ses)+" \u00B7 "+S0.act+(tg&&tg.text?" \u00B7 "+tg.text:"")+(run?"":pauseOn?" (paused \u00B7 rest "+clock(pauseSec)+")":" (paused)");goalTimes();
@@ -3739,7 +3749,7 @@ function goalTimes(){const tg=tracked();let tot=0;S0.goals.forEach(g=>tot+=g.sec
  [...$("sesGList").children].forEach(r=>{const g=S0.goals.find(x=>x.id===+r.dataset.id);if(!g)return;
   r.classList.toggle("trk",g===tg);r.classList.toggle("done",!!g.done);r.querySelector("b").textContent=clock(g.sec);
   {const d=day(),n=(g.good||0)+(g.bad||0);r.classList.toggle("solved",g.solved===d&&!g.done);
-   r.querySelector(".gI").textContent=limText(g)+(g.ups?" \u00B7 came up "+g.ups+"\u00D7":"")+(n?" \u00B7 "+Math.round((g.good||0)/n*100)+"% clean of "+n:"")+(g.done?"":g.solved===d?" \u00B7 \u2713 solved today, back tomorrow for a quick check":isCheck(g,d)?" \u00B7 quick check due":g.keepDay===d?" \u00B7 keep coming":"")}
+   r.querySelector(".gI").textContent=limText(g)+focusOf(g)+(g.ups?" \u00B7 came up "+g.ups+"\u00D7":"")+(n?" \u00B7 "+Math.round((g.good||0)/n*100)+"% clean of "+n:"")+(g.done?"":g.solved===d?" \u00B7 \u2713 solved today, back tomorrow for a quick check":isCheck(g,d)?" \u00B7 quick check due":g.keepDay===d?" \u00B7 keep coming":"")}
   r.querySelector(".gT").textContent=g===tg?(run?"\u23F8 Tracking":"\u23F8 Paused"):"\u25B6 Track time";r.querySelector(".gT").disabled=!!g.done;
   r.querySelector(".gD").textContent=g.done?"\u2713 Done":"Done"});
  $("sesGSum").textContent=S0.goals.length?"\u00B7 "+clock(tot)+" on goals \u00B7 "+S0.goals.filter(g=>g.done).length+"/"+S0.goals.length+" done":""}
@@ -3764,6 +3774,17 @@ window.sesLoadRep=(items,replace)=>{
  keep();goals();draw();ready();
  toast(take.length?"Added "+take.length+" passage"+(take.length>1?"s":"")+" to session":"Session already has 5 active goals");
 };window.sesActiveCount=()=>S0.goals.filter(g=>!g.done).length;
+/* one passage straight from the Repertoire tab: tap again to take it out; never more than 5 active goals */
+const sameRef=(a,b)=>!!a&&!!b&&a.pieceId===b.pieceId&&(a.movId||"")===(b.movId||"")&&a.passId===b.passId;
+window.sesHasRep=ref=>S0.goals.some(g=>!g.done&&sameRef(g.repRef,ref));
+window.sesQueueRep=it=>{count();const cur=S0.goals.find(g=>!g.done&&sameRef(g.repRef,it.ref));
+ if(cur){S0.goals=S0.goals.filter(x=>x!==cur);if(S0.goal===cur.id){S0.goal=0;S0.rot=newRot()}keep();goals();draw();ready();toast("Removed from the session queue");return}
+ const act=S0.goals.filter(g=>!g.done).length;
+ if(act>=5){toast("Session queue full (5/5). Complete or remove a goal before adding another.");return}
+ const old=S0.goals.find(g=>sameRef(g.repRef,it.ref));
+ if(old){old.done=false;old.text=it.label}
+ else{let id=1;S0.goals.forEach(g=>{if(g.id>=id)id=g.id+1});S0.goals.push({id,text:it.label,sec:0,done:false,kind:nk,n:nk?nn:0,ups:0,good:0,bad:0,repRef:it.ref})}
+ keep();goals();draw();ready();toast("Added to the session queue ("+(act+1)+"/5)")};
 function set(on){count();if(!on&&run){pauseOn=true;pauseSec=0}else if(on){pauseOn=false;pauseSec=0}run=on;keep();draw()}
 setInterval(()=>{count();draw();keep()},1000);
 function reset(){count();undo={ses:S0.ses,run,g:JSON.stringify(S0.goals),goal:S0.goal,rot:JSON.stringify(S0.rot)};S0.ses=0;run=false;pauseOn=false;pauseSec=0;S0.goal=0;S0.rot=newRot();S0.goals.forEach(g=>{g.sec=0;g.done=false;g.ups=0;g.good=0;g.bad=0;g.keepDay="";delete g.solved});keep();goals();draw();ready();
@@ -3888,9 +3909,22 @@ const nextStage=k=>STAGES[(STAGES.findIndex(s=>s.k===k)+1)%STAGES.length].k;
 const stageLabel=k=>(STAGES.find(s=>s.k===k)||STAGES[0]).l;
 const today=()=>{const d=new Date();return d.toLocaleDateString("en-CA")};
 const daysSince=iso=>{if(!iso)return 999;const a=new Date(iso+"T00:00:00"),b=new Date(today()+"T00:00:00");return Math.max(0,Math.round((b-a)/86400000))};
-let DB={pieces:[]},openIds={};
-try{const raw=JSON.parse(localStorage.getItem(K)||"null");if(raw&&Array.isArray(raw.pieces))DB=raw}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(DB))}catch(e){}};
+let DB={pieces:[]},openIds={},live=[],dirty=false;
+const ASP=[["int","Intonation"],["bow","Bow distribution"],["pul","Pulse"],["men","Mental clarity"]];
+const aspDone=p=>ASP.filter(a=>p.asp&&p.asp[a[0]]).length;
+const dur=s=>{s=Math.floor(s||0);const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h?h+"h "+m+"m":m?m+"m":s?s+"s":"0m"};
+/* score order: passages with a bar number first, by bar; the rest keep the order they were added in */
+const barNum=p=>{const m=String(p.bar||"").match(/\d+/g);return m?[+m[0],m[1]?+m[1]:+m[0]]:null};
+function sortPass(arr){const ix=new Map(arr.map((p,i)=>[p,i]));arr.sort((a,b)=>{const x=barNum(a),y=barNum(b);if(x&&y)return x[0]-y[0]||x[1]-y[1]||ix.get(a)-ix.get(b);if(x)return -1;if(y)return 1;return ix.get(a)-ix.get(b)})}
+const sortAll=()=>DB.pieces.forEach(pc=>{sortPass(pc.passages=pc.passages||[]);(pc.movements=pc.movements||[]).forEach(m=>sortPass(m.passages=m.passages||[]))});
+const passName=p=>(p.title||"Passage")+(p.bar?" (bar "+p.bar+")":"");
+const labelOf=(pc,mov,p)=>pc.title+(mov?" \u00B7 "+mov.title:"")+" \u2014 "+passName(p);
+const sumOf=list=>{let sec=0,good=0,bad=0;list.forEach(p=>{sec+=p.sec||0;good+=p.good||0;bad+=p.bad||0});return{sec,good,bad}};
+const repsTxt=t=>{const n=t.good+t.bad;return n?n+" reps ("+Math.round(t.good/n*100)+"% clean)":"no reps yet"};
+try{const raw=JSON.parse(localStorage.getItem(K)||"null");if(raw&&Array.isArray(raw.pieces)){DB=raw;sortAll()}}catch(e){}
+const save=()=>{dirty=false;try{localStorage.setItem(K,JSON.stringify(DB))}catch(e){}};
+setInterval(()=>{if(dirty)save()},5000);addEventListener("pagehide",()=>{if(dirty)save()});
+setInterval(()=>{if(!$("repApp").classList.contains("hide"))live.forEach(f=>f())},1000);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* Weighted mastery: (Current BPM / Target BPM) * Clean Rep Rate when both exist */
@@ -3903,9 +3937,9 @@ function passMastery(p){
   const clean=good/tot;
   return Math.round(Math.min(1,tRatio*clean)*100);
  }
- if(p.stage==="ready")return hasTempo?Math.round(tRatio*100):100;
- if(p.stage==="dev")return hasTempo?Math.round(tRatio*50):50;
- return hasTempo?Math.round(tRatio*20):0;
+ /* no reps logged yet: the stage or the focus areas already secured, whichever is further */
+ const st=p.stage==="ready"?1:p.stage==="dev"?.5:hasTempo?.2:0;
+ return Math.round(tRatio*Math.max(st,aspDone(p)/4)*100);
 }
 function readiness(p){
  if(!p.last)return{l:"New",c:""};
@@ -3930,8 +3964,11 @@ function findPass(ref){
 
 function mkEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 
-function renderPass(p,listArr,rerender){
- const row=mkEl("div","repPass");
+function renderPass(p,listArr,rerender,pc,mv){
+ const row=mkEl("div","repPass"+(aspDone(p)===4?" allok":""));
+ const bi=document.createElement("input");bi.type="text";bi.className="repBarIn";bi.value=p.bar||"";bi.placeholder="Bar";bi.maxLength=16;
+ bi.title="Bar number or range, e.g. 120 or 120-135. Passages are kept in score order.";bi.setAttribute("aria-label","Bar number");
+ bi.onchange=()=>{p.bar=bi.value.trim();sortPass(listArr);save();rerender()};
  const top=mkEl("div","repPassTop");
  const inp=document.createElement("input");inp.type="text";inp.value=p.title||"";inp.placeholder="Passage name, e.g. Bars 120-135";inp.maxLength=120;
  inp.oninput=()=>{p.title=inp.value;save()};
@@ -3942,7 +3979,13 @@ function renderPass(p,listArr,rerender){
  const rdEl=mkEl("span","repReady "+rd.c,rd.l);
  const del=mkEl("button","","Delete");
  del.onclick=()=>{if(del.dataset.s){const i=listArr.indexOf(p);if(i>=0)listArr.splice(i,1);save();rerender()}else{del.dataset.s=1;del.textContent="Confirm";setTimeout(()=>{delete del.dataset.s;del.textContent="Delete"},3000)}};
- top.append(inp,stBtn,rdEl,del);
+ const ref={pieceId:pc.id,movId:mv?mv.id:null,passId:p.id};
+ const q=mkEl("button","repQ","+ Queue");
+ q.title="Add this passage to the session's interleaved practice (5 at most). Tap again to take it out.";
+ const qd=()=>{const on=!!(window.sesHasRep&&window.sesHasRep(ref));q.textContent=on?"\u2713 In queue":"+ Queue";q.classList.toggle("on",on)};
+ q.onclick=()=>{if(window.sesQueueRep)window.sesQueueRep({label:labelOf(pc,mv,p),ref});qd()};
+ live.push(qd);
+ top.append(bi,inp,stBtn,rdEl,q,del);
 
  const ctl=mkEl("div","repPassCtl");
  /* Tempo tracker */
@@ -3961,15 +4004,21 @@ function renderPass(p,listArr,rerender){
  const repTxt=tot?Math.round(good/tot*100)+"% clean ("+good+"/"+tot+")":"No reps logged";
  const bar=mkEl("span","repMiniBar"),fill=document.createElement("i");fill.style.width=m+"%";bar.appendChild(fill);
  const mTxt=mkEl("b","",m+"%");
- ctl.append(tw,mkEl("span","mut",repTxt),bar,mTxt);
+ const tS=mkEl("span","mut","");live.push(()=>{tS.textContent="\u23F1 "+dur(p.sec)});
+ ctl.append(tw,tS,mkEl("span","mut",repTxt),bar,mTxt);
+ /* focus areas: tick each one once it is secure; all four make the passage Performance Ready */
+ const ar=mkEl("div","repAsp");
+ ASP.forEach(([k,l])=>{const on=!!(p.asp&&p.asp[k]),b=mkEl("button","repAspB"+(on?" on":""),(on?"\u2713 ":"")+l);b.setAttribute("aria-pressed",on?"true":"false");
+  b.onclick=()=>{p.asp=p.asp||{};const was=aspDone(p)===4;p.asp[k]=!p.asp[k];if(aspDone(p)===4)p.stage="ready";else if(was&&p.stage==="ready")p.stage="dev";save();rerender()};
+  ar.append(b)});
 
- row.append(top,ctl);
+ row.append(top,ctl,ar);
  return row;
 }
 
 function render(){
  const box=$("repList");if(!box)return;
- box.textContent="";
+ box.textContent="";live=[];
  if(!DB.pieces.length){
   box.appendChild(mkEl("div","panel mut","No pieces in your library yet. Add a piece above (for example, Brahms Violin Concerto in D major) to begin tracking movements, passages, tempo, and precision."));
   return;
@@ -3994,6 +4043,7 @@ function render(){
   const meta=mkEl("div","repMeta");
   meta.append(mkEl("span","",items.length+" passage"+(items.length===1?"":"s")),mkEl("span","",readyCnt+" performance ready"));
   if(dueCnt)meta.append(mkEl("span","",dueCnt+" due for review"));
+  {const ts=mkEl("span","",""),tot=sumOf(items.map(x=>x.p));live.push(()=>{ts.textContent="\u23F1 "+dur(sumOf(items.map(x=>x.p)).sec)+" logged"});meta.append(ts,mkEl("span","",repsTxt(tot)))}
 
   const body=mkEl("div","repBody"+(isOpen?"":" hide"));
   const acts=mkEl("div","repAct");
@@ -4005,11 +4055,14 @@ function render(){
   trn.onclick=()=>openPicker(pc.id);
   const delP=mkEl("button","","Delete Piece");
   delP.onclick=()=>{if(delP.dataset.s){DB.pieces=DB.pieces.filter(x=>x.id!==pc.id);save();render()}else{delP.dataset.s=1;delP.textContent="Tap again to delete";setTimeout(()=>{delete delP.dataset.s;delP.textContent="Delete Piece"},3000)}};
-  acts.append(addP,addM,trn,delP);
+  acts.append(addP,addM,trn);
+  if((pc.movements||[]).length){const anyOpen=pc.movements.some(m=>!m.closed),ca=mkEl("button","",anyOpen?"Collapse all":"Expand all");
+   ca.onclick=()=>{pc.movements.forEach(m=>m.closed=anyOpen);save();render()};acts.append(ca)}
+  acts.append(delP);
   body.appendChild(acts);
 
   /* Direct passages (flat piece) */
-  (pc.passages||[]).forEach(p=>body.appendChild(renderPass(p,pc.passages,render)));
+  (pc.passages||[]).forEach(p=>body.appendChild(renderPass(p,pc.passages,render,pc,null)));
 
   /* Optional movements */
   (pc.movements||[]).forEach(mv=>{
@@ -4019,19 +4072,24 @@ function render(){
    mi.oninput=()=>{mv.title=mi.value;save()};
    const mpct=avgMastery(mv.passages||[]);
    const mAdd=mkEl("button","","+ Passage");
-   mAdd.onclick=()=>{mv.passages=mv.passages||[];mv.passages.push({id:uid(),title:"",stage:"found",curBpm:0,tgtBpm:0,good:0,bad:0,last:""});save();render()};
+   mAdd.onclick=()=>{mv.closed=false;mv.passages=mv.passages||[];mv.passages.push({id:uid(),title:"",stage:"found",curBpm:0,tgtBpm:0,good:0,bad:0,last:""});save();render()};
    const mDel=mkEl("button","","Delete");
    mDel.onclick=()=>{if(mDel.dataset.s){pc.movements=pc.movements.filter(x=>x.id!==mv.id);save();render()}else{mDel.dataset.s=1;mDel.textContent="Confirm";setTimeout(()=>{delete mDel.dataset.s;mDel.textContent="Delete"},3000)}};
-   mh.append(mi,mkEl("b","",mpct+"%"),mAdd,mDel);
+   const mn=(mv.passages||[]).length,mt=mkEl("button","repMovT",mv.closed?"\u25B8":"\u25BE");
+   mt.title=mv.closed?"Open this movement":"Close this movement";mt.setAttribute("aria-expanded",mv.closed?"false":"true");mt.setAttribute("aria-label",mt.title);
+   mt.onclick=()=>{mv.closed=!mv.closed;save();render()};
+   const ms=mkEl("span","repMovN","");live.push(()=>{const t=sumOf(mv.passages||[]);ms.textContent=mn+" passage"+(mn===1?"":"s")+" \u00B7 \u23F1 "+dur(t.sec)+" \u00B7 "+repsTxt(t)});
+   mh.append(mt,mi,mkEl("b","",mpct+"%"),mAdd,mDel);
    const mbw=mkEl("div","repBar"),mbf=mkEl("div","repFill");mbf.style.width=mpct+"%";mbw.appendChild(mbf);
-   mb.append(mh,mbw);
-   (mv.passages||[]).forEach(p=>mb.appendChild(renderPass(p,mv.passages,render)));
+   mb.append(mh,mbw,ms);
+   if(!mv.closed)(mv.passages||[]).forEach(p=>mb.appendChild(renderPass(p,mv.passages,render,pc,mv)));
    body.appendChild(mb);
   });
 
   card.append(head,bw,meta,body);
   box.appendChild(card);
  });
+ live.forEach(f=>f());
 }
 
 function addPiece(){
@@ -4053,7 +4111,7 @@ if($("repImportBtn"))$("repImportBtn").onclick=()=>$("repImportFile").click();
 if($("repImportFile"))$("repImportFile").onchange=e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  const r=new FileReader();
- r.onload=()=>{try{const j=JSON.parse(r.result);if(j&&Array.isArray(j.pieces)){DB=j;save();render();toast("Imported "+DB.pieces.length+" pieces")}else toast("Invalid repertoire file")}catch(err){toast("Could not read JSON")}};
+ r.onload=()=>{try{const j=JSON.parse(r.result);if(j&&Array.isArray(j.pieces)){DB=j;sortAll();save();render();toast("Imported "+DB.pieces.length+" pieces")}else toast("Invalid repertoire file")}catch(err){toast("Could not read JSON")}};
  r.readAsText(f);e.target.value="";
 };
 
@@ -4082,14 +4140,14 @@ function drawPicker(){
    const on=picked.some(x=>keyOf(x.ref)===k);
    const row=mkEl("label","rpItem");
    const cb=document.createElement("input");cb.type="checkbox";cb.checked=on;cb.disabled=!on&&picked.length>=MAX_PICK;
-   const lbl=pc.title+(mov?" · "+mov.title:"")+" — "+(p.title||"Passage");
+   const lbl=labelOf(pc,mov,p);
    cb.onchange=()=>{
     if(cb.checked){if(picked.length<MAX_PICK)picked.push({label:lbl,ref})}
     else picked=picked.filter(x=>keyOf(x.ref)!==k);
     drawPicker();
    };
    const m=passMastery(p),rd=readiness(p);
-   const info=mkEl("span","",""+(mov?mov.title+" · ":"")+(p.title||"Untitled")+" ");
+   const info=mkEl("span","",""+(mov?mov.title+" · ":"")+(p.title||"Untitled")+(p.bar?" (bar "+p.bar+")":"")+" ");
    info.style.flex="1";
    const tag=mkEl("span","mut",m+"% · "+stageLabel(p.stage)+(p.tgtBpm?" · ♩"+(p.curBpm||0)+"/"+p.tgtBpm:"")+" · "+rd.l);
    tag.style.fontSize="12px";
@@ -4113,7 +4171,7 @@ if($("rpAuto"))$("rpAuto").onclick=()=>{
  const cands=[];
  pcs.forEach(pc=>allPassages(pc).forEach(({p,mov})=>{
   const ref={pieceId:pc.id,movId:mov?mov.id:null,passId:p.id};
-  const lbl=pc.title+(mov?" · "+mov.title:"")+" — "+(p.title||"Passage");
+  const lbl=labelOf(pc,mov,p);
   const score=passMastery(p)-(readiness(p).c==="due"?25:0);
   cands.push({label:lbl,ref,score});
  }));
@@ -4131,6 +4189,8 @@ window.REP_DB={
  openPicker,
  passMastery,
  get:()=>DB,
+ logTime(ref,s){const p=findPass(ref);if(!p)return;p.sec=(p.sec||0)+s;dirty=true},
+ focus(ref){const p=findPass(ref);if(!p)return"";const n=aspDone(p);if(n<1||n>3)return"";return" \u00B7 Focus: "+ASP.filter(a=>!p.asp[a[0]]).map(a=>a[1]).join(", ")},
  logRep(ref,dg,db){
   const p=findPass(ref);if(!p)return;
   p.good=Math.max(0,(p.good||0)+dg);
