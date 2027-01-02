@@ -440,13 +440,21 @@ html.vfs{overflow:hidden}
 .rpBadge{display:inline-block;padding:3px 10px;border-radius:12px;background:#253145;color:#cfe0ff;font-weight:700;font-size:13px}
 .rpBadge.full{background:#3a2815;color:#ffd08a}
 @media (max-width:700px){.repPass{padding:8px}}
+#volTop{min-width:44px;min-height:44px;font-size:20px;padding:4px;margin-left:4px;flex:none}
+#focusTools{max-width:100%}#focusTools input,#focusTools select{max-width:100%}
+#focusCard{background:#fbfaf3;color:#111;border:3px solid #4a5366;border-radius:14px;padding:14px;margin-bottom:12px;max-width:100%}
+#focusCard.done{border-color:#35b66e;box-shadow:0 0 0 3px #35b66e44}
+#focusNotation{overflow-x:auto;margin:12px 0;max-width:100%}#focusNotation svg{min-width:100%;height:auto}
+#focusCard button{min-height:44px}#focusCard .mut{color:#555}
+body.focus-one #cards{display:none}body.focus-all #focusCard{display:none}
+@media(max-width:700px){#focusTools{gap:8px}#focusCard{padding:10px}#focusCard .row{gap:8px}#focusCard button{flex:1 1 100px}#focusProgress{font-size:13px}}
 </style>
 <style>body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input,textarea{user-select:text;-webkit-user-select:text}</style>
 </head><body>
 <header id="topbar">
  <b class="logo">Practice Lab</b>
  <div class="ttabs" id="ttabs"><button data-g="rhythm" class="on">Rhythm</button><button data-g="inton">Intonation</button><button data-g="rec">Recorders</button><button data-g="rep">Repertoire</button><button data-g="sight">Sight reading</button></div>
- <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="sesBtn">&#9201; 0:00</button><button id="repsTop">&#10003; Reps</button><button id="playTop" title="Play / pause the last take (; on any tab, or Alt+K)">&#9654; Play</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button><button id="volTop" title="Master, click and drone volume">&#128266; Volume</button></div>
+ <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="sesBtn">&#9201; 0:00</button><button id="repsTop">&#10003; Reps</button><button id="playTop" title="Play / pause the last take (; on any tab, or Alt+K)">&#9654; Play</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button></div>
  <div id="subtabs" class="stabs"></div>
  <div id="gNow" class="hide"></div>
 </header>
@@ -499,6 +507,34 @@ html.vfs{overflow:hidden}
  </div>
  <div class="mut" id="keysHint" style="margin-top:8px"><kbd>Space</kbd> play / stop &middot; <kbd>V</kbd> next &middot; <kbd>C</kbd> previous &middot; <kbd>&larr;</kbd><kbd>&rarr;</kbd> tempo &middot; <kbd>?</kbd> all shortcuts</div>
 
+ </div>
+<div id="focusTools" class="row" style="margin:12px 0;align-items:center">
+ <div class="seg"><button id="focusOne" class="on">One at a time</button><button id="focusAll">All generated</button></div>
+ <label>Goal <input id="focusGoal" type="number" min="1" max="99" value="3" style="width:60px"></label>
+ <select id="focusRule" aria-label="Pattern goal"><option value="streak">Clean reps in a row</option><option value="total">Total clean reps</option></select>
+ <label class="c"><input type="checkbox" id="focusAuto"> Auto-next at goal</label>
+</div>
+<div id="focusCard"><div class="row" style="align-items:center;justify-content:space-between"><b id="focusTitle">Generate a sheet to begin</b><span id="focusProgress" aria-live="polite"></span></div>
+ <div id="focusNotation"></div><div class="row" style="margin-top:10px;align-items:center">
+ <button id="focusPrev">Previous (C)</button><button id="focusPlay">Play / stop (Space)</button><button id="focusNext">Next (V)</button><button id="focusSave">Save</button>
+ <span class="mut">Log with the large Good / Miss pads below.</span></div></div>
+<div class="mut" style="margin:10px 0">For asymmetric rhythm studies, try the 11/16–17/16 metres. These are original exercises, not transcriptions.</div>
+<div class="panel" id="patternPanel">
+ <div class="tabs">
+  <button class="tab on" data-v="sheet">Sheet</button>
+  <button class="tab" data-v="browse">Browse all</button>
+  <button class="tab" data-v="saved">Saved (<span id="savedN">0</span>)</button>
+  <span class="mut" id="count"></span>
+ </div>
+ <div id="browseCtl" class="row" style="display:none;margin-bottom:10px">
+  <div class="f"><span>Order</span><select id="sort"><option value="orig">Natural</option><option value="rand">Shuffled</option><option value="most">Most syncopated</option><option value="least">Least syncopated</option></select></div>
+  <button id="prev">Previous</button><span id="pageInfo" class="mut"></span><button id="next">Next</button>
+ </div>
+ <div id="msg"></div>
+ <div class="cards" id="cards"></div>
+ <div style="margin-top:10px"><button id="copy">Copy list as text</button> <button id="clearSaved" style="display:none">Clear saved</button></div>
+</div>
+<div class="panel" id="patternSettings">
  <details class="sec" id="secPolyPat" style="display:none"><summary>Polyrhythm patterns</summary><div class="inner">
   <div class="mut">The number of notes is the <b>Notes per pattern</b> setting above. They are spread evenly over one bar of the chosen metre, so 4 notes in 3/4 is 4 against 3.</div>
   <div class="f" style="margin-top:8px"><span>Also mix in these note counts (optional)</span><div class="seg" id="ppChips"></div></div>
@@ -682,21 +718,7 @@ html.vfs{overflow:hidden}
  </div></details>
 </div>
 
-<div class="panel">
- <div class="tabs">
-  <button class="tab on" data-v="sheet">Sheet</button>
-  <button class="tab" data-v="browse">Browse all</button>
-  <button class="tab" data-v="saved">Saved (<span id="savedN">0</span>)</button>
-  <span class="mut" id="count"></span>
- </div>
- <div id="browseCtl" class="row" style="display:none;margin-bottom:10px">
-  <div class="f"><span>Order</span><select id="sort"><option value="orig">Natural</option><option value="rand">Shuffled</option><option value="most">Most syncopated</option><option value="least">Least syncopated</option></select></div>
-  <button id="prev">Previous</button><span id="pageInfo" class="mut"></span><button id="next">Next</button>
- </div>
- <div id="msg"></div>
- <div class="cards" id="cards"></div>
- <div style="margin-top:10px"><button id="copy">Copy list as text</button> <button id="clearSaved" style="display:none">Clear saved</button></div>
-</div>
+
 </div>
 <div id="inton" class="hide">
 <div class="irow" style="justify-content:flex-end;margin-top:8px"><button class="b" id="helpBtn">&#9000; Shortcuts (?)</button></div>
@@ -714,7 +736,7 @@ html.vfs{overflow:hidden}
   <div><kbd>?</kbd> <b>Show / hide this panel</b></div>
   <div><kbd>Esc</kbd> <b>Stop all sound</b></div>
   <div><kbd>M</kbd> <b>Cycle sound (saw / triangle / sine)</b></div>
-  <div><b>Volume</b> <kbd>&#128266; Volume</kbd> in the top bar sets master, click and drone levels. <b>Click sound</b> (Pattern Lab) offers woodblock, rimshot or drum kit; the wheel <b>Sound</b> list adds violin, cello, flute and oboe.</div>
+  <div><b>Volume</b> <kbd>&#128266; Volume</kbd> in the bottom dock sets master, click and drone / tuning wheel levels. <b>Click sound</b> (Pattern Lab) offers woodblock, rimshot or drum kit; the wheel <b>Sound</b> list adds violin, cello, flute and oboe.</div>
   <div><kbd>[</kbd> <kbd>]</kbd> <b>A4 −1 / +1 Hz</b></div>
   <div><b>Tuning wheel tab</b></div><div></div>
   <div><kbd>A</kbd><kbd>W</kbd><kbd>S</kbd><kbd>E</kbd><kbd>D</kbd><kbd>F</kbd><kbd>T</kbd><kbd>G</kbd><kbd>Y</kbd><kbd>H</kbd><kbd>U</kbd><kbd>J</kbd><kbd>K</kbd> <b>Notes: root … octave, piano layout</b> (hold to sound; <kbd>Shift</kbd> = wheel B)</div>
@@ -940,7 +962,7 @@ html.vfs{overflow:hidden}
 <div id="dock">
  <button id="ftap" class="tapbtn">TAP (J)</button>
  <div id="hud">
-  <div class="hbpmcol"><div class="hbpm"><b id="hBpm">72</b><span>BPM</span></div><div class="hstep"><button id="hDown" title="Slower">&minus;</button><button id="hUp" title="Faster">+</button></div><div id="hInfo"></div></div>
+  <div class="hbpmcol"><div class="hbpm"><b id="hBpm">72</b><span>BPM</span><button id="volTop" title="Master, click and drone volume" aria-label="Volume">&#128266;</button></div><div class="hstep"><button id="hDown" title="Slower">&minus;</button><button id="hUp" title="Faster">+</button></div><div id="hInfo"></div></div>
   <div><div id="hPct">-</div><div class="hbar"><div id="hBarFill"></div></div><div id="workRow" title="Time without a break. Click to reset."><div id="hWork">0:00</div><div class="hbar" id="workBar"><div id="workFill"></div></div></div></div>
   <div class="hbtn"><button id="goodBtn" class="hgood" title="Log a good rep (Z)">&#10003;<small>Good</small></button><button id="mistakeBtn" class="hmiss" title="Log a mistake (X): fills part of the work bar">&#10007;<small>Miss</small></button></div>
   <div id="hudWheel" title="Click to enlarge or shrink"></div>
@@ -973,8 +995,8 @@ html.vfs{overflow:hidden}
 <b>Volume</b>
 <div class="row"><label>Master</label><input type="range" id="vMaster" min="0" max="100" step="1"><b id="vMasterL">90%</b></div>
 <div class="row"><label>Click / metronome</label><input type="range" id="vClick" min="0" max="150" step="1"><b id="vClickL">100%</b></div>
-<div class="row"><label>Drone</label><input type="range" id="vDrone" min="0" max="150" step="1"><b id="vDroneL">100%</b></div>
-<div class="mut" style="margin-top:10px">Master sets the overall loudness. Click and drone let you bring the metronome forward over a sustained drone, or push the drone back.</div>
+<div class="row"><label>Drone / tuning wheel</label><input type="range" id="vDrone" min="0" max="150" step="1"><b id="vDroneL">100%</b></div>
+<div class="mut" style="margin-top:10px">Master sets the overall loudness. Click and drone / tuning wheel let you balance the metronome against sustained notes and harmonies.</div>
 <div class="row"><button id="vClose">Done</button></div></div></div>
 <div id="rp" class="panel hide">
 <div class="row"><button data-m="into">Intonation</button><button data-m="rhy">Rhythm</button><button id="rpX">&#10005;</button></div>
@@ -1074,6 +1096,11 @@ const PRESETS=[
  ["7/8 (2+2+3)",7,8,"2+2+3"],["7/8 (3+2+2)",7,8,"3+2+2"],["7/8 (2+3+2)",7,8,"2+3+2"],
  ["8/8 (3+3+2)",8,8,"3+3+2"],["8/8 (2+3+3)",8,8,"2+3+3"],["8/8 (3+2+3)",8,8,"3+2+3"],
  ["10/8 (3+3+2+2)",10,8,"3+3+2+2"],["Custom (Advanced)",0,0,""]];
+PRESETS.push(["11/16 (3+3+3+2)",11,16,"3+3+3+2"],
+ ["11/16 (2+2+3+2+2)",11,16,"2+2+3+2+2"],
+ ["13/16 (3+3+3+2+2)",13,16,"3+3+3+2+2"],
+ ["15/16 (4+4+4+3)",15,16,"4+4+4+3"],
+ ["17/16 (3+3+3+3+3+2)",17,16,"3+3+3+3+3+2"]);
 PRESETS.forEach((p,i)=>{const o=document.createElement("option");o.value=i;o.textContent=p[0];$("preset").appendChild(o)});
 $("preset").value=0;
 [1,2,3,4,6,8,12].forEach(d=>{const l=document.createElement("label");l.className="c";
@@ -1383,6 +1410,37 @@ function visible(){
  return browse.all.slice(browse.page*12,browse.page*12+12).map(o=>{
   if(!o.pat){const G=buildGrid(browse.M,o.ks);o.pat=mkPattern(G,makeEv(o.comp),o.bow,browse.mode,browse.bars)}
   return o.pat});}
+let focusIdx=0,focusPid=null,focusGood=0,focusMiss=0,focusStreak=0,focusDone=false;
+let focusMode=localStorage.getItem("rpl_focus_view")||"one";
+function focusTarget(){return Math.max(1,Math.min(99,Math.round(+$('focusGoal').value)||3))}
+function focusReset(){focusGood=focusMiss=focusStreak=0;focusDone=false}
+function focusRender(){
+ document.body.classList.toggle('focus-one',focusMode==='one');document.body.classList.toggle('focus-all',focusMode==='all');
+ $('focusOne').classList.toggle('on',focusMode==='one');$('focusAll').classList.toggle('on',focusMode==='all');
+ focusIdx=Math.max(0,Math.min(focusIdx,list.length-1));const p=list[focusIdx];
+ if((p&&p.id)!==focusPid){focusPid=p&&p.id;focusReset()}
+ $('focusTitle').textContent=p?`Pattern ${focusIdx+1} / ${list.length} · ${p.G.M.num}/${p.G.M.den}`:'Generate a sheet to begin';
+ $('focusNotation').innerHTML=p?renderSvg(p):'';
+ focusStatus();['focusPlay','focusSave'].forEach(id=>$(id).disabled=!p);
+ $('focusPrev').disabled=!p||focusIdx===0;$('focusNext').disabled=!p||focusIdx>=list.length-1;
+ $('focusSave').textContent=p&&isSaved(p)?'Unsave':'Save';
+}
+function focusStatus(){const progress=$('focusRule').value==='streak'?focusStreak:focusGood;
+ $('focusProgress').textContent=list.length?`${progress} / ${focusTarget()} clean · ${focusGood} good, ${focusMiss} missed${focusDone?' · Goal reached ✓':''}`:'';
+ $('focusCard').classList.toggle('done',focusDone)}
+function focusMove(dir){if(!list.length)return;const i=Math.max(0,Math.min(list.length-1,focusIdx+dir));if(i===focusIdx)return;
+ const resume=playing&&S&&!S.metro&&!S.trainer&&!S.poly;focusIdx=i;focusRender();if(resume)startPlay(list,focusIdx,true)}
+function focusMark(bad){if(focusMode!=='one'||activeTab!=='rhythm'||brk||!list.length||(playing&&S&&(S.metro||S.trainer||S.poly)))return;
+ if(bad){focusMiss++;focusStreak=0}else{focusGood++;focusStreak++}
+ const v=$('focusRule').value==='streak'?focusStreak:focusGood;
+ const reached=!focusDone&&v>=focusTarget();if(reached)focusDone=true;focusStatus();
+ if(reached&&$('focusAuto').checked){if(focusIdx<list.length-1)focusMove(1);else{if(playing)stop();toast('Sheet complete — all patterns practised')}}}
+$('focusOne').onclick=()=>{focusMode='one';localStorage.setItem('rpl_focus_view',focusMode);focusRender()};
+$('focusAll').onclick=()=>{focusMode='all';localStorage.setItem('rpl_focus_view',focusMode);focusRender()};
+$('focusPrev').onclick=()=>focusMove(-1);$('focusNext').onclick=()=>focusMove(1);
+$('focusPlay').onclick=()=>{if(playing)stop();else startPlay(list,focusIdx,true)};
+$('focusSave').onclick=()=>{const p=list[focusIdx];if(!p)return;const b=$('cards').querySelector(`[data-a="save"][data-i="${focusIdx}"]`);if(b)b.click()};
+['focusGoal','focusRule'].forEach(id=>$(id).onchange=()=>{focusReset();focusStatus()});
 function render(){
  list=visible();const c=$("cards");c.innerHTML="";
  list.forEach((p,i)=>{
@@ -1395,7 +1453,7 @@ function render(){
  $("browseCtl").style.display=view==="browse"?"flex":"none";
  if(view==="browse"){const pages=Math.max(1,Math.ceil(browse.all.length/12));$("pageInfo").textContent=`Page ${browse.page+1} of ${pages} (${browse.all.length.toLocaleString()} patterns)`}
  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===view));
- if(!playing||!S){wheelPat=list[0]||null;renderWheel()}}
+ if(!playing||!S){wheelPat=list[0]||null;renderWheel()}focusRender()}
 function refreshEx(){
  const sel=$("exMul"),cur=sel.value||"1";sel.innerHTML="";
  const m=bowM();
@@ -1429,7 +1487,7 @@ function generate(){
  if(!out.length)$("msg").textContent="Nothing matches these settings. Try fewer notes, allow tied lengths, or relax the syncopation limits.";
  else if(cfg.content==="poly"&&out.every(p=>p.poly&&p.poly.U===p.poly.D)){$("msg").textContent=`${cfg.N} notes over ${out[0].poly.D} beats is plain, not a polyrhythm. Change the metre or the span to hear ${cfg.N} against something else.`}
  else if(out.length<cfg.sheetN)$("msg").textContent=`Only ${out.length} distinct patterns found for these settings.`;
- sheet=out;view="sheet";render();}
+ sheet=out;view="sheet";focusIdx=0;focusPid=null;render();}
 function buildBrowse(){
  const cfg=getCfg();$("msg").textContent="";browse={all:[],page:0,M:cfg.M,mode:cfg.content,bars:cfg.bars};
  if(cfg.content==="poly"){
@@ -1461,9 +1519,9 @@ $("prev").onclick=()=>{if(browse.page>0){stop();browse.page--;render()}};
 $("next").onclick=()=>{if((browse.page+1)*12<browse.all.length){stop();browse.page++;render()}};
 $("cards").onclick=e=>{
  const b=e.target.closest("button");
- if(!b){const card=e.target.closest(".card");if(card&&!playing){const q=list.find(x=>String(x.id)===card.dataset.pid);if(q){wheelPat=q;renderWheel()}}return}
+ if(!b){const card=e.target.closest(".card");if(card&&!playing){const q=list.find(x=>String(x.id)===card.dataset.pid);if(q){focusIdx=list.indexOf(q);focusRender();wheelPat=q;renderWheel()}}return}
  const i=+b.dataset.i,p=list[i];
- if(b.dataset.a==="play")startPlay(list,i,true);
+ if(b.dataset.a==="play"){focusIdx=i;focusRender();startPlay(list,i,true);}
  else if(b.dataset.a==="save"){
   if(isSaved(p)){const k=keyOf(p);saved=saved.filter(q=>keyOf(q)!==k)}
   else saved.push({id:nextId++,G:p.G,ev:p.ev,sync:p.sync,bow:p.bow,mode:p.mode,bars:p.bars,refDen:p.refDen,poly:p.poly||null});
@@ -1674,6 +1732,7 @@ function startPlay(items,idx,single){
  timer=setInterval(pump,40);raf=requestAnimationFrame(tick);}
 function kill(o){try{o.stop(0)}catch(e){}}
 function nav(dir){
+ if(focusMode==="one"&&activeTab==="rhythm"&&!(S&&(S.metro||S.poly||S.trainer))){focusMove(dir);return}
  if(!S||!playing||S.metro)return;
  const now=ctx.currentTime,n=S.list.length;
  const cur=S.slots.find(s=>now>=s.t0&&now<s.t0+s.len);
@@ -1703,6 +1762,7 @@ function tick(){
  if(cur&&cur.poly)polyVis(cur,now);
  if(cur&&cur.p){
   if(S.navTarget===cur.qi)S.navTarget=null;
+  if(focusIdx!==cur.qi){focusIdx=cur.qi;focusRender()}
   const beats=cur.G.M.beats,B=cur.p.bars||1,tb=(now-cur.t0)/cur.bs;
   const bar=Math.min(B-1,Math.floor(tb/beats)),rel=tb-bar*beats;
   const idx=cur.p.ev.findIndex(e=>rel>=tAt(cur.G,e.s)-1e-9&&rel<tAt(cur.G,e.s+e.d)-1e-9);
@@ -1918,7 +1978,8 @@ function updateWork(){
  $("workBar").classList.toggle("full",tot>=lim);$("hWork").style.color=tot>=lim?"#ff6b6b":"";
  if(tot>=lim&&!workAlerted){workAlerted=true;if($("wkAlert").checked){chime();toast("Work limit reached: time for a break (B)")}}}
 function logGood(){
- repMark(false);
+ const beforeFocus=focusIdx;repMark(false);
+ if(focusIdx===beforeFocus)focusMark(false);
  goodStreak++;goodTotal++;let msg=`Good rep ${goodStreak}`;
  if($("wkUp").checked){
   const n=Math.max(1,+$("wkUpN").value||3);
@@ -1931,7 +1992,8 @@ function logGood(){
   else msg=`Good rep ${goodStreak} / ${n}`}
  toast(msg);updateWork();updBkStats()}
 function logMistake(){
- repMark(true);
+ const beforeFocus=focusIdx;repMark(true);
+ if(focusIdx===beforeFocus)focusMark(true);
  const lim=Math.max(0.5,+$("wkLimit").value||10)*60,pct=Math.max(1,+$("wkPen").value||10),slow=$("wkSlow").checked;
  workPenalty+=lim*pct/100;mistakes++;mistakesTotal++;goodStreak=0;
  let extra="";
@@ -2156,7 +2218,7 @@ function keyHandler(e){
  if(!isSpace&&!fn)return;
  e.preventDefault();e.stopPropagation();
  if(e.type!=="keydown"||(e.repeat&&!REPEATABLE.has(k)))return;
- if(isSpace){if(playing)stop();else startPlay(list,0,false)}else fn(e);}
+ if(isSpace){if(playing)stop();else startPlay(list,focusMode==="one"?focusIdx:0,focusMode==="one")}else fn(e);}
 window.addEventListener("keydown",masterKey,true);
 window.addEventListener("keyup",masterKey,true);
 
@@ -3288,7 +3350,7 @@ const RAT={
 const cents=r=>1200*Math.log2(r);
 const fmt=(c,d=1)=>(c>=0?'+':'')+c.toFixed(d);
 let master=null;
-function audio(){ensureCtx();if(!master){master=ctx.createGain();master.gain.value=+$('vol').value;master.connect(MIXIN);}markWorkStart();return ctx;}
+function audio(){ensureCtx();if(!master){master=ctx.createGain();master.gain.value=+$('vol').value;master.connect(DRONEBUS);}markWorkStart();return ctx;}
 $('vol').oninput=()=>{if(master)master.gain.value=+$('vol').value;};
 function voice(freq,t0,dur,level=0.2,wave=$('wave').value){
  audio();const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
