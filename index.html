@@ -100,6 +100,9 @@ html{-webkit-text-size-adjust:100%}
  #hPct{font-size:13px}
  .hbar{width:84px}
  #hud .hbtn button{min-height:34px;padding:2px 9px;margin-left:2px}
+ #hud .hbtn button.hgood,#hud .hbtn button.hmiss{min-height:50px;min-width:66px;font-size:22px;padding:3px 10px}
+ #hud .hstep button{min-width:42px;min-height:32px;font-size:19px}
+ #hud .hbpmcol{gap:3px}
  #hInfo{font-size:10px}
  #fstop{font-size:17px;padding:10px 18px;flex:1}
  #ftap{font-size:18px;padding:12px 20px;flex:1}
@@ -113,6 +116,14 @@ html{-webkit-text-size-adjust:100%}
 .hbar{width:150px;height:8px;background:#2a2f38;border-radius:5px;overflow:hidden;margin-top:4px}
 #hBarFill{height:100%;width:0;background:#e4572e;transition:width .2s,background .2s}
 #hud .hbtn button{padding:4px 11px;font-size:18px;margin-left:3px}
+#hud .hbpmcol{display:flex;flex-direction:column;align-items:center;gap:5px}
+#hud .hstep{display:flex;gap:8px}
+#hud .hstep button{min-width:48px;min-height:38px;font-size:22px;line-height:1;padding:2px 10px;border-radius:10px;background:#242a34;border:1px solid #4a5366;color:#fff}
+#hud .hbtn{display:flex;gap:10px;align-items:center}
+#hud .hbtn button.hgood,#hud .hbtn button.hmiss{min-height:58px;min-width:88px;font-size:26px;font-weight:800;border-radius:14px;border:2px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:4px 14px;margin-left:0}
+#hud .hbtn button small{font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.92;margin-top:4px}
+#goodBtn{background:#1e7e34;border-color:#35d07f;color:#fff}
+#mistakeBtn{background:#a12f2f;border-color:#ff6b5a;color:#fff}
 #hInfo{font-size:12px;color:var(--mut);min-height:14px;margin-top:3px}
 #hudWheel{cursor:pointer}
 #hudWheel .on-note path{fill:none!important;stroke:var(--acc)!important}
@@ -139,6 +150,9 @@ html{-webkit-text-size-adjust:100%}
  #hPct{font-size:13px}
  .hbar{width:84px}
  #hud .hbtn button{min-height:34px;padding:2px 9px;margin-left:2px}
+ #hud .hbtn button.hgood,#hud .hbtn button.hmiss{min-height:50px;min-width:66px;font-size:22px;padding:3px 10px}
+ #hud .hstep button{min-width:42px;min-height:32px;font-size:19px}
+ #hud .hbpmcol{gap:3px}
  #hInfo{font-size:10px}
  #fstop{font-size:17px;padding:10px 18px;flex:1}
  #ftap{font-size:18px;padding:12px 20px;flex:1}
@@ -207,7 +221,7 @@ body.rgon.playing #repBox,body.rgon.hasReps #repBox{display:flex}
 .repbar{width:190px;height:13px}
 #repFill{height:100%;width:0;background:#4a7bd0;transition:width .35s,background .35s}
 #repBox.done .repbar{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
-#repReset{padding:6px 10px}
+#repReset{min-width:52px;min-height:52px;font-size:26px;padding:6px 12px;border-radius:12px;background:#242a34;border:1px solid #4a5366;color:#fff}
 @media (max-width:700px){#repBox{flex:1;min-width:0}.repbar{width:100%}#repMain{flex:1;min-width:0}}
 #pyViz{position:relative;height:78px;margin:14px 12px 4px}
 .pyrow{position:absolute;left:0;right:0;height:26px}
@@ -304,6 +318,13 @@ html.vfs{overflow:hidden}
 #mSheet .row,#rp .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:10px}
 #mSheet button,#rp button{min-height:44px;min-width:48px}
 #mSheet input[type=number]{width:84px;font-size:18px}
+#vSheet{position:fixed;inset:0;z-index:120;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px}
+#vSheet.hide{display:none}
+#vSheet .panel{width:100%;max-width:420px;max-height:92vh;overflow:auto}
+#vSheet .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#vSheet label{min-width:150px;font-size:15px}
+#vSheet input[type=range]{flex:1;min-width:120px}
+#vSheet b{min-width:54px;text-align:right}
 #mBpm{font-size:32px!important;width:110px!important;text-align:center}
 #metroTop{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #rp{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:160;width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 130px);overflow:auto;margin:0;box-shadow:0 8px 30px #000a}
@@ -425,7 +446,7 @@ html.vfs{overflow:hidden}
 <header id="topbar">
  <b class="logo">Practice Lab</b>
  <div class="ttabs" id="ttabs"><button data-g="rhythm" class="on">Rhythm</button><button data-g="inton">Intonation</button><button data-g="rec">Recorders</button><button data-g="rep">Repertoire</button><button data-g="sight">Sight reading</button></div>
- <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="sesBtn">&#9201; 0:00</button><button id="repsTop">&#10003; Reps</button><button id="playTop" title="Play / pause the last take (; on any tab, or Alt+K)">&#9654; Play</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button></div>
+ <div class="tright"><button id="metroTop" title="Metronome (Alt+P on any tab)">&#9833; Metronome</button><button id="sesBtn">&#9201; 0:00</button><button id="repsTop">&#10003; Reps</button><button id="playTop" title="Play / pause the last take (; on any tab, or Alt+K)">&#9654; Play</button><button id="recTop" title="Record / stop, or start / stop listening in automatic mode (Alt+R)">&#9679; Rec</button><button id="breakTop" title="Break (Shift+B on any tab)">&#9749; Break</button><button id="volTop" title="Master, click and drone volume">&#128266; Volume</button></div>
  <div id="subtabs" class="stabs"></div>
  <div id="gNow" class="hide"></div>
 </header>
@@ -472,6 +493,9 @@ html.vfs{overflow:hidden}
   <div class="f"><span>Click</span><select id="metro">
    <option value="groups">Beat groups</option><option value="beat">Every beat</option><option value="crotchet">Crotchets</option>
    <option value="quaver">Quavers</option><option value="semi">Semiquavers</option><option value="pulse">Every subdivision pulse</option><option value="off">Off</option></select></div>
+   <div class="f"><span>Click sound</span><select id="metroSound" style="width:auto">
+    <option value="beep">Classic beep</option><option value="wood">Woodblock / clave</option>
+    <option value="rim">Rimshot / side stick</option><option value="drum">Acoustic drum kit</option></select></div>
  </div>
  <div class="mut" id="keysHint" style="margin-top:8px"><kbd>Space</kbd> play / stop &middot; <kbd>V</kbd> next &middot; <kbd>C</kbd> previous &middot; <kbd>&larr;</kbd><kbd>&rarr;</kbd> tempo &middot; <kbd>?</kbd> all shortcuts</div>
 
@@ -690,6 +714,7 @@ html.vfs{overflow:hidden}
   <div><kbd>?</kbd> <b>Show / hide this panel</b></div>
   <div><kbd>Esc</kbd> <b>Stop all sound</b></div>
   <div><kbd>M</kbd> <b>Cycle sound (saw / triangle / sine)</b></div>
+  <div><b>Volume</b> <kbd>&#128266; Volume</kbd> in the top bar sets master, click and drone levels. <b>Click sound</b> (Pattern Lab) offers woodblock, rimshot or drum kit; the wheel <b>Sound</b> list adds violin, cello, flute and oboe.</div>
   <div><kbd>[</kbd> <kbd>]</kbd> <b>A4 −1 / +1 Hz</b></div>
   <div><b>Tuning wheel tab</b></div><div></div>
   <div><kbd>A</kbd><kbd>W</kbd><kbd>S</kbd><kbd>E</kbd><kbd>D</kbd><kbd>F</kbd><kbd>T</kbd><kbd>G</kbd><kbd>Y</kbd><kbd>H</kbd><kbd>U</kbd><kbd>J</kbd><kbd>K</kbd> <b>Notes: root … octave, piano layout</b> (hold to sound; <kbd>Shift</kbd> = wheel B)</div>
@@ -728,7 +753,7 @@ html.vfs{overflow:hidden}
   </div>
   <div class="irow">
    <label>Root</label><select id="root"></select>
-   <label>Sound</label><select id="wave"><option value="bowed">Bowed string</option><option value="clarinet">Clarinet</option><option value="warm">Warm drone</option><option value="sawtooth">Violin-like (saw)</option><option value="triangle">Triangle</option><option value="sine">Sine</option></select>
+   <label>Sound</label><select id="wave"><option value="bowed">Bowed string</option><option value="violin">Violin (body resonance)</option><option value="cello">Cello (warm low body)</option><option value="flute">Flute (breathy)</option><option value="oboe">Oboe (reed)</option><option value="clarinet">Clarinet</option><option value="warm">Warm drone</option><option value="sawtooth">Violin-like (saw)</option><option value="triangle">Triangle</option><option value="sine">Sine</option></select><label class="c"><input type="checkbox" id="vib"> Vibrato</label>
    <label>A4 (Hz)</label><input type="number" id="a4" value="440" min="400" max="480" style="width:80px">
    <label>Volume</label><input type="range" id="vol" min="0" max="1" step="0.01" value="0.5">
    <button class="b" id="octDn">Octave &minus; (,)</button><b id="octLbl">0</b><button class="b" id="octUp">+ (.)</button><button class="b" id="whRec">&#9679; Record audio</button><button class="b" id="whTakes">Play back</button><button class="b" id="fwBtn" title="Follow mic (O)">&#127908; Follow mic</button><select id="fwMode" style="width:auto"><option value="spk">Speaker: listen, then sound</option><option value="hp">Headphones: continuous</option></select><select id="cmpMode" style="width:auto" title="What Follow mic sounds when you play"><option value="">Sounds my note</option><option value="harm">Sounds a harmony</option><option value="next">Sounds the next note</option></select><button class="b" id="cmpCycle" title="Activate harmony / next interval (I)">Next harmony (I)</button><b id="fwRead"></b><button class="b" id="wlBtn" title="The note you play lights up on the wheel: green in tune, blue flat, red sharp">&#128161; Light played note</button><select id="wlTol" style="width:auto" title="How close counts as in tune"><option value="3">In tune &#177;3&#162;</option><option value="5" selected>In tune &#177;5&#162;</option><option value="10">In tune &#177;10&#162;</option></select><span id="wlKey" class="hide" style="font-size:13px"><span style="color:#35d07f">&#9679; in tune</span> <span style="color:#4aa3ff">&#9679; flat</span> <span style="color:#ff6b5a">&#9679; sharp</span> <span id="wlSrc" style="color:var(--mut)"></span></span><button class="b" id="latch">Sustain (Q)</button>
@@ -915,9 +940,9 @@ html.vfs{overflow:hidden}
 <div id="dock">
  <button id="ftap" class="tapbtn">TAP (J)</button>
  <div id="hud">
-  <div><div class="hbpm"><b id="hBpm">72</b><span>BPM</span></div><div id="hInfo"></div></div>
+  <div class="hbpmcol"><div class="hbpm"><b id="hBpm">72</b><span>BPM</span></div><div class="hstep"><button id="hDown" title="Slower">&minus;</button><button id="hUp" title="Faster">+</button></div><div id="hInfo"></div></div>
   <div><div id="hPct">-</div><div class="hbar"><div id="hBarFill"></div></div><div id="workRow" title="Time without a break. Click to reset."><div id="hWork">0:00</div><div class="hbar" id="workBar"><div id="workFill"></div></div></div></div>
-  <div class="hbtn"><button id="hDown" title="Slower">&minus;</button><button id="hUp" title="Faster">+</button><button id="goodBtn" title="Log a good rep (Z)">&#10003;</button><button id="mistakeBtn" title="Log a mistake (X): fills part of the work bar">&#10007;</button></div>
+  <div class="hbtn"><button id="goodBtn" class="hgood" title="Log a good rep (Z)">&#10003;<small>Good</small></button><button id="mistakeBtn" class="hmiss" title="Log a mistake (X): fills part of the work bar">&#10007;<small>Miss</small></button></div>
   <div id="hudWheel" title="Click to enlarge or shrink"></div>
  </div>
  <div id="repBox">
@@ -944,6 +969,13 @@ html.vfs{overflow:hidden}
 <div class="row">+<input type="number" id="mStep" min="1" max="20"> BPM every <input type="number" id="mEvery" min="1" max="64"> bars</div>
 <label class="row"><input type="checkbox" id="mAcc" checked> Accent the first beat</label>
 <div class="row"><button id="mClose">Done</button></div></div></div>
+<div id="vSheet" class="hide"><div class="panel">
+<b>Volume</b>
+<div class="row"><label>Master</label><input type="range" id="vMaster" min="0" max="100" step="1"><b id="vMasterL">90%</b></div>
+<div class="row"><label>Click / metronome</label><input type="range" id="vClick" min="0" max="150" step="1"><b id="vClickL">100%</b></div>
+<div class="row"><label>Drone</label><input type="range" id="vDrone" min="0" max="150" step="1"><b id="vDroneL">100%</b></div>
+<div class="mut" style="margin-top:10px">Master sets the overall loudness. Click and drone let you bring the metronome forward over a sustained drone, or push the drone back.</div>
+<div class="row"><button id="vClose">Done</button></div></div></div>
 <div id="rp" class="panel hide">
 <div class="row"><button data-m="into">Intonation</button><button data-m="rhy">Rhythm</button><button id="rpX">&#10005;</button></div>
 <div class="row"><button data-g="5">5</button><button data-g="7">7</button><button data-g="10">10</button><input type="number" id="rpGoal" min="1" max="99" style="width:64px"></div>
@@ -1470,14 +1502,14 @@ function refreshHz(){
  $("hz").textContent=`A4 = ${p.refA} Hz  |  ${p.rootName} ${p.root.toFixed(2)} Hz`+(p.fifthOn?`  +  ${p.fifthName} ${p.fifth.toFixed(2)} Hz`:"");
  document.querySelectorAll("#refSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.a===p.refA));
  document.querySelectorAll("#strSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.n===+$("rootNote").value&&+b.dataset.o===+$("rootOct").value));
- try{localStorage.setItem("rpl_sound",JSON.stringify({refA:$("refA").value,n:$("rootNote").value,o:$("rootOct").value,m:$("pmode").value,f:$("fifthType").value,t:$("timbre").value,s:$("sustain").value,d:$("drone").checked,target:$("target").value}))}catch(e){}
+ try{localStorage.setItem("rpl_sound",JSON.stringify({refA:$("refA").value,n:$("rootNote").value,o:$("rootOct").value,m:$("pmode").value,f:$("fifthType").value,t:$("timbre").value,s:$("sustain").value,d:$("drone").checked,target:$("target").value,ms:$("metroSound").value}))}catch(e){}
  updateDrone();}
 function loadSound(){
  try{const s=JSON.parse(localStorage.getItem("rpl_sound")||"null");if(!s)return;
-  $("refA").value=s.refA;$("rootNote").value=s.n;$("rootOct").value=s.o;$("pmode").value=s.m;$("fifthType").value=s.f;$("timbre").value=s.t;$("sustain").value=s.s;$("drone").checked=!!s.d;if(s.target)$("target").value=s.target}catch(e){}}
+  $("refA").value=s.refA;$("rootNote").value=s.n;$("rootOct").value=s.o;$("pmode").value=s.m;$("fifthType").value=s.f;$("timbre").value=s.t;$("sustain").value=s.s;$("drone").checked=!!s.d;if(s.target)$("target").value=s.target;if(s.ms)$("metroSound").value=s.ms}catch(e){}}
 document.querySelectorAll("#refSeg button").forEach(b=>b.onclick=()=>{$("refA").value=b.dataset.a;refreshHz();toast("A = "+b.dataset.a+" Hz")});
 document.querySelectorAll("#strSeg button").forEach(b=>b.onclick=()=>{$("rootNote").value=b.dataset.n;$("rootOct").value=b.dataset.o;refreshHz()});
-["refA","rootNote","rootOct","pmode","fifthType","timbre","sustain","drone"].forEach(id=>{$(id).addEventListener("input",refreshHz);$(id).addEventListener("change",refreshHz)});
+["refA","rootNote","rootOct","pmode","fifthType","timbre","sustain","drone","metroSound"].forEach(id=>{$(id).addEventListener("input",refreshHz);$(id).addEventListener("change",refreshHz)});
 
 /* bowing UI */
 function refreshBowUi(){
@@ -1498,12 +1530,43 @@ $("bowMatch").onchange=()=>{BM=N;refreshBowUi();refreshCount()};
 ["bowDens","bowRot","bowDir","bowDen","exMul"].forEach(id=>$(id).addEventListener("change",()=>{refreshCount()}));
 
 /* audio: lazy look-ahead scheduler (supports infinite repeats and live tempo) */
-let MIXIN=null,RBUS=null,RECDEST=null,APPREC=null,MICGAIN=null,activeTab="rhythm";
+let MIXIN=null,RBUS=null,RECDEST=null,APPREC=null,MICGAIN=null,OUT=null,DRONEBUS=null,activeTab="rhythm";
 let ctx=null,playing=false,S=null,timer=0,raf=0,lastOn=[],lastCard=null,lastCardEl=null,droneNodes=null;
 function blip(t,f,dur,vol,nodes){
  const o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.value=f;
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
  o.connect(g).connect(RBUS);o.start(t);o.stop(t+dur+0.02);nodes.push(o);}
+let NZB=null;
+function noiseBuf(){if(NZB)return NZB;
+ const n=Math.floor(ctx.sampleRate*0.3);NZB=ctx.createBuffer(1,n,ctx.sampleRate);
+ const d=NZB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return NZB}
+function nzHit(t,f,v,dur,q,type,nodes){const s=ctx.createBufferSource();s.buffer=noiseBuf();
+ const fl=ctx.createBiquadFilter();fl.type=type||"bandpass";fl.frequency.value=f;fl.Q.value=q||1;
+ const g=ctx.createGain();g.gain.setValueAtTime(Math.max(0.0001,v),t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ s.connect(fl);fl.connect(g);g.connect(RBUS);s.start(t);s.stop(t+dur+0.02);nodes.push(s)}
+function woodHit(t,f,v,nodes){const base=f>=1400?1950:f>=900?1450:980;
+ const o=ctx.createOscillator(),g=ctx.createGain(),bp=ctx.createBiquadFilter();
+ o.type="sine";o.frequency.setValueAtTime(base*1.7,t);o.frequency.exponentialRampToValueAtTime(base*0.72,t+0.014);
+ bp.type="bandpass";bp.frequency.value=base;bp.Q.value=1.1;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(0.0001,v),t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+0.075);
+ o.connect(bp);bp.connect(g);g.connect(RBUS);o.start(t);o.stop(t+0.09);nodes.push(o);
+ nzHit(t,base*1.6,v*0.45,0.02,0.9,"highpass",nodes)}
+function rimHit(t,f,v,nodes){const acc=f>=1400;
+ nzHit(t,acc?2700:2000,v,0.035,3.2,"bandpass",nodes);
+ const o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.setValueAtTime(acc?430:330,t);
+ g.gain.setValueAtTime(Math.max(0.0001,v*0.5),t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.028);
+ o.connect(g);g.connect(RBUS);o.start(t);o.stop(t+0.04);nodes.push(o)}
+function drumHit(t,f,v,nodes){const acc=f>=1400;
+ const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";
+ o.frequency.setValueAtTime(acc?155:115,t);o.frequency.exponentialRampToValueAtTime(acc?48:42,t+0.09);
+ g.gain.setValueAtTime(Math.max(0.0001,v),t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.17);
+ o.connect(g);g.connect(RBUS);o.start(t);o.stop(t+0.19);nodes.push(o);
+ nzHit(t,acc?1700:2600,v*(acc?0.35:0.6),acc?0.06:0.09,1.1,"bandpass",nodes)}
+function clickVoice(t,f,v,nodes){const el=$("metroSound");const k=el?el.value:"beep";
+ if(k==="wood")return woodHit(t,f,v,nodes);
+ if(k==="rim")return rimHit(t,f,v,nodes);
+ if(k==="drum")return drumHit(t,f,v,nodes);
+ return blip(t,f,0.04,v,nodes)}
 function tone(t,f,dur,vol,type,sustain,nodes){
  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
  if(type==="sawtooth"){vol*=0.5}
@@ -1544,7 +1607,7 @@ function scheduleMetroBeat(){
  else if(!S.noSilence&&sc.mode==="bars")silent=(Math.floor(S.beatIdx/M.beats)%(sc.on+sc.off))>=sc.on;
  if(sc.keep1&&bi===0)silent=false;
  slot.silentBeat=silent;
- if(!silent)cl.forEach(([t,f,v])=>blip(slot.t0+t*bs,f,0.04,v,slot.nodes));
+ if(!silent)cl.forEach(([t,f,v])=>clickVoice(slot.t0+t*bs,f,v,slot.nodes));
  addTarget("beat",slot.t0,silent);if(bi===0)addTarget("down",slot.t0,silent);
  cl.forEach(([t])=>addTarget("click",slot.t0+t*bs,silent));
  S.slots.push(slot);S.nextT+=bs;S.endT=S.nextT;S.beatIdx++;}
@@ -1573,7 +1636,7 @@ function scheduleSlot(){
  for(let b=0;b<bars;b++){
   if(mode!=="off")metroTimes(G,mode).forEach(([tb,f,v])=>{
    const silent=!!sil[b*beats+Math.min(beats-1,Math.floor(tb+1e-6))],t=slot.t0+(b*beats+tb)*bs;
-   if(!silent)blip(t,f,0.04,v,slot.nodes);if(!isCount)addTarget("click",t,silent)});
+   if(!silent)clickVoice(t,f,v,slot.nodes);if(!isCount)addTarget("click",t,silent)});
   if(!isCount)for(let i=0;i<beats;i++){const t=slot.t0+(b*beats+i)*bs,silent=!!sil[b*beats+i];addTarget("beat",t,silent);if(i===0)addTarget("down",t,silent)}}
  S.slots.push(slot);S.nextT+=len;S.endT=S.nextT;
  if(isCount){S.pendingCount=false;return}
@@ -1592,7 +1655,7 @@ function updateDrone(){
  if(!ctx||!playing)return;
  const want=$("drone").checked,P=getPitch();
  if(want&&!droneNodes){
-  const g=ctx.createGain();g.gain.value=0;g.connect(RBUS);g.gain.linearRampToValueAtTime(0.07,ctx.currentTime+0.3);
+  const g=ctx.createGain();g.gain.value=0;g.connect(DRONEBUS||RBUS);g.gain.linearRampToValueAtTime(0.07,ctx.currentTime+0.3);
   const o1=ctx.createOscillator(),o2=ctx.createOscillator();o1.type=o2.type="sine";o1.connect(g);o2.connect(g);o1.start();o2.start();
   droneNodes={g,o1,o2};}
  if(!want&&droneNodes){const d=droneNodes;droneNodes=null;d.g.gain.setTargetAtTime(0,ctx.currentTime,0.05);setTimeout(()=>{try{d.o1.stop();d.o2.stop()}catch(e){}},400)}
@@ -2102,14 +2165,30 @@ function ensureCtx(){
  if(!ctx){
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   MIXIN=ctx.createGain();
-  const comp=ctx.createDynamicsCompressor();MIXIN.connect(comp);comp.connect(ctx.destination);
+  const comp=ctx.createDynamicsCompressor();MIXIN.connect(comp);
+  OUT=ctx.createGain();comp.connect(OUT);OUT.connect(ctx.destination);
   RBUS=ctx.createGain();RBUS.gain.value=1;RBUS.connect(MIXIN);
+  DRONEBUS=ctx.createGain();DRONEBUS.gain.value=1;DRONEBUS.connect(MIXIN);
+  applyVols();
   RECDEST=ctx.createMediaStreamDestination();
   APPREC=ctx.createGain();APPREC.gain.value=1;comp.connect(APPREC);APPREC.connect(RECDEST);
   MICGAIN=ctx.createGain();MICGAIN.gain.value=1;MICGAIN.connect(RECDEST);
  }
  if(ctx.state==="suspended")ctx.resume();
  return ctx}
+const VOLK="rpl_vols";
+function volGet(){try{return Object.assign({m:90,c:100,d:100},JSON.parse(localStorage.getItem(VOLK)||"{}"))}catch(e){return{m:90,c:100,d:100}}}
+function applyVols(){const v=volGet();
+ if(OUT)OUT.gain.value=v.m/100;
+ if(RBUS)RBUS.gain.value=v.c/100;
+ if(DRONEBUS)DRONEBUS.gain.value=v.d/100;
+ [["vMaster","m"],["vClick","c"],["vDrone","d"]].forEach(([id,k])=>{const el=$(id);if(!el)return;
+  el.value=v[k];const l=$(id+"L");if(l)l.textContent=v[k]+"%"})}
+function saveVols(){try{localStorage.setItem(VOLK,JSON.stringify({m:+$("vMaster").value,c:+$("vClick").value,d:+$("vDrone").value}))}catch(e){}applyVols()}
+$("volTop").onclick=()=>{$("vSheet").classList.remove("hide");applyVols()};
+$("vClose").onclick=()=>$("vSheet").classList.add("hide");
+["vMaster","vClick","vDrone"].forEach(id=>$(id).addEventListener("input",saveVols));
+applyVols();
 function fullStop(){stop();INT.stopAll()}
 const TAB_GROUPS={
  rhythm:[{t:"rhythm",l:"Pattern Lab"},{t:"lab",l:"Rhythm Lab"},{t:"poly",l:"Poly Trainer"}],
@@ -3216,7 +3295,7 @@ function voice(freq,t0,dur,level=0.2,wave=$('wave').value){
  o.frequency.value=freq;f.type='lowpass';f.frequency.value=Math.min(freq*(wave==='bowed'?12:5),8000);const tail=shape(o,f,wave);
  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(level,t0+0.04);
  g.gain.setValueAtTime(level,t0+dur-0.08);g.gain.linearRampToValueAtTime(0,t0+dur);
- o.connect(f);f.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+0.05);return o;}
+ o.connect(f);tail.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+0.05);stopAux(o,t0+dur+0.06);return o;}
 const midiF=m=>(+$('a4').value)*Math.pow(2,(m-69)/12);
 
 /* ---------- Tabs ---------- */
@@ -3268,10 +3347,50 @@ function drawWheel(w){const rings=[];
  c.setAttribute('font-size','12');c.setAttribute('fill',w.id==='A'?'#5ac8a8':'#f0b25a');c.textContent=SYSN[sys];svg.appendChild(c);
  const l=document.createElementNS(NS,'text');l.setAttribute('text-anchor','middle');l.setAttribute('y','26');l.setAttribute('font-size','13');l.setAttribute('font-weight','700');svg.appendChild(l);w.litEl=l;litTxt(w);}
 const PW={};
+const NATIVE=['sine','square','sawtooth','triangle'];
+function addVib(o,rate,depth){const l=ctx.createOscillator(),g=ctx.createGain();
+ l.frequency.value=rate;g.gain.value=o.frequency.value*depth;
+ l.connect(g);g.connect(o.frequency);l.start();(o._aux=o._aux||[]).push(l)}
+function stopAux(o,t){if(o._aux)o._aux.forEach(n=>{try{n.stop(t)}catch(e){}})}
+function formants(o,f,list){let last=f;
+ for(const[hz,q,db]of list){const p=ctx.createBiquadFilter();p.type='peaking';p.frequency.value=hz;p.Q.value=q;p.gain.value=db;last.connect(p);last=p}
+ return last}
 function shape(o,f,wave){
  if(wave==='clarinet'){const low=o.frequency.value<600,k=low?'clLo':'clHi';
   if(!PW[k]){const a=low?[0,1,.02,.75,.04,.5,.08,.3,.1,.2,.08,.12,.05,.06]:[0,1,.15,.4,.12,.2,.08,.1,.05,.04];PW[k]=ctx.createPeriodicWave(new Float32Array(a.length),new Float32Array(a))}
   o.setPeriodicWave(PW[k]);return f}
+ if(wave==='violin'||wave==='cello'){
+  if(!PW[wave]){const a=wave==='violin'
+   ?[0,1,.68,.55,.46,.4,.35,.3,.26,.23,.2,.18,.16,.14,.12,.11,.1,.09,.08,.07,.065,.06,.055,.05]
+   :[0,1,.55,.42,.34,.28,.23,.19,.16,.13,.11,.095,.08,.07,.06,.05,.042,.036,.03,.025,.02,.017,.014,.011];
+   PW[wave]=ctx.createPeriodicWave(new Float32Array(a.length),new Float32Array(a))}
+  o.setPeriodicWave(PW[wave]);
+  const last=formants(o,f,wave==='violin'
+   ?[[275,3.2,7],[520,2.6,6],[1040,2.2,5],[2600,1.6,6],[3400,1.3,4]]
+   :[[105,3.6,9],[210,3,7],[400,2.6,5],[780,2.2,4],[1750,1.6,3]]);
+  if($('vib')&&$('vib').checked)addVib(o,wave==='violin'?5.6:4.6,wave==='violin'?0.004:0.003);
+  return last}
+ if(wave==='flute'||wave==='oboe'){
+  if(!PW[wave]){const a=wave==='flute'
+   ?[0,1,.14,.07,.045,.03,.02,.015,.011,.008,.006]
+   :[0,1,.45,.3,.22,.16,.12,.09,.07,.055,.04,.03,.024,.018,.014];
+   PW[wave]=ctx.createPeriodicWave(new Float32Array(a.length),new Float32Array(a))}
+  o.setPeriodicWave(PW[wave]);
+  let last=f;
+  if(wave==='flute'){
+   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(o.frequency.value*6,5200);
+   const merge=ctx.createGain();merge.gain.value=1;
+   f.connect(lp);lp.connect(merge);
+   const s=ctx.createBufferSource();s.buffer=noiseBuf();s.loop=true;
+   const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=Math.min(o.frequency.value*3.2,4200);bp.Q.value=0.7;
+   const ng=ctx.createGain();ng.gain.value=0.02;
+   s.connect(bp);bp.connect(ng);ng.connect(merge);s.start();
+   (o._aux=o._aux||[]).push(s);last=merge}
+  else{const p=ctx.createBiquadFilter();p.type='peaking';p.frequency.value=1150;p.Q.value=2.6;p.gain.value=6;
+   last.connect(p);last=p}
+  if($('vib')&&$('vib').checked)addVib(o,wave==='flute'?4.8:5.2,wave==='flute'?0.004:0.0022);
+  return last}
+ if(!NATIVE.includes(wave)){o.type='sawtooth';return f}
  if(wave!=='bowed'&&wave!=='warm'){o.type=wave;return f}
  if(!PW[wave]){const a=wave==='bowed'?[0,1,.55,.42,.34,.3,.2,.17,.14,.11,.09,.08,.06,.05,.04,.03]:[0,1,.45,.2,.12,.06,.03];PW[wave]=ctx.createPeriodicWave(new Float32Array(a.length),new Float32Array(a))}
  o.setPeriodicWave(PW[wave]);if(wave==='warm')return f;
@@ -3287,7 +3406,7 @@ function startNote(w,i,level=0.18){if(w.active.has(i))return;audio();const o=ctx
  o.connect(f);tail.connect(g);g.connect(master);o.start();const id=++noteId;w.active.set(i,{o,g,id});recPush({k:'on',id,f:freqOf(w,i),wave:$('wave').value});
  lastSet=[...w.active.keys()].sort((a,b)=>a-b);}
 function stopNote(w,i){const n=w.active.get(i);if(!n)return;recPush({k:'off',id:n.id});const t=ctx.currentTime;
- n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+0.08);n.o.stop(t+0.1);w.active.delete(i);}
+ n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+0.08);n.o.stop(t+0.1);stopAux(n.o,t+0.12);w.active.delete(i);}
 const DT=380;let lastClick={k:null,t:0},lastTap={c:null,t:0};
 function wheelClick(w,i){audio();const now=performance.now(),k=w.id+i;
  if(lastClick.k===k&&now-lastClick.t<DT&&i%12!==0){lastClick={k:null,t:0};makeRoot(i,null,w);return;}
@@ -3303,7 +3422,12 @@ $('stopAll').onclick=stopAll;
 function refresh(){drawWheel(WH.A);if(compare)drawWheel(WH.B);table();cmpTable();}
 function retune(){syncFromInt();Object.values(WH).forEach(w=>w.active.forEach((n,i)=>{n.o.frequency.setTargetAtTime(freqOf(w,i),ctx.currentTime,0.03);recPush({k:'f',id:n.id,f:freqOf(w,i)});}));refresh();if(CMPR)CMPR.re();}
 ['sysA','sysB','root','a4'].forEach(id=>$(id).onchange=retune);
-$('wave').onchange=()=>Object.values(WH).forEach(w=>w.active.forEach(n=>n.o.type=$('wave').value));
+$('wave').onchange=()=>{const v=$('wave').value;
+ if(NATIVE.includes(v))Object.values(WH).forEach(w=>w.active.forEach(n=>n.o.type=v));
+ try{localStorage.setItem("rpl_wheel",JSON.stringify({w:v,v:$('vib').checked}))}catch(e){}};
+$('vib').onchange=()=>{try{localStorage.setItem("rpl_wheel",JSON.stringify({w:$('wave').value,v:$('vib').checked}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem("rpl_wheel")||"null");
+ if(s){if(s.w&&[...$('wave').options].some(o=>o.value===s.w))$('wave').value=s.w;if('v' in s)$('vib').checked=!!s.v}}catch(e){}
 function table(){const tb=$('tbl').querySelector('tbody');tb.innerHTML='';
  Object.values(WH).forEach(w=>[...w.active.keys()].sort((a,b)=>a-b).forEach(i=>{const dev=cents(RAT[sysOf(w)][i])-i*100;
   const tr=document.createElement('tr');
@@ -3353,10 +3477,11 @@ function stopRec(){if(!rec.on)return;const end=ctx.currentTime-rec.t0;clearInter
  recStatus();}
 function pbTone(f,s,end,wave,level,fch,T0,sp,bus){
  const o=ctx.createOscillator(),g=ctx.createGain(),fl=ctx.createBiquadFilter();
- end=Math.max(end,s+0.15);o.type=wave||'sawtooth';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=Math.min(f*5,8000);
+ end=Math.max(end,s+0.15);o.frequency.value=f;fl.type='lowpass';fl.frequency.value=Math.min(f*5,8000);
+ const tail=shape(o,fl,wave||'sawtooth');
  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(level,s+0.04);g.gain.setValueAtTime(level,end-0.08);g.gain.linearRampToValueAtTime(0,end);
  (fch||[]).forEach(e=>o.frequency.setTargetAtTime(e.f,T0+e.t/sp,0.03));
- o.connect(fl);fl.connect(g);g.connect(bus);o.start(s);o.stop(end+0.05);}
+ o.connect(fl);tail.connect(g);g.connect(bus);o.start(s);o.stop(end+0.05);stopAux(o,end+0.06);}
 function playPass(){const sp=+$('speed').value,T0=ctx.currentTime+0.08;
  const bus=ctx.createGain();bus.connect(master);pb.buses.push(bus);const by={};
  take.ev.forEach(e=>{if(e.k==='on')by[e.id]={on:e,off:null,f:[]};else if(e.k==='off'&&by[e.id])by[e.id].off=e;
@@ -3497,7 +3622,7 @@ const CMP=(()=>{const LS='practiceLabCompanion';
  function freqs(i,out){const ks=plan(i);if(!ks)return null;
   return ks.map(k=>{const idx=pc(i+k),wf=freqOf(WH.A,idx),wheel=wf*Math.pow(2,Math.round(Math.log2(out*Math.pow(2,k/12)/wf)));
    const f=c.tune==='pure'?out*(k<0?1/PURE[-k]:PURE[k]):wheel;return{idx,k,f,dev:cents(f/wheel)}})}
- function hstop(){if(!hv.length)return;const t=ctx.currentTime;hv.splice(0).forEach(n=>{recPush({k:'off',id:n.id});n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+0.08);n.o.stop(t+0.1)})}
+ function hstop(){if(!hv.length)return;const t=ctx.currentTime;hv.splice(0).forEach(n=>{recPush({k:'off',id:n.id});n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+0.08);n.o.stop(t+0.1);stopAux(n.o,t+0.12)})}
  function hstart(f){const o=ctx.createOscillator(),g=ctx.createGain(),fl=ctx.createBiquadFilter();o.frequency.value=f;fl.type='lowpass';fl.frequency.value=4500;const tail=shape(o,fl,$('wave').value);
   g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(0.12,ctx.currentTime+0.05);o.connect(fl);tail.connect(g);g.connect(master);o.start();const id=++noteId;hv.push({o,g,id,f});recPush({k:'on',id,f,wave:$('wave').value})}
  function marks(h){const m={};if(useScale()){const S=SCALES[c.scale];S.up.concat(S.dn||[]).forEach(i=>m[i]={dot:1})}
